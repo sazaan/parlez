@@ -12,6 +12,7 @@
     const levelEl = document.getElementById('learnLevel');
     const viewEl = document.getElementById('learnView');
     const STORAGE_KEY = 'parlezLearnSession';
+    const learnCache = window.ParlezCache ? new window.ParlezCache() : null;
     let course = null;
     let session = null;
     let levelMeta = {};
@@ -73,10 +74,13 @@
 
         const load = async () => {
             // One round-trip, not four sequential ones.
+            const cachedRewards = learnCache ? learnCache.getRewards() : null;
+            const cachedProgress = learnCache ? learnCache.getProgress() : null;
             const [rewards, progress] = await Promise.all([
-                apiFetch('/api/rewards/summary').then(r => r.json()).catch(() => ({})),
-                apiFetch('/api/progress').then(r => r.json()).catch(() => ({})),
+                cachedRewards ? Promise.resolve(cachedRewards) : apiFetch('/api/rewards/summary').then(r => r.json()).catch(() => ({})),
+                cachedProgress ? Promise.resolve(cachedProgress) : apiFetch('/api/progress').then(r => r.json()).catch(() => ({})),
             ]);
+            if (learnCache) { learnCache.setRewards(rewards); learnCache.setProgress(progress); }
             const xpEl = document.getElementById('learnXp');
             const streakEl = document.getElementById('learnStreak');
             const badgeEl = document.getElementById('learnBadges');
@@ -141,9 +145,15 @@
         if (!pathEl) return;
         pathEl.innerHTML = '<p class="path-empty">Loading your path…</p>';
         try {
-            const courseRes = await apiFetch(`/api/learn/courses/${encodeURIComponent(level)}`);
-            course = await courseRes.json();
-            const progress = providedProgress || await apiFetch('/api/progress').then(r => r.json()).catch(() => ({}));
+            const cachedCourse = learnCache ? learnCache.getCourse(level) : null;
+            course = cachedCourse || await apiFetch(`/api/learn/courses/${encodeURIComponent(level)}`).then(r => r.json()).catch(() => null);
+            if (!course) {
+                pathEl.innerHTML = '<p class="path-empty">Could not load the course path. Please try again.</p>';
+                return;
+            }
+            if (learnCache) learnCache.setCourse(level, course);
+            const progress = providedProgress || (learnCache ? learnCache.getProgress() : null) || await apiFetch('/api/progress').then(r => r.json()).catch(() => ({}));
+            if (learnCache) learnCache.setProgress(progress);
             renderLearnPath(course, progress);
         } catch (e) {
             pathEl.innerHTML = '<p class="path-empty">Could not load the course path. Please try again.</p>';
@@ -907,6 +917,7 @@
                 { answers: checkpoint.answers },
             );
             checkpoint.result = result;
+            if (learnCache) { learnCache.invalidateProgress(); learnCache.invalidateRewards(); }
             renderCheckpointQuestions(result);
         } catch (e) {
             showToast(`Could not grade the checkpoint: ${e.message || 'unknown error'}`);
@@ -1039,6 +1050,7 @@
         celebrate();
         clearSession();
         recordEvent('lesson_complete', { level: session.level });
+        if (learnCache) { learnCache.invalidateProgress(); learnCache.invalidateRewards(); }
         fetch('/api/progress/complete-lesson', {
             method: 'POST', credentials: 'same-origin',
             headers: { 'Content-Type': 'application/json' },
