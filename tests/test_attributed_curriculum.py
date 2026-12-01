@@ -20,6 +20,7 @@ def test_levels_endpoint(client):
     data = r.json()
     assert [x["level"] for x in data["levels"]] == ["A1", "A2", "B1", "B2"]
     assert all(x["lessonCount"] == 24 for x in data["levels"])
+    assert all(len(x["lessonIds"]) == 24 for x in data["levels"])
     assert "Not CEFR/NCLC certification" in data["notice"]
 
 

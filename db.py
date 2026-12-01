@@ -902,6 +902,34 @@ class Storage:
         from observability import log_event
         log_event("admin.audit.recorded", action=action, actor_type="admin")
 
+    @staticmethod
+    def _audit_summary(action: str, details: dict) -> str:
+        """Human-readable one-line diff for the admin change log."""
+        details = details or {}
+        if action == "course_publication_updated":
+            previous = ", ".join(details.get("previous_enabled_levels", [])) or "none"
+            current = ", ".join(details.get("enabled_levels", [])) or "none"
+            modules = ", ".join(f"{level}={count}" for level, count in details.get("enabled_modules", {}).items())
+            return f"Enabled levels: {current} (was {previous}); modules: {modules or 'unchanged'}"
+        if action == "ai_config_updated":
+            return (
+                f"AI: {details.get('previous_provider', '?')} / {details.get('previous_model', '?')} → "
+                f"{details.get('provider', '?')} / {details.get('model', '?')}"
+            )
+        if action == "admin_account_created":
+            return f"Created {details.get('username', 'account')} with role {details.get('role', '?')}"
+        if action == "admin_account_updated":
+            return f"Updated account {details.get('username', '?')}"
+        if action == "admin_account_deleted":
+            return f"Deleted account {details.get('username', '?')}"
+        if action == "course_review_attested":
+            return f"Recorded review for {details.get('level', '?')}"
+        if action.startswith("admin_mfa"):
+            return action.replace("admin_mfa_", "MFA ").replace("_", " ")
+        if not details:
+            return "No additional details"
+        return "; ".join(f"{key.replace('_', ' ')}: {value}" for key, value in details.items())
+
     def list_admin_audit(self, limit: int = 100, offset: int = 0, action: Optional[str] = None) -> list[dict]:
         bounded_limit = max(1, min(int(limit), 200))
         bounded_offset = max(0, int(offset))
@@ -921,6 +949,7 @@ class Storage:
                     "username": row.username,
                     "action": row.action,
                     "details": row.details or {},
+                    "summary": self._audit_summary(row.action, row.details or {}),
                     "created_at": row.created_at,
                 }
                 for row in rows

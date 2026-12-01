@@ -2631,6 +2631,7 @@ async def get_learn_courses():
                 "contentStatus": course.contentStatus,
                 "unitCount": len(course.units),
                 "lessonCount": sum(len(unit.lessons) for unit in course.units),
+                "lessonIds": [lesson.id for unit in course.units for lesson in unit.lessons],
                 "provenance": {
                     "reviewState": course.provenance.review_state,
                     "attribution": course.provenance.attribution,

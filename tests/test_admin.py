@@ -561,6 +561,8 @@ def test_admin_audit_log_records_setting_changes(signed_admin):
     assert response.status_code == 200
     after = client.get("/api/admin/audit").json()["entries"]
     assert after[0]["action"] == "course_publication_updated"
+    assert "Enabled levels" in after[0]["summary"]
+    assert "was" in after[0]["summary"]
 
 
 def test_admin_unit_publication_gates_direct_lesson_requests(signed_admin):
