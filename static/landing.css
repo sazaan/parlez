@@ -29,6 +29,7 @@
     --radius-full: 999px;
 
     --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-in-out: cubic-bezier(0.45, 0, 0.55, 1);
     --container: 1120px;
 
     --font-sans: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -308,7 +309,7 @@ ol, ul { list-style: none; }
 .hero-mascot {
     width: 150px;
     height: auto;
-    animation: pip-in 0.7s var(--ease) 0.45s both, pip-float 6s var(--ease) 1.3s infinite;
+    animation: pip-in 0.7s var(--ease) 0.45s both, pip-float 6s var(--ease-in-out) 1.15s infinite;
 }
 
 .hero-greet {
@@ -324,7 +325,7 @@ ol, ul { list-style: none; }
     border-radius: 14px 14px 14px 4px;
     border: 1px solid var(--line-soft);
     box-shadow: 0 10px 22px -14px rgba(25, 21, 18, 0.4);
-    animation: greet-pop 0.5s var(--ease) 1.05s both;
+    animation: greet-pop 0.4s var(--ease) 1.25s both;
 }
 
 .tutor-window {
@@ -620,7 +621,7 @@ ol, ul { list-style: none; }
     opacity: 0;
     transform: translateY(14px);
     animation: rise 0.6s var(--ease) forwards;
-    animation-delay: calc(var(--d, 0) * 90ms);
+    animation-delay: calc(var(--d, 0) * 70ms);
 }
 
 @keyframes rise {
@@ -628,18 +629,19 @@ ol, ul { list-style: none; }
 }
 
 @keyframes pip-in {
-    from { opacity: 0; transform: translateY(-14px) scale(0.92); }
-    to { opacity: 1; transform: none; }
+    0% { opacity: 0; transform: translateY(-16px) scale(0.93); }
+    65% { opacity: 1; transform: translateY(2px) scale(1.01); }
+    100% { opacity: 1; transform: none; }
 }
 
 @keyframes pip-float {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-7px); }
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    50% { transform: translateY(-7px) rotate(-1deg); }
 }
 
 @keyframes greet-pop {
-    0% { opacity: 0; transform: scale(0.5); }
-    70% { opacity: 1; transform: scale(1.07); }
+    0% { opacity: 0; transform: scale(0.4); }
+    65% { opacity: 1; transform: scale(1.08); }
     100% { opacity: 1; transform: scale(1); }
 }
 
