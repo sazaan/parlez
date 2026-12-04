@@ -413,7 +413,8 @@
             feedback.hidden = false;
             const good = /^✓/.test(fb.textContent || '') || fb.classList.contains('correct');
             feedback.className = 'session-feedback ' + (good ? 'good' : 'bad');
-            feedback.textContent = fb.textContent || (good ? 'Correct' : 'Try again');
+            const text = (fb.textContent || (good ? 'Correct' : 'Try again')).replace(/^[✓✗]\s*/, '');
+            feedback.innerHTML = alloIcon(good ? 'star' : 'repeat', 'feedback-icon') + ' ' + h(text);
             const ask = document.createElement('button');
             ask.type = 'button';
             ask.className = 'explain-button';
@@ -561,7 +562,7 @@
         let html = '<p class="session-kicker">Assessment · informal practice</p><h2 class="session-title">Check your level</h2>' +
             `<p class="session-text">${result ? '' : 'Twelve short items. This is not a CEFR/NCLC test, an exam score, or an assessment of listening, speaking or writing.'}</p>`;
         if (result) {
-            html += `<div class="session-feedback good"><strong>Practice band: ${h(result.levelEstimate)}</strong><br>${h(result.notice)}</div>`;
+            html += `<div class="session-feedback good">${alloIcon('star', 'feedback-icon')} <strong>Practice band: ${h(result.levelEstimate)}</strong><br>${h(result.notice)}</div>`;
         }
         placement.items.forEach((item, index) => {
             html += `<div class="exam-item"><p class="session-text"><strong>${index + 1}. ${h(item.prompt)}</strong> <small>(${h(item.band)} practice)</small></p><div class="quiz-options">`;
@@ -612,7 +613,7 @@
             panel.className = 'explain-panel';
             panel.setAttribute('role', 'dialog');
             panel.setAttribute('aria-modal', 'true');
-            panel.innerHTML = '<div class="explain-box"><button class="explain-close" data-action="learn-close-explain" aria-label="Close">×</button><p class="session-kicker">Ask Pip</p><div class="explain-body">Thinking…</div></div>';
+            panel.innerHTML = '<div class="explain-box"><img class="coach-pip" src="/static/mascot.svg" alt="" aria-hidden="true"><button class="explain-close" data-action="learn-close-explain" aria-label="Close">×</button><p class="session-kicker">Ask Pip</p><div class="explain-body">Thinking…</div></div>';
             document.body.appendChild(panel);
         }
         panel.querySelector('.session-kicker').textContent = kicker || 'Ask Pip';
@@ -807,7 +808,7 @@
             <h2 class="session-title">Exam mission <span id="examTimer" class="hud-item">3:00</span></h2>
             <p class="session-text">Read each item and choose one answer. Practice accuracy only — not an official score, CEFR/NCLC level, or immigration evidence.</p>`;
         if (result) {
-            html += `<div class="session-feedback ${result.accuracyPercent >= 60 ? 'good' : 'bad'}"><strong>${h(result.correct)} / ${h(result.total)} correct (${h(result.accuracyPercent)}%)</strong><br>${h(result.notice)}</div>`;
+            html += `<div class="session-feedback ${result.accuracyPercent >= 60 ? 'good' : 'bad'}">${alloIcon(result.accuracyPercent >= 60 ? 'star' : 'repeat', 'feedback-icon')} <strong>${h(result.correct)} / ${h(result.total)} correct (${h(result.accuracyPercent)}%)</strong><br>${h(result.notice)}</div>`;
         }
         mission.items.forEach((item, index) => {
             const graded = result?.results?.find(x => x.id === item.id);
@@ -876,7 +877,7 @@
         if (!mount || !checkpoint) return;
         let html = '';
         if (result) {
-            html += `<div class="session-feedback ${result.passed ? 'good' : 'bad'}"><strong>${h(result.score)}/${h(result.total)} (${h(result.percent)}%)</strong> — ${result.passed ? 'Checkpoint passed! Unlocking the next step…' : 'Not quite — review and try again.'}</div>`;
+            html += `<div class="session-feedback ${result.passed ? 'good' : 'bad'}">${alloIcon(result.passed ? 'star' : 'repeat', 'feedback-icon')} <strong>${h(result.score)}/${h(result.total)} (${h(result.percent)}%)</strong> — ${result.passed ? 'Checkpoint passed! Unlocking the next step…' : 'Not quite — review and try again.'}</div>`;
         }
         checkpoint.questions.forEach((question, index) => {
             html += `<div class="exam-item"><p class="session-text"><strong>${index + 1}. ${h(question.prompt)}</strong></p><div class="quiz-options">`;

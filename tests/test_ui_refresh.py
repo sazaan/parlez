@@ -10,6 +10,27 @@ EMOJI_SWEEP = ["🛤", "🏋", "🎙", "💬", "🏅", "📊", "🔎", "📝", "
 import re
 
 
+def test_lesson_feedback_states_and_coach_pip():
+    js = open("static/learn.js", encoding="utf-8").read()
+    app = open("static/app.js", encoding="utf-8").read()
+    css = open("static/styles.css", encoding="utf-8").read()
+    # flat fills from the shared semantic tokens, one short load-in on the base curve
+    assert ".quiz-feedback.correct" in css and "var(--correct)" in css
+    assert ".exercise-feedback.incorrect" in css and "var(--incorrect)" in css
+    assert "animation: feedback-in .2s var(--ease) both" in css
+    assert "@keyframes feedback-in" in css
+    # feedback carries a state class plus an icon from the set (no glyph prefixes)
+    assert "function setFeedback" in app
+    assert re.search(r"setFeedback\(fb,\s*(?:true|false|allCorrect|d\.correct)", app)
+    assert re.search(r"alloIcon\(.*feedback-icon", app)
+    assert re.search(r"alloIcon\(.*feedback-icon", js)
+    assert 'className = \'session-feedback \' + (good ? \'good\' : \'bad\')' in js
+    # Pip appears in the coach panel and the sparkle button uses the set
+    coach = js.split('explain-box')[1][:300]
+    assert 'src="/static/mascot.svg"' in coach
+    assert "alloIcon('sparkle')" in js
+
+
 def test_learn_home_path_spine_and_pip_greeting():
     js = open("static/learn.js", encoding="utf-8").read()
     # exactly one daily-goal element (the existing XP bar) — no duplicate goal rows

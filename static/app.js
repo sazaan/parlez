@@ -1043,14 +1043,12 @@ window.checkQuizAnswer = function(btn) {
     btn.classList.add('selected');
     if (selected === correct) {
         btn.classList.add('correct');
-        fb.textContent = '✓ Correct! Très bien!';
-        fb.className = 'quiz-feedback correct';
+        setFeedback(fb, true, '✓ Correct! Très bien!');
     } else {
         btn.classList.add('incorrect');
         const options = q.querySelectorAll('.quiz-option');
         if (options[correct]) options[correct].classList.add('correct');
-        fb.textContent = '✗ Incorrect. The correct answer is marked above.';
-        fb.className = 'quiz-feedback incorrect';
+        setFeedback(fb, false, '✗ Incorrect. The correct answer is marked above.');
     }
     fb.style.display = 'block';
 };
@@ -1072,15 +1070,9 @@ window.checkExercise = function(id, input, onResult) {
         const fb = container.querySelector('.exercise-feedback');
         fb.style.display = 'block';
         if (d.correct) {
-            fb.className = 'exercise-feedback';
-            fb.style.background = 'rgba(22,163,74,0.1)';
-            fb.style.color = 'var(--correct)';
-            fb.textContent = '✓ Correct! +10 XP';
+            setFeedback(fb, true, '✓ Correct! +10 XP');
         } else {
-            fb.className = 'exercise-feedback';
-            fb.style.background = 'rgba(220,38,38,0.1)';
-            fb.style.color = 'var(--incorrect)';
-            fb.textContent = d.explanation || '✗ Incorrect. Try again!';
+            setFeedback(fb, false, d.explanation || '✗ Incorrect. Try again!');
         }
         updateXP(d.total_xp);
         if (typeof onResult === 'function') onResult(d);
@@ -1121,15 +1113,9 @@ window.checkReorder = function(id) {
         const fb = container.querySelector('.exercise-feedback');
         fb.style.display = 'block';
         if (d.correct) {
-            fb.className = 'exercise-feedback';
-            fb.style.background = 'rgba(22,163,74,0.1)';
-            fb.style.color = 'var(--correct)';
-            fb.textContent = '✓ Correct! +10 XP';
+            setFeedback(fb, true, '✓ Correct! +10 XP');
         } else {
-            fb.className = 'exercise-feedback';
-            fb.style.background = 'rgba(220,38,38,0.1)';
-            fb.style.color = 'var(--incorrect)';
-            fb.textContent = d.explanation || `✗ The correct order is: ${exercise.answer || exercise.words?.join(' ')}`;
+            setFeedback(fb, false, d.explanation || `✗ The correct order is: ${exercise.answer || exercise.words?.join(' ')}`);
         }
         updateXP(d.total_xp);
     });
@@ -1151,10 +1137,7 @@ window.checkMatching = function(id, pairCount) {
     const fb = container.querySelector('.exercise-feedback');
     fb.style.display = 'block';
     if (allCorrect) {
-        fb.className = 'exercise-feedback';
-        fb.style.background = 'rgba(22,163,74,0.1)';
-        fb.style.color = 'var(--correct)';
-        fb.textContent = '✓ All correct! Très bien! +10 XP';
+        setFeedback(fb, true, '✓ All correct! Très bien! +10 XP');
         // Disable selects
         for (let i = 0; i < pairCount; i++) {
             document.getElementById(`${id}-match-${i}`).disabled = true;
@@ -1165,10 +1148,7 @@ window.checkMatching = function(id, pairCount) {
             body: JSON.stringify({ exercise_id: id, answer: 'correct', exercise_data: exercise })
         }).then(r => r.json()).then(d => { if (d.total_xp) updateXP(d.total_xp); });
     } else {
-        fb.className = 'exercise-feedback';
-        fb.style.background = 'rgba(220,38,38,0.1)';
-        fb.style.color = 'var(--incorrect)';
-        fb.textContent = '✗ Some matches are incorrect. Try again!';
+        setFeedback(fb, false, '✗ Some matches are incorrect. Try again!');
     }
 };
 
@@ -1919,12 +1899,20 @@ function spinnerHTML(msg, withProgressBar) {
         + '</span>' + bar + '</div></div></div>';
 }
 
+function setFeedback(fb, correct, text) {
+    if (!fb) return;
+    const base = fb.classList.contains('quiz-feedback') ? 'quiz-feedback' : 'exercise-feedback';
+    fb.className = base + ' ' + (correct ? 'correct' : 'incorrect');
+    fb.style.display = 'block';
+    const clean = String(text == null ? '' : text).replace(/^[✓✗]\s*/, '');
+    fb.innerHTML = alloIcon(correct ? 'star' : 'repeat', 'feedback-icon') + ' ' + escapeHtml(clean);
+}
+
 // Task 5.4 (F8 dedup): feedbackHTML centralizes the 25+ .quiz-feedback /
 // .exercise-feedback class toggling + emoji prefix patterns.
 function feedbackHTML(correct, text) {
     const cls = correct ? 'correct' : 'incorrect';
-    const emoji = correct ? '✓' : '✗';
-    return '<div class="quiz-feedback ' + cls + '">' + emoji + ' ' + escapeHtml(text) + '</div>';
+    return '<div class="quiz-feedback ' + cls + '">' + alloIcon(correct ? 'star' : 'repeat', 'feedback-icon') + ' ' + escapeHtml(String(text).replace(/^[✓✗]\s*/, '')) + '</div>';
 }
 
 // Task 4.10 (F4 fix): surface load failures to the user instead of silently
