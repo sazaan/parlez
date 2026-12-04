@@ -7,6 +7,20 @@ EMOJI_SWEEP = ["🛤", "🏋", "🎙", "💬", "🏅", "📊", "🔎", "📝", "
                "📥", "🌐", "✨", "🎉"]
 
 
+def test_manrope_only():
+    app_html = open("static/index.html", encoding="utf-8").read()
+    assert "family=Manrope" in app_html
+    for banned in ("Fraunces", "Outfit", "family=Inter"):
+        assert banned not in app_html
+    admin_html = open("static/admin.html", encoding="utf-8").read()
+    assert "family=Manrope" in admin_html
+    admin_css = open("static/admin.css", encoding="utf-8").read()
+    assert "Georgia" not in admin_css and "Inter" not in admin_css
+    for css in ("static/styles.css", "static/allo-polish.css"):
+        src = open(css, encoding="utf-8").read()
+        assert "Fraunces" not in src and "'Inter'" not in src and "'Outfit'" not in src
+
+
 def test_js_files_have_no_color_emoji_outside_allowlist():
     # faces deferred to Phase 2 (Task 14)
     allowed = "✓✗★☆✦→←↺▶⏸➡↗×⚡❌🤩🤖😠😊"

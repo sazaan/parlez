@@ -31,8 +31,8 @@
   --radius-full: 999px;
   --shadow-tile: 0 2px 8px rgba(64,36,20,.07), 0 14px 30px -18px rgba(64,36,20,.3);
   --shadow-page: 0 24px 60px -24px rgba(64,36,20,.42);
-  --font-display: 'Fraunces','Playfair Display',Georgia,serif;
-  --font-sans: 'Outfit','Inter',system-ui,-apple-system,sans-serif;
+  --font-display: 'Manrope',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  --font-sans: 'Manrope',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
   --bottom-nav-h: 72px;
 }
 

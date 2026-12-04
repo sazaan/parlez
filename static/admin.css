@@ -19,7 +19,7 @@ body {
     margin: 0;
     color: var(--admin-ink);
     background: linear-gradient(145deg, #f4f7f1 0%, #fbfcf9 43%, #f8f6ef 100%);
-    font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-family: "Manrope", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 button, input, select { font: inherit; }
 button { cursor: pointer; }
@@ -32,7 +32,7 @@ button { cursor: pointer; }
 .brand-lockup { display: flex; align-items: center; gap: 14px; }
 .brand-mark { display: block; width: 48px; height: 48px; flex: 0 0 48px; border-radius: 14px; }
 .eyebrow { display: block; margin: 0 0 8px; color: #738178; font-size: 10px; font-weight: 800; letter-spacing: .16em; line-height: 1.4; }
-.login-card h1, .setup-card h1 { margin: 0; color: var(--admin-ink); font-family: Georgia, "Times New Roman", serif; font-size: clamp(28px, 5vw, 38px); font-weight: 500; letter-spacing: -.035em; }
+.login-card h1, .setup-card h1 { margin: 0; color: var(--admin-ink); font-family: "Manrope", ui-sans-serif, system-ui, sans-serif; font-size: clamp(28px, 5vw, 38px); font-weight: 500; letter-spacing: -.035em; }
 .login-intro, .setup-card p { margin: 22px 0 28px; color: var(--admin-muted); font-size: 14px; line-height: 1.7; }
 #loginForm { display: grid; gap: 9px; }
 #loginForm label, .field-block label { margin-top: 7px; color: #34453d; font-size: 12px; font-weight: 750; }
@@ -63,18 +63,18 @@ button { cursor: pointer; }
 .dashboard { padding-bottom: 18px; }
 .topbar { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 5px 0 25px; border-bottom: 1px solid rgba(213,223,213,.9); }
 .brand-link { text-decoration: none; color: inherit; }
-.brand-link strong { display: block; margin-top: -1px; font-family: Georgia, serif; font-size: 19px; font-weight: 600; }
+.brand-link strong { display: block; margin-top: -1px; font-family: "Manrope", ui-sans-serif, system-ui, sans-serif; font-size: 19px; font-weight: 600; }
 .topbar-actions { display: flex; align-items: center; gap: 16px; }
 .admin-identity { display: inline-flex; align-items: center; gap: 8px; color: #66756d; font-size: 12px; }
 .hero-row { display: flex; align-items: end; justify-content: space-between; gap: 24px; padding: 43px 0 28px; }
 .hero-row .eyebrow { margin-bottom: 10px; }
-.hero-row h1 { max-width: 660px; margin: 0; font-family: Georgia, "Times New Roman", serif; font-size: clamp(32px, 5vw, 48px); font-weight: 500; letter-spacing: -.045em; line-height: 1.05; }
+.hero-row h1 { max-width: 660px; margin: 0; font-family: "Manrope", ui-sans-serif, system-ui, sans-serif; font-size: clamp(32px, 5vw, 48px); font-weight: 500; letter-spacing: -.045em; line-height: 1.05; }
 .hero-copy { margin: 12px 0 0; color: var(--admin-muted); font-size: 14px; line-height: 1.65; }
 .secure-chip { display: inline-flex; align-items: center; gap: 9px; flex: 0 0 auto; margin-bottom: 5px; padding: 10px 13px; border: 1px solid #dfe8de; border-radius: 999px; color: #446553; background: rgba(255,255,255,.65); font-size: 11px; font-weight: 700; }
 .status-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 13px; }
 .status-card { min-height: 114px; padding: 17px 19px; border: 1px solid var(--admin-line); border-radius: 14px; background: rgba(255,255,255,.78); box-shadow: 0 8px 23px rgba(27,55,42,.035); }
 .status-label { display: block; margin-bottom: 11px; color: #87948d; font-size: 9px; font-weight: 800; letter-spacing: .14em; }
-.status-card strong { display: block; overflow: hidden; color: #18392d; font-family: Georgia, serif; font-size: 21px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.status-card strong { display: block; overflow: hidden; color: #18392d; font-family: "Manrope", ui-sans-serif, system-ui, sans-serif; font-size: 21px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
 .status-card small { display: block; overflow: hidden; margin-top: 5px; color: #7b8981; font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
 .status-card .status-good { color: #2c7a56; font-family: inherit; font-size: 16px; }
 .status-card .status-bad { color: #a33e3e; font-family: inherit; font-size: 16px; }
@@ -86,7 +86,7 @@ button { cursor: pointer; }
 .panel-section.active { display: block; }
 .section-heading { display: flex; justify-content: space-between; align-items: center; gap: 24px; margin: 10px 0 20px; }
 .section-heading .eyebrow { margin-bottom: 7px; }
-.section-heading h2 { margin: 0; font-family: Georgia, serif; font-size: 28px; font-weight: 500; letter-spacing: -.03em; }
+.section-heading h2 { margin: 0; font-family: "Manrope", ui-sans-serif, system-ui, sans-serif; font-size: 28px; font-weight: 500; letter-spacing: -.03em; }
 .section-heading p:not(.eyebrow) { max-width: 730px; margin: 8px 0 0; color: var(--admin-muted); font-size: 13px; line-height: 1.6; }
 .section-icon { display: grid; width: 42px; height: 42px; flex: 0 0 42px; place-items: center; border: 1px solid #dce6dc; border-radius: 13px; color: #387051; background: #f3f7f1; font-size: 20px; }
 .panel-card { padding: 23px; border: 1px solid var(--admin-line); border-radius: 15px; background: rgba(255,255,255,.85); box-shadow: 0 9px 30px rgba(24,56,40,.045); }
@@ -120,7 +120,7 @@ button { cursor: pointer; }
 .mfa-qr-wrap { display: grid; min-height: 190px; place-items: center; padding: 12px; border: 1px solid var(--admin-line); border-radius: 12px; background: #fff; }
 .mfa-qr-wrap img { width: 100%; max-width: 190px; height: auto; }
 .mfa-enrollment-details { display: grid; gap: 8px; }
-.mfa-enrollment-details h3 { margin: 0; color: #1f392e; font-family: Georgia, serif; font-size: 19px; }
+.mfa-enrollment-details h3 { margin: 0; color: #1f392e; font-family: "Manrope", ui-sans-serif, system-ui, sans-serif; font-size: 19px; }
 .mfa-enrollment-details p { margin: 0 0 4px; color: var(--admin-muted); font-size: 12px; line-height: 1.6; }
 .mfa-enrollment-details label, .mfa-field-label { margin-top: 4px; color: #34453d; font-size: 12px; font-weight: 750; }
 .mfa-enrollment-details input { width: 100%; min-height: 45px; padding: 0 13px; border: 1px solid #dce4dd; border-radius: 10px; color: var(--admin-ink); background: #fff; font: inherit; letter-spacing: .12em; font-variant-numeric: tabular-nums; }
@@ -129,8 +129,8 @@ button { cursor: pointer; }
 .course-card { overflow: hidden; border: 1px solid var(--admin-line); border-radius: 14px; background: rgba(255,255,255,.85); }
 .course-card-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 17px 17px 13px; }
 .course-card-title { display: flex; align-items: center; gap: 10px; }
-.level-token { display: grid; width: 42px; height: 42px; flex: 0 0 42px; place-items: center; border-radius: 12px; color: #225b46; background: #eaf2eb; font-family: Georgia, serif; font-size: 17px; font-weight: 700; }
-.course-card h3 { margin: 0; color: #1f392e; font-family: Georgia, serif; font-size: 18px; font-weight: 600; }
+.level-token { display: grid; width: 42px; height: 42px; flex: 0 0 42px; place-items: center; border-radius: 12px; color: #225b46; background: #eaf2eb; font-family: "Manrope", ui-sans-serif, system-ui, sans-serif; font-size: 17px; font-weight: 700; }
+.course-card h3 { margin: 0; color: #1f392e; font-family: "Manrope", ui-sans-serif, system-ui, sans-serif; font-size: 18px; font-weight: 600; }
 .course-meta { margin-top: 4px; color: #839087; font-size: 10px; }
 .toggle-wrap { display: flex; align-items: center; gap: 8px; color: #63736a; font-size: 10px; font-weight: 700; white-space: nowrap; }
 .toggle { position: relative; width: 42px; height: 24px; flex: 0 0 42px; appearance: none; border: 0; border-radius: 999px; outline: 0; background: #d6ddd7; cursor: pointer; transition: background .16s; }
@@ -156,7 +156,7 @@ button { cursor: pointer; }
 .users-summary { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 19px 0; border-bottom: 1px solid #edf0ec; }
 .users-total { display: grid; gap: 4px; }
 .users-total .status-label { margin: 0; }
-.users-total strong { color: #18392d; font-family: Georgia, serif; font-size: 31px; font-weight: 600; line-height: 1.1; }
+.users-total strong { color: #18392d; font-family: "Manrope", ui-sans-serif, system-ui, sans-serif; font-size: 31px; font-weight: 600; line-height: 1.1; }
 .users-total small { color: #7b8981; font-size: 10px; }
 .users-table-wrap { width: 100%; overflow-x: auto; }
 .users-table { width: 100%; min-width: 720px; border-collapse: collapse; text-align: left; }
@@ -239,10 +239,10 @@ button { cursor: pointer; }
 .observability-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 17px; }
 .metric-card { min-height: 86px; padding: 14px 15px; border: 1px solid #e7ece7; border-radius: 11px; background: #fbfcfa; }
 .metric-card span { display: block; color: #849188; font-size: 9px; font-weight: 750; letter-spacing: .07em; text-transform: uppercase; }
-.metric-card strong { display: block; margin-top: 10px; color: #234735; font-family: Georgia, serif; font-size: 23px; font-weight: 600; }
+.metric-card strong { display: block; margin-top: 10px; color: #234735; font-family: "Manrope", ui-sans-serif, system-ui, sans-serif; font-size: 23px; font-weight: 600; }
 .observability-block { margin-top: 26px; }
 .observability-block-heading { display: flex; justify-content: space-between; align-items: end; gap: 16px; margin-bottom: 12px; }
-.observability-block-heading h3 { margin: 0; color: #274635; font-family: Georgia, serif; font-size: 19px; font-weight: 500; }
+.observability-block-heading h3 { margin: 0; color: #274635; font-family: "Manrope", ui-sans-serif, system-ui, sans-serif; font-size: 19px; font-weight: 500; }
 .observability-block-heading p { margin: 5px 0 0; color: #829087; font-size: 10px; line-height: 1.5; }
 .slo-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .slo-card { padding: 13px 14px; border: 1px solid #e7ece7; border-radius: 11px; background: #fbfcfa; }
@@ -253,7 +253,7 @@ button { cursor: pointer; }
 .slo-state { padding: 4px 7px; border-radius: 999px; color: #35734e; background: #e9f4eb; font-size: 9px; font-weight: 800; text-transform: uppercase; white-space: nowrap; }
 .slo-card.breached .slo-state { color: #a13a35; background: #fbe5e2; }
 .slo-card.insufficient_data .slo-state { color: #7c847f; background: #edf0ec; }
-.slo-value { margin-top: 9px; color: #264735; font-family: Georgia, serif; font-size: 20px; }
+.slo-value { margin-top: 9px; color: #264735; font-family: "Manrope", ui-sans-serif, system-ui, sans-serif; font-size: 20px; }
 .slo-target { margin-top: 3px; color: #7e8b83; font-size: 10px; }
 .observability-table-wrap { width: 100%; overflow-x: auto; border: 1px solid #e8ede8; border-radius: 10px; }
 .observability-table { width: 100%; min-width: 900px; border-collapse: collapse; text-align: left; }
