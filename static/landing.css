@@ -1,6 +1,6 @@
 /* ============================================================
    Allo — Landing page
-   White base, wine + gold accents, Inter throughout.
+   White base, wine + gold accents, Manrope throughout.
    One rich moment (Pip + the tutor window); everything else
    is type, hairlines and whitespace.
    ============================================================ */
@@ -28,10 +28,10 @@
     --radius-lg: 18px;
     --radius-full: 999px;
 
-    --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
     --container: 1120px;
 
-    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-sans: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -46,7 +46,7 @@ body {
     font-family: var(--font-sans);
     background: var(--bg);
     color: var(--ink);
-    line-height: 1.6;
+    line-height: 1.5;
     font-size: 16px;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -88,9 +88,9 @@ ol, ul { list-style: none; }
    ============================================================ */
 
 .hero-title {
-    font-weight: 700;
-    font-size: clamp(2.6rem, 4.6vw, 4rem);
-    line-height: 1.06;
+    font-weight: 600;
+    font-size: clamp(2.25rem, 4.6vw, 3.75rem);
+    line-height: 1;
     letter-spacing: -0.032em;
     max-width: 14ch;
     text-wrap: balance;
@@ -99,9 +99,9 @@ ol, ul { list-style: none; }
 .section-head h2,
 .about-copy h2,
 .cta h2 {
-    font-weight: 700;
-    font-size: clamp(1.8rem, 3vw, 2.5rem);
-    line-height: 1.12;
+    font-weight: 600;
+    font-size: clamp(1.5rem, 3vw, 2.25rem);
+    line-height: 1.11;
     letter-spacing: -0.028em;
     text-wrap: balance;
 }
@@ -115,11 +115,11 @@ ol, ul { list-style: none; }
     align-items: center;
     justify-content: center;
     gap: 0.4rem;
-    padding: 0.7rem 1.35rem;
+    padding: 0.5rem 0.75rem;
     border: 1px solid transparent;
     border-radius: var(--radius-full);
     font-family: inherit;
-    font-size: 0.9rem;
+    font-size: 0.875rem;
     font-weight: 600;
     letter-spacing: -0.005em;
     white-space: nowrap;
@@ -128,7 +128,9 @@ ol, ul { list-style: none; }
                 border-color 0.2s var(--ease), color 0.2s var(--ease);
 }
 
-.btn-lg { padding: 0.95rem 1.8rem; font-size: 0.975rem; }
+.btn:active { transform: scale(0.98); }
+
+.btn-lg { padding: 0.75rem 1.5rem; font-size: 1.125rem; }
 
 .btn-solid {
     background: var(--wine);
@@ -306,7 +308,7 @@ ol, ul { list-style: none; }
 .hero-mascot {
     width: 150px;
     height: auto;
-    animation: pip-in 0.7s var(--ease) 0.45s both, pip-float 6s ease-in-out 1.3s infinite;
+    animation: pip-in 0.7s var(--ease) 0.45s both, pip-float 6s var(--ease) 1.3s infinite;
 }
 
 .hero-greet {

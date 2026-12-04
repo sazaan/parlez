@@ -1,24 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="54 0 158 256" role="img" aria-label="Pip, the Allo parrot mascot">
   <title>Pip — the Allo parrot</title>
   <defs>
-    <linearGradient id="body" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#A04155"/>
-      <stop offset="1" stop-color="#6B2536"/>
-    </linearGradient>
-    <linearGradient id="wing" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#B65567"/>
-      <stop offset="1" stop-color="#7C2D3F"/>
-    </linearGradient>
     <style>
       .pip-blink {
-        animation: pip-blink 5.2s ease-in-out infinite;
+        animation: pip-blink 5.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
         transform-box: fill-box;
         transform-origin: center;
       }
       .pip-wave {
-        animation: pip-wave 5s ease-in-out infinite;
+        animation: pip-wave 5s cubic-bezier(0.22, 1, 0.36, 1) infinite;
         transform-box: fill-box;
-        transform-origin: 12% 88%;
+        transform-origin: 5% 90%;
       }
       @keyframes pip-blink {
         0%, 91%, 100% { transform: scaleY(1); }
@@ -27,7 +19,7 @@
       }
       @keyframes pip-wave {
         0%, 100% { transform: rotate(0deg); }
-        50% { transform: rotate(7deg); }
+        50% { transform: rotate(-9deg); }
       }
       @media (prefers-reduced-motion: reduce) {
         .pip-blink, .pip-wave { animation: none; }
@@ -35,69 +27,66 @@
     </style>
   </defs>
 
-  <!-- tail feathers (behind the body) -->
-  <path d="M92 198c-10 22-8 42 2 56 8-16 20-28 36-36l-14-26z" fill="#5E2130"/>
-  <path d="M136 202c2 24 12 42 28 52-2-20-8-38-18-50z" fill="#7C2D3F"/>
+  <!-- long tail feathers (behind the body) -->
+  <path d="M144,182 C162,200 184,224 202,244 C192,250 170,236 150,214 C142,204 138,192 139,184 Z" fill="#5E2130"/>
+  <path d="M152,192 C168,208 186,226 198,240 C190,244 172,232 156,214 C149,205 146,197 146,192 Z" fill="#7C2D3F"/>
 
   <!-- feet -->
-  <path d="M104 226v16m-9 0h18m-9-16c-8 0-13 4-16 10" stroke="#C0934A" stroke-width="5" stroke-linecap="round" fill="none"/>
-  <path d="M144 224v18m-9 0h18" stroke="#C0934A" stroke-width="5" stroke-linecap="round" fill="none"/>
+  <path d="M106,208v16m-9,0h17m-8,0c-5,0-9,3-11,7" stroke="#C0934A" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <path d="M140,210v14m-8,0h15" stroke="#C0934A" stroke-width="5.5" stroke-linecap="round" fill="none"/>
 
-  <!-- body: head and torso as one silhouette -->
-  <path d="M120 30
-           C82 30 58 56 58 92
-           C58 112 65 128 76 140
-           C64 158 58 182 62 202
-           C66 220 88 230 120 230
-           C152 230 174 220 178 202
-           C182 182 176 158 164 140
-           C175 128 182 112 182 92
-           C182 56 158 30 120 30 Z" fill="url(#body)"/>
+  <!-- body: head and torso (seam hidden by the scarf) -->
+  <ellipse cx="126" cy="162" rx="44" ry="58" fill="#7C2D3F"/>
+  <circle cx="110" cy="80" r="40" fill="#7C2D3F"/>
 
-  <!-- belly -->
-  <ellipse cx="120" cy="172" rx="44" ry="50" fill="#FBF8F3" opacity="0.96"/>
-
-  <!-- cheek blush -->
-  <ellipse cx="84" cy="116" rx="10" ry="6" fill="#E88AA0" opacity="0.35"/>
-  <ellipse cx="156" cy="116" rx="10" ry="6" fill="#E88AA0" opacity="0.35"/>
-
-  <!-- left wing, resting -->
-  <path d="M74 130c-14 20-14 50 2 72 12-6 20-20 22-38 2-18-6-30-24-34z" fill="url(#wing)"/>
-  <path d="M80 158c2 12 6 21 13 28" stroke="#5E2130" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.55"/>
-
-  <!-- right wing, raised in a wave -->
-  <g class="pip-wave">
-    <path d="M164 124c12-14 28-20 44-18-2 16-12 30-26 36-12 4-20-2-22-12z" fill="url(#wing)"/>
-    <path d="M176 132c8-6 17-10 26-11" stroke="#5E2130" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.55"/>
-  </g>
+  <!-- chest -->
+  <ellipse cx="110" cy="176" rx="25" ry="34" fill="#FBF8F3"/>
 
   <!-- scarf -->
-  <path d="M84 142c22 12 48 12 72 0l2 12c-26 14-52 14-76 0z" fill="#6E8574"/>
-  <path d="M150 152l14 32-12 5-12-30z" fill="#557063"/>
+  <path d="M82,116 C96,132 140,142 156,128 L160,144 C142,158 96,150 78,132 Z" fill="#6E8574"/>
+  <path d="M154,142 L178,166 L166,174 L148,152 Z" fill="#557063"/>
 
-  <!-- crest -->
-  <path d="M118 32c-2-16 4-26 14-32 2 13-6 23-14 32z" fill="#C0934A"/>
-  <path d="M134 30c4-14 14-20 26-22-4 12-12 19-26 22z" fill="#E9CD97"/>
-  <path d="M104 34c-6-10-4-20 2-28 4 10 4 20-2 28z" fill="#C0934A"/>
-
-  <!-- brows -->
-  <path d="M86 74c6-4 14-5 21-3" stroke="#5E2130" stroke-width="3.5" stroke-linecap="round" fill="none"/>
-  <path d="M154 74c-6-4-14-5-21-3" stroke="#5E2130" stroke-width="3.5" stroke-linecap="round" fill="none"/>
-
-  <!-- eyes (blink group) -->
-  <g class="pip-blink">
-    <ellipse cx="101" cy="94" rx="16" ry="18" fill="#FFFDFA"/>
-    <ellipse cx="143" cy="94" rx="16" ry="18" fill="#FFFDFA"/>
-    <circle cx="104" cy="96" r="8.5" fill="#1D1815"/>
-    <circle cx="140" cy="96" r="8.5" fill="#1D1815"/>
-    <circle cx="107" cy="92" r="2.8" fill="#FFFDFA"/>
-    <circle cx="143" cy="92" r="2.8" fill="#FFFDFA"/>
+  <!-- near wing, raised in a wave -->
+  <g class="pip-wave">
+    <path d="M113,150
+             C116,136 126,120 142,108
+             C150,104 158,104 163,108
+             C168,120 168,136 162,148
+             C154,158 138,162 126,158
+             C118,156 113,154 113,150 Z" fill="#A04155"/>
+    <path d="M134,148 C140,136 148,124 156,116" stroke="#7C2D3F" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.6"/>
+    <path d="M126,153 C130,143 136,133 143,125" stroke="#7C2D3F" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.4"/>
   </g>
 
-  <!-- beak: hooked upper mandible, smile line, lower mandible -->
-  <path d="M97 120c0-8 10-15 23-15s23 7 23 15c0 5-2 10-5 14-4 5-9 9-14 12l-4 2-4-2c-5-3-10-7-14-12-3-4-5-9-5-14z" fill="#E9CD97"/>
-  <path d="M101 128c5 4 11 6 19 6s14-2 19-6" stroke="#8A6520" stroke-width="2.5" stroke-linecap="round" fill="none"/>
-  <path d="M107 136c4 4 8 6 13 6s9-2 13-6c-2 6-7 10-13 10s-11-4-13-10z" fill="#D9B875"/>
-  <circle cx="113" cy="113" r="1.6" fill="#8A6520" opacity="0.7"/>
-  <circle cx="127" cy="113" r="1.6" fill="#8A6520" opacity="0.7"/>
+  <!-- crest, swept back -->
+  <path d="M124,48 C138,36 152,28 168,26 C160,40 146,50 134,54 Z" fill="#C0934A"/>
+  <path d="M106,50 C108,38 114,28 122,20 C124,34 120,46 114,54 Z" fill="#C0934A"/>
+  <path d="M114,46 C122,28 136,12 152,4 C150,22 142,40 130,52 Z" fill="#E9CD97"/>
+
+  <!-- brow -->
+  <path d="M104,62 C110,57 119,56 125,58" stroke="#5E2130" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+
+  <!-- eye (blink group) -->
+  <g class="pip-blink">
+    <ellipse cx="116" cy="76" rx="12" ry="13" fill="#FFFDFA"/>
+    <circle cx="114" cy="78" r="6.5" fill="#1D1815"/>
+    <circle cx="116" cy="75" r="2.2" fill="#FFFDFA"/>
+  </g>
+
+  <!-- beak: upper mandible with a straight top line and terminal hook,
+       lower mandible tucked beneath it, short seam line at the mouth corner -->
+  <path d="M85,93
+           C81,93 76,94 71,96
+           C70,102 70,108 72,113
+           C75,119 81,121 85,117
+           C88,113 88,104 87,99
+           C87,96 86,94 85,93 Z" fill="#D9B875"/>
+  <path d="M84,75
+           C73,75 63,79 57,86
+           C56,92 56,98 57,105
+           C59,111 63,115 69,114
+           C65,107 67,100 71,96
+           C76,94 81,93 85,93 Z" fill="#E9CD97"/>
+  <path d="M85,94 C80,94 75,95 71,97" stroke="#8A6520" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+  <circle cx="76" cy="84" r="2" fill="#8A6520" opacity="0.7"/>
 </svg>
