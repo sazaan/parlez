@@ -1,7 +1,7 @@
-"""Curriculum standards for Parlez's mission-led v2 content.
+"""Curriculum standards for Allo's mission-led v2 content.
 
 This module is an authoring reference, not a certification scheme. Outcome text
-here is original Parlez wording inspired by the CEFR Companion Volume (2020);
+here is original Allo wording inspired by the CEFR Companion Volume (2020);
 the Council of Europe does not validate third-party CEFR claims. Link to the
 source rather than copying descriptor blocks. See docs/SOURCE_REGISTER.md.
 """

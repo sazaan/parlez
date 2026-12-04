@@ -27,11 +27,11 @@ PLANS = {
         "features": ["A1–B2 practice paths", "AI tutor", "Flashcards", "Exam-style practice"],
     },
     "plus_monthly": {
-        "name": "Parlez Plus (monthly)", "price_npr": 499, "duration_days": 30,
+        "name": "Allo Plus (monthly)", "price_npr": 499, "duration_days": 30,
         "features": ["More speaking practice", "Higher AI allowance", "Supports the platform"],
     },
     "plus_yearly": {
-        "name": "Parlez Plus (yearly)", "price_npr": 3999, "duration_days": 365,
+        "name": "Allo Plus (yearly)", "price_npr": 3999, "duration_days": 365,
         "features": ["Everything in monthly", "Better value", "Supports the platform"],
     },
 }

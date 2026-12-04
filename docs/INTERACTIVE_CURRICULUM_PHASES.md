@@ -1,4 +1,4 @@
-# Parlez interactive curriculum — phase plan
+# Allo interactive curriculum — phase plan
 
 Status: draft v1 · 2026-11-24 · owner direction: **start with the structural restructure** (interactive path + exam missions like Duolingo/Falou, web and mobile), then layer content and AI.
 

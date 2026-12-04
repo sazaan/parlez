@@ -1,4 +1,4 @@
-# Parlez growth plan
+# Allo growth plan
 
 Status: living document · updated 2026-11-23 · aligned with `progress.html` P9.
 

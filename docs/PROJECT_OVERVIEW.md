@@ -1,4 +1,4 @@
-# PARLEZ
+# ALLO
 ## Affordable French learning, with a path toward TEF Canada and TCF Canada preparation
 
 **Project description · market evidence · product strategy · technical architecture · commercial feasibility**
@@ -16,13 +16,13 @@
 
 ## Executive summary
 
-Parlez is a French-learning web application combining a familiar, ChatGPT-style conversation interface with structured lessons, practice exercises, spaced-repetition flashcards, writing feedback, and test-practice workflows. Its intended launch curriculum is **A1–B2**, organized around the Common European Framework of Reference for Languages (CEFR), followed by an eventual **C1–C2** expansion.
+Allo is a French-learning web application combining a familiar, ChatGPT-style conversation interface with structured lessons, practice exercises, spaced-repetition flashcards, writing feedback, and test-practice workflows. Its intended launch curriculum is **A1–B2**, organized around the Common European Framework of Reference for Languages (CEFR), followed by an eventual **C1–C2** expansion.
 
 The opportunity is specific: learners need more than a vocabulary habit, but many cannot repeatedly pay for classroom instruction or individual feedback. Canadian immigration provides a strong motivation. IRCC continues to prioritize French-language candidates, and qualifying French proficiency can provide up to 50 additional Express Entry ranking points. These benefits depend on approved test results and broader program eligibility; learning French does not guarantee permanent residence. [1](https://www.canada.ca/en/immigration-refugees-citizenship/campaigns/francophone-immigration-outside-quebec/francophone-immigration-express-entry.html) [1](https://www.canada.ca/en/immigration-refugees-citizenship/news/2026/02/canada-prioritizes-top-talent-in-2026-immigration-express-entry-categories.html)
 
 **Recommended business:** a US$4.99/month, text-first study companion with substantial reusable course content and a transparent AI allowance—not unlimited live voice or guaranteed exam scores. Public API rates suggest text inference can fit this price at thousands of paying users. The larger uncertainties are educational quality, acquisition cost, retention, support, payment access, and production reliability.
 
-**Important implementation findings:** A1–B2 are available in the app. Original A2–B2 content version 2026.2 has 8 units and 24 lessons per level and is published without a recorded reviewer attestation or stored reviewer details; it remains practice content, not CEFR/NCLC certification. TEF Canada and TCF Canada have distinct provider-linked format references, original writing/speaking practice tasks, and shorter reading/listening sets; they are not complete mock exams, and Parlez reports practice-item accuracy rather than official scores or level estimates. Billing and production usage accounting are not implemented. These are launch requirements, not reasons to abandon the project.
+**Important implementation findings:** A1–B2 are available in the app. Original A2–B2 content version 2026.2 has 8 units and 24 lessons per level and is published without a recorded reviewer attestation or stored reviewer details; it remains practice content, not CEFR/NCLC certification. TEF Canada and TCF Canada have distinct provider-linked format references, original writing/speaking practice tasks, and shorter reading/listening sets; they are not complete mock exams, and Allo reports practice-item accuracy rather than official scores or level estimates. Billing and production usage accounting are not implemented. These are launch requirements, not reasons to abandon the project.
 
 ---
 
@@ -36,7 +36,7 @@ The Parliamentary Budget Officer describes the 2026–2028 plan's baseline as **
 
 ### 1.2 News and policy evidence
 
-| Date | Development | Implication for Parlez |
+| Date | Development | Implication for Allo |
 | --- | --- | --- |
 | 18 February 2026 | IRCC announced its 2026 categories and confirmed continued French-language invitation rounds. [1](https://www.canada.ca/en/immigration-refugees-citizenship/news/2026/02/canada-prioritizes-top-talent-in-2026-immigration-express-entry-categories.html) | There is a current policy rationale for immigration-focused French learning. |
 | 20 February 2026 | CIC News reported the new categories and continued prioritization of French proficiency. This is secondary reporting, not the legal authority. [3](https://www.cicnews.com/2026/02/three-new-express-entry-categories-0271729.html) | The topic is visible in the audience's immigration news channels. |
@@ -76,7 +76,7 @@ The founder reports paying **14,000–15,000 every six weeks** for French classe
 
 Alliance Française de Katmandou's published fee table provides a useful local comparison: **NPR 11,900 for a six-week, 45-hour regular session**, with books listed separately at **NPR 2,300 for A1/A2** and **NPR 2,600 for B1/B2**. A session plus a newly purchased book therefore totals **NPR 14,200–14,500** for those levels. Books may be reused across sessions; this is not necessarily the recurring six-week cost. [1](https://www.alliancefrancaise.org.np/french-classes/)
 
-Classroom teaching provides live interaction, accountability, and expert correction. Parlez should complement it rather than claim equivalent outcomes at a fraction of the price. The affordability problem is the repeated cost of personalized practice between classes, plus scheduling and travel constraints.
+Classroom teaching provides live interaction, accountability, and expert correction. Allo should complement it rather than claim equivalent outcomes at a fraction of the price. The affordability problem is the repeated cost of personalized practice between classes, plus scheduling and travel constraints.
 
 ### 1.6 Why another language app?
 
@@ -167,7 +167,7 @@ Sources: official TEF provider and France Éducation international. These are th
 
 New test submissions report practice-item accuracy and no longer estimate a CEFR level. Historical result records may still contain legacy level labels, but current exam statistics hide those fields. Do not make public readiness claims until independently validated.
 
-**Content policy:** use original or properly licensed questions, passages, images and recordings. Do not reproduce textbooks, leaked exams, or paid preparation banks without permission. Maintain a rights/provenance register and human approval history. Describe Parlez as independent and unaffiliated with IRCC, Alliance Française, the Council of Europe, and the test owners unless formal agreements exist.
+**Content policy:** use original or properly licensed questions, passages, images and recordings. Do not reproduce textbooks, leaked exams, or paid preparation banks without permission. Maintain a rights/provenance register and human approval history. Describe Allo as independent and unaffiliated with IRCC, Alliance Française, the Council of Europe, and the test owners unless formal agreements exist.
 
 For the source/licensing register and curriculum status, see [CURRICULUM_REDESIGN.md](CURRICULUM_REDESIGN.md). A2–B2 are publicly available without a recorded reviewer attestation; public availability does not mean the content is independently validated or certified.
 
@@ -175,12 +175,12 @@ For the source/licensing register and curriculum status, see [CURRICULUM_REDESIG
 
 ## 5. Competitive position
 
-| Alternative | Strength | Opportunity for Parlez | Parlez's disadvantage |
+| Alternative | Strength | Opportunity for Allo | Allo's disadvantage |
 | --- | --- | --- | --- |
 | Alliance Française / teachers | Human interaction, accountability and feedback | Affordable between-class practice | AI cannot reliably replace an expert teacher |
 | Duolingo / general learning apps | Habit building and broad language practice; Duolingo documents advanced tasks and AI conversation [2](https://blog.duolingo.com/duolingo-updates/) | Explicit Canada-exam workflow and error-to-lesson connections | Larger competitors have established distribution and content teams |
 | General AI chat | Flexible explanations and conversation | Curated progression, persistent study goals and reviewed practice | A generic chatbot is easy to imitate; users can prompt alternatives themselves |
-| Official exam resources | Authoritative format information and examples [2](https://www.lefrancaisdesaffaires.fr/en/candidate/test-evaluation-francais/tef-canada/examination/) [TCF resources](https://www.france-education-international.fr/test/tcf-canada?langue=en) | Daily structured progression and revision workflow | Parlez has no official assessment authority |
+| Official exam resources | Authoritative format information and examples [2](https://www.lefrancaisdesaffaires.fr/en/candidate/test-evaluation-francais/tef-canada/examination/) [TCF resources](https://www.france-education-international.fr/test/tcf-canada?langue=en) | Daily structured progression and revision workflow | Allo has no official assessment authority |
 | Specialist preparation providers | Direct exam focus; evaluate individual providers during customer research | Transparent low price and a foundation-to-exam journey | Specialist competitors may have stronger banks and examiner feedback |
 
 **Defensible advantage to build:** reviewed content, reliable feedback, useful longitudinal learning data, and trusted learner outcomes. Low token prices and a chat screen alone are not a durable advantage.
@@ -196,7 +196,7 @@ For the source/licensing register and curriculum status, see [CURRICULUM_REDESIG
 | Runtime | Python; Docker and CI target Python 3.12 |
 | Web/API | FastAPI 0.104.1, Uvicorn 0.24.0, Pydantic request models; `main.py` |
 | Frontend | Vanilla JavaScript, HTML and CSS; `static/app.js`, `index.html`, `styles.css`, separate landing files; no React/Next.js build required |
-| Persistence | SQLAlchemy 2.0.25; default SQLite database `data/parlez.db`, WAL mode; `db.py` |
+| Persistence | SQLAlchemy 2.0.25; default SQLite database `data/allo.db`, WAL mode; `db.py` |
 | Data shape | Users plus JSON learning state; shared links, comments, runtime settings and admin audit/session records in separate tables |
 | Authentication | bcrypt password hashes, PyJWT HS256 user tokens; dedicated admin username/password, optional TOTP authenticator MFA, CSRF-protected short-lived admin sessions |
 | AI transport | HTTPX to an admin-selected OpenAI-compatible NVIDIA, Gemini, OpenRouter, or OpenCode Zen endpoint; active model stored in database; current requests are text-only |
@@ -235,7 +235,7 @@ Chat currently sends up to the last 15 conversation messages plus the system pro
 ### Repository map
 
 - `main.py`: API routes, middleware, orchestration, auth, progress, AI integration and protected admin control APIs.
-- `static/admin.html`, `admin.js`, `admin.css`: same-origin management console at `/parlez-admin`.
+- `static/admin.html`, `admin.js`, `admin.css`: same-origin management console at `/allo-admin`.
 - `db.py`: persistence interface and SQLAlchemy models.
 - `engine/`: reusable educational logic.
 - `courses/data.py`: active course registry; the key place to verify actual course availability.
@@ -247,7 +247,7 @@ Chat currently sends up to the last 15 conversation messages plus the system pro
 
 ### API groups
 
-Accounts: `/api/auth/*`; admin control: `/api/admin/*` (console at `/parlez-admin`); courses: `/api/courses/*`; tutor: `/api/chat` and `/api/conversations/*`; exercises: `/api/check-exercise` and `/api/practice/*`; flashcards: `/api/flashcards/*`; exams: `/api/mock-tests/*` and `/api/exam/*`; feedback: `/api/writing/correct`, `/api/adaptive/analysis`; content: `/api/content/ingest`; progress: `/api/progress`, `/api/streaks`; sharing/export: `/api/share/*`, `/api/comments/*`, `/api/export`; audio: `/api/tts`. FastAPI also supplies interactive API documentation at `/docs`.
+Accounts: `/api/auth/*`; admin control: `/api/admin/*` (console at `/allo-admin`); courses: `/api/courses/*`; tutor: `/api/chat` and `/api/conversations/*`; exercises: `/api/check-exercise` and `/api/practice/*`; flashcards: `/api/flashcards/*`; exams: `/api/mock-tests/*` and `/api/exam/*`; feedback: `/api/writing/correct`, `/api/adaptive/analysis`; content: `/api/content/ingest`; progress: `/api/progress`, `/api/streaks`; sharing/export: `/api/share/*`, `/api/comments/*`, `/api/export`; audio: `/api/tts`. FastAPI also supplies interactive API documentation at `/docs`.
 
 ---
 
@@ -307,7 +307,7 @@ An illustrative—not quoted—GPU cost of $1/hour is approximately $730/month a
 | Plan | Proposed price | Scope |
 | --- | --- | --- |
 | Starter | Free | Selected beginner lessons and a small lifetime AI trial, e.g. 20 turns per verified account; abuse-limited |
-| Parlez Core | **US$4.99/month** | All released core lessons, reusable practice and flashcards; **300 standard AI turns/month**, including up to 20 longer writing reviews within that allowance |
+| Allo Core | **US$4.99/month** | All released core lessons, reusable practice and flashcards; **300 standard AI turns/month**, including up to 20 longer writing reviews within that allowance |
 | Annual option | Consider only after retention is measured | Avoid deep launch discounts until support, refunds and model costs are understood |
 | Optional extras | Price after measurement | Live voice, unusually long writing, teacher review or additional AI credits; not silently subsidized by Core |
 
@@ -436,7 +436,7 @@ docker compose logs --tail=100 chatbot data-init
 curl http://localhost:8000/health
 ```
 
-The working tree's Compose configuration includes a one-shot root `data-init` service that repairs ownership of the `./data` bind mount, followed by the non-root app. Initializer exit code 0 is expected. Preserve `data/parlez.db`; do not delete it to repair permissions. An explicit SQLite URL inside Docker should use the container path: `sqlite:////app/data/parlez.db`.
+The working tree's Compose configuration includes a one-shot root `data-init` service that repairs ownership of the `./data` bind mount, followed by the non-root app. Initializer exit code 0 is expected. Preserve `data/allo.db`; do not delete it to repair permissions. An explicit SQLite URL inside Docker should use the container path: `sqlite:////app/data/allo.db`.
 
 ### Manual development
 
@@ -467,7 +467,7 @@ These are operating instructions, not a claim that the full suite was executed w
 - `COOKIE_SAMESITE`: default `lax`; review alongside CSRF protections.
 - `DATABASE_URL`: optional; default SQLite storage.
 - `REDIS_URL`: optional shared rate-limit store; no Redis service is automatically provisioned by this setting.
-- `PARLEZ_HOST`: Caddy host setting for the production Compose configuration.
+- `ALLO_HOST`: Caddy host setting for the production Compose configuration.
 
 Before production: review secrets, domain/TLS, trusted proxy settings, data ownership, backup restores, rate limits, upstream production rights, privacy notices and payment eligibility. Separate deployment readiness from educational readiness.
 
@@ -515,7 +515,7 @@ Priorities:
 5. Implement transactional usage metering, billing, privacy controls and restore-tested storage.
 6. Run a small paid cohort and decide whether to expand from evidence.
 
-**Product summary:** Parlez is an affordable French study companion connecting a structured curriculum, conversational explanations, repeated practice and progress feedback. Its long-term ambition is A1–C2 learning; its near-term promise should be a credible, reviewed foundation and a progressively validated path toward Canada-specific exam preparation.
+**Product summary:** Allo is an affordable French study companion connecting a structured curriculum, conversational explanations, repeated practice and progress feedback. Its long-term ambition is A1–C2 learning; its near-term promise should be a credible, reviewed foundation and a progressively validated path toward Canada-specific exam preparation.
 
 ---
 

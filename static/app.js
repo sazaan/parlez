@@ -34,9 +34,9 @@ async function checkAuth() {
             showApp();
             setAppUrl();
             initApp();
-            if (typeof setupDelegatedHandlers === 'function' && !window.__parlezHandlersInstalled) {
+            if (typeof setupDelegatedHandlers === 'function' && !window.__alloHandlersInstalled) {
                 setupDelegatedHandlers();
-                window.__parlezHandlersInstalled = true;
+                window.__alloHandlersInstalled = true;
             }
             return true;
         } else {
@@ -186,9 +186,9 @@ authForm?.addEventListener('submit', async (e) => {
         setAppUrl();
         // Install delegated event handlers if this is the first successful auth
         // (they are normally installed only by checkAuth on an existing session).
-        if (typeof setupDelegatedHandlers === 'function' && !window.__parlezHandlersInstalled) {
+        if (typeof setupDelegatedHandlers === 'function' && !window.__alloHandlersInstalled) {
             setupDelegatedHandlers();
-            window.__parlezHandlersInstalled = true;
+            window.__alloHandlersInstalled = true;
         }
         // Initialize the authenticated app and load user settings.
         initApp();
@@ -357,7 +357,7 @@ function setupDelegatedHandlers() {
                 } else {
                     Notification.requestPermission().then(permission => {
                         if (permission === 'granted') {
-                            localStorage.setItem('parlezReminder', '1');
+                            localStorage.setItem('alloReminder', '1');
                             showToast('Daily streak reminder enabled.');
                         } else {
                             showToast('Notifications were not allowed.');
@@ -872,7 +872,7 @@ function parseMarkdown(text) {
     //   4. Substitute the placeholders back with their (unescaped) HTML.
     //   5. Wrap bare text in <p>...</p>, leaving HTML blocks alone.
     const fenceOutputs = [];
-    const FENCE_TOKEN_RE = /\u0000PARLEZFENCE(\d+)\u0000/g;
+    const FENCE_TOKEN_RE = /\u0000ALLOFENCE(\d+)\u0000/g;
 
     let html = text.replace(/```(vocabulary|conjugation|dialogue|quiz|exercise|practiceset|cultural)\s*([\s\S]*?)```/g, (match, type, body) => {
         let blockHtml = '';
@@ -894,7 +894,7 @@ function parseMarkdown(text) {
         }
         const idx = fenceOutputs.length;
         fenceOutputs.push(blockHtml);
-        return '\u0000PARLEZFENCE' + idx + '\u0000';
+        return '\u0000ALLOFENCE' + idx + '\u0000';
     });
 
     // Escape the remaining raw text (between fenced blocks).
@@ -1417,7 +1417,7 @@ function showChatView() {
     setToolViewBackTarget('chat');
     document.getElementById('toolView').style.display = 'none';
     document.getElementById('chatView').style.display = 'flex';
-    document.getElementById('chatTitle').textContent = 'Parlez — French AI Tutor';
+    document.getElementById('chatTitle').textContent = 'Allo — French AI Tutor';
     document.getElementById('btnBackToChat').style.display = 'none';
     // Reset scroll so the user sees the latest messages / welcome
     messagesContainer.scrollTop = messagesContainer.scrollHeight;
@@ -1469,7 +1469,7 @@ function welcomeHTML() { return `
 <div class="welcome-message">
     <div class="welcome-icon" aria-hidden="true"><img class="app-mascot" src="/static/mascot.svg" alt=""></div>
     <p class="welcome-eyebrow">Your ${escapeHtml(currentLevel || 'A1')} French companion</p>
-    <h2>Bonjour. Let’s make French feel natural.</h2>
+    <h2>Allo! Let’s make French feel natural.</h2>
     <p>Practise a little at a time with friendly explanations, useful lessons and conversations that meet you where you are.</p>
     <div class="quick-actions">
         <button class="quick-action" data-action="send-quick-message" data-text="Teach me French greetings"><span class="quick-index">01</span> Learn greetings</button>
@@ -1482,7 +1482,7 @@ function welcomeHTML() { return `
 
 function resetChatToWelcome() {
     currentConvId = null;
-    chatTitle.textContent = 'Parlez — French AI Tutor';
+    chatTitle.textContent = 'Allo — French AI Tutor';
     messagesContainer.innerHTML = welcomeHTML();
     updateResumeButton();
 }
@@ -1799,7 +1799,7 @@ function renderCourseCatalog(course) {
     let html = `<div class="course-hub">
         <header class="course-library-heading">
             <div>
-                <p class="course-eyebrow">THE PARLEZ COURSE LIBRARY</p>
+                <p class="course-eyebrow">THE ALLO COURSE LIBRARY</p>
                 <h2>Find your next lesson</h2>
                 <p>Choose a level, explore a unit, and learn through practical French.</p>
             </div>
@@ -2391,7 +2391,7 @@ function toggleSidebarState() {
         sidebar.classList.toggle('collapsed');
         if (appContainer) appContainer.classList.toggle('sidebar-collapsed', sidebar.classList.contains('collapsed'));
         try {
-            localStorage.setItem('parlezSidebarCollapsed', sidebar.classList.contains('collapsed') ? '1' : '0');
+            localStorage.setItem('alloSidebarCollapsed', sidebar.classList.contains('collapsed') ? '1' : '0');
         } catch (e) { /* storage may be disabled */ }
         if (collapseSidebar) {
             collapseSidebar.textContent = sidebar.classList.contains('collapsed') ? '»' : '«';
@@ -2405,7 +2405,7 @@ function toggleSidebarState() {
 // Event Listeners
 // ============================================================
 try {
-    if (localStorage.getItem('parlezSidebarCollapsed') === '1' && !isMobile()) {
+    if (localStorage.getItem('alloSidebarCollapsed') === '1' && !isMobile()) {
         sidebar.classList.add('collapsed');
         if (appContainer) appContainer.classList.add('sidebar-collapsed');
         if (collapseSidebar) collapseSidebar.textContent = '»';
@@ -2500,17 +2500,17 @@ updateSendButton();
 async function maybeShowStreakReminder() {
     try {
         if (!('Notification' in window) || Notification.permission !== 'granted') return;
-        if (localStorage.getItem('parlezReminder') !== '1') return;
+        if (localStorage.getItem('alloReminder') !== '1') return;
         const today = new Date().toISOString().slice(0, 10);
-        if (localStorage.getItem('parlezReminderShown') === today) return;
+        if (localStorage.getItem('alloReminderShown') === today) return;
         const streaks = await apiFetch('/api/streaks').then(r => r.json());
         const last = streaks?.last_active;
         if (last && last < today) {
-            new Notification('Parlez — keep your streak lit 🔥', {
+            new Notification('Allo — keep your streak lit 🔥', {
                 body: 'A five-minute lesson today keeps your French streak alive.',
-                icon: '/static/mascot.svg', tag: 'parlez-streak',
+                icon: '/static/mascot.svg', tag: 'allo-streak',
             });
-            localStorage.setItem('parlezReminderShown', today);
+            localStorage.setItem('alloReminderShown', today);
         }
     } catch (e) { /* notifications are decorative */ }
 }
@@ -3095,7 +3095,7 @@ window.startExamTask = async function(testType, sectionId, taskId) {
             html += `<button class="exam-task-submit" data-action="submit-writing-task">Get language feedback · not a task score</button>`;
             html += '<div id="examTaskFeedback" class="exam-task-feedback" aria-live="polite"></div>';
         } else {
-            html += '<div class="exam-speaking-note">Practise aloud. Parlez does not record or automatically assess speaking proficiency.</div>';
+            html += '<div class="exam-speaking-note">Practise aloud. Allo does not record or automatically assess speaking proficiency.</div>';
             html += `<div class="exam-task-timer-row"><strong id="examTaskTimer">${formatTime(durationSeconds)}</strong><button class="exam-task-submit" data-action="start-task-timer" data-seconds="${durationSeconds}">Start practice timer</button></div>`;
         }
         if (Array.isArray(task.selfCheck) && task.selfCheck.length) {
@@ -3351,7 +3351,7 @@ function renderExamQuestion(idx) {
     
     examState.currentIdx = idx;
     if (examState.fullLengthSimulation) {
-        html += '<div class="exam-practice-notice">Timed full-length rehearsal · Parlez-authored item order, not an official exam form. There is no in-test pause button; leaving ends the attempt, and answers are not saved.</div>';
+        html += '<div class="exam-practice-notice">Timed full-length rehearsal · Allo-authored item order, not an official exam form. There is no in-test pause button; leaving ends the attempt, and answers are not saved.</div>';
         if (examState.reusesShortPracticeItems) html += '<div class="exam-set-note">This rehearsal reuses questions from the short skill drills; accuracy is not a fresh-item result.</div>';
         if (examState.singlePlayAudio) html += '<div class="exam-set-note">The audio button is limited to one play per question, like the provider format. This is generated practice audio, not official test audio.</div>';
     }
@@ -3616,7 +3616,7 @@ window.startSpeakingPractice = function() {
     const supported = Boolean(window.SpeechRecognition || window.webkitSpeechRecognition);
     showToolView('🎙️ Speaking practice', `
         <div class="speaking-card">
-            <div class="exam-practice-notice">Browser speech recognition may send your audio to your browser vendor. You can always type instead. Nothing is recorded or stored by Parlez.</div>
+            <div class="exam-practice-notice">Browser speech recognition may send your audio to your browser vendor. You can always type instead. Nothing is recorded or stored by Allo.</div>
             <p>Choose a prompt, tap <strong>Speak</strong>, and say your answer in French. Read or edit the transcript before sending it to your tutor.</p>
             <div class="speaking-prompts">${SPEAKING_PROMPTS.map((p, i) => `<button class="speaking-prompt" data-action="speaking-prompt" data-text="${escapeHtml(p)}">${String(i + 1).padStart(2, '0')} · ${escapeHtml(p)}</button>`).join('')}</div>
             <button class="btn-primary" data-action="speaking-listen" ${supported ? '' : 'disabled title="Speech recognition is not supported in this browser"'}>🎙️ Speak your answer</button>
@@ -3728,7 +3728,7 @@ window.showTestStats = async function() {
         
         let html = '<div class="tool-header"><h2>📊 Test History</h2></div><div class="test-stats">';
         html += '<div class="quiz-title">📊 Practice Accuracy</div>';
-        html += '<div class="exam-practice-notice">Percentages summarize only the Parlez practice items completed. They are not official TEF/TCF scores or CEFR/NCLC level estimates.</div>';
+        html += '<div class="exam-practice-notice">Percentages summarize only the Allo practice items completed. They are not official TEF/TCF scores or CEFR/NCLC level estimates.</div>';
         
         for (const [type, stats] of [['TEF', tefStats], ['TCF', tcfStats]]) {
             if (stats.total === 0) continue;

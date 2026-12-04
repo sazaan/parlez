@@ -1,5 +1,5 @@
 // ============================================================
-// Parlez interactive learning shell (Phase A)
+// Allo interactive learning shell (Phase A)
 // Path view + session player. Uses the existing course APIs and
 // XSS-safe renderExercise(); no framework, no build step.
 // ============================================================
@@ -11,8 +11,8 @@
     const sessionEl = document.getElementById('sessionHost');
     const levelEl = document.getElementById('learnLevel');
     const viewEl = document.getElementById('learnView');
-    const STORAGE_KEY = 'parlezLearnSession';
-    const learnCache = window.ParlezCache ? new window.ParlezCache() : null;
+    const STORAGE_KEY = 'alloLearnSession';
+    const learnCache = window.AlloCache ? new window.AlloCache() : null;
     let course = null;
     let session = null;
     let levelMeta = {};
@@ -102,7 +102,7 @@
             if (saved && saved.lessonId) showResumeBanner(saved);
             else showPath();
         };
-        if (typeof withSectionLoader === 'function') await withSectionLoader(load, 'Pip is opening your path…');
+        if (typeof withSectionLoader === 'function') await withSectionLoader(load, 'Allo! Pip is opening your path…');
         else await load();
     };
 
@@ -243,7 +243,7 @@
             html += '</div></section>';
         }
         html += `<section class="path-unit"><div class="path-unit-head"><h3>Speaking missions</h3><small>Falou-style · listen, say, review</small></div>
-            <p class="session-text">Short conversations with Pip. Your words are transcribed in the browser; audio is not stored by Parlez.</p>
+            <p class="session-text">Short conversations with Pip. Your words are transcribed in the browser; audio is not stored by Allo.</p>
             <div class="path-node-list"><button class="path-node" data-action="learn-speaking"><span class="path-node-icon">🎙️</span><span><strong>Start a speaking mission</strong><small>Pick a prompt, speak, then review with Pip</small></span><span class="path-node-status">Practice</span></button></div></section>`;
         html += `<section class="path-unit exam-missions"><div class="path-unit-head"><h3>Exam missions</h3><small>TEF / TCF Canada · original practice</small></div>
             <p class="session-text">Timed, format-based practice. Results are practice accuracy — not official scores, CEFR/NCLC levels, or immigration evidence.</p>
@@ -464,7 +464,7 @@
         shell(`<p class="session-kicker">Speaking mission · unofficial practice</p>
             <h2 class="session-title">Say it out loud</h2>
             <p class="session-text"><strong>${h(prompt)}</strong></p>
-            <p class="session-text">Listen first, then say your answer. Your browser transcribes it; Parlez stores only the text you choose to save. This is not pronunciation scoring.</p>
+            <p class="session-text">Listen first, then say your answer. Your browser transcribes it; Allo stores only the text you choose to save. This is not pronunciation scoring.</p>
             <div class="speaking-controls">
                 <button data-action="speak" data-text="${h(prompt)}">🔊 Listen to the prompt</button>
                 <button data-action="speaking-listen" id="speakingMic">🎙️ Speak your answer</button>
@@ -1152,7 +1152,7 @@
             askPip(`Give me three short, kind study tips for a French learner who just finished a lesson and missed these items: ${mistakes}. Also suggest one next step. Practice only, no exam score.`, 'Pip · your coach card');
         } else if (action === 'learn-share') {
             recordEvent('share_progress', { source: 'results' });
-            const text = `I practised ${session?.title || 'French'} on Parlez — ${session?.correct || 0} correct answers. Practice makes progress!`;
+            const text = `I practised ${session?.title || 'French'} on Allo — ${session?.correct || 0} correct answers. Practice makes progress!`;
             if (navigator.clipboard) {
                 navigator.clipboard.writeText(text).then(() => showToast('Progress card copied to clipboard.'));
             } else {

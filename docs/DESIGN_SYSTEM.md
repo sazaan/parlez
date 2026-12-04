@@ -1,10 +1,10 @@
-# Parlez design system
+# Allo design system
 
 Status: living document · updated 2026-11-23
 
 ## Adapted from Newa Bhaye (2026-11-24)
 
-Side-by-side review of `../NewaBhaye` screens and styles identified these concrete improvements, now ported to Parlez:
+Side-by-side review of `../NewaBhaye` screens and styles identified these concrete improvements, now ported to Allo:
 
 - **Topbar stat pills** (streak, XP) and an avatar button, with a matching color treatment.
 - **Learn home greeting** with time-of-day salutation and learner name.
@@ -39,7 +39,7 @@ One sidebar component (`.sidebar-nav-link`) is used for every destination: Cours
 
 ## Visual refresh (2026-11-24)
 
-Reference apps studied: **Newa Bhaye** (warm cream gradients, dotted texture, mascot Diyo, top stat pills, bottom nav, confetti), **Duolingo** (single clear path, tactile oversized options, instant feedback, streak/XP HUD), **Falou** (short speaking-first missions, listen → repeat → playback). Applied in `static/parlez-polish.css` (loaded last so it overrides legacy tokens):
+Reference apps studied: **Newa Bhaye** (warm cream gradients, dotted texture, mascot Diyo, top stat pills, bottom nav, confetti), **Duolingo** (single clear path, tactile oversized options, instant feedback, streak/XP HUD), **Falou** (short speaking-first missions, listen → repeat → playback). Applied in `static/allo-polish.css` (loaded last so it overrides legacy tokens):
 
 - warm cream/saffron/wine palette, radial gradient washes and subtle dotted texture;
 - glass sidebar/topbar, rounded cards, deeper layered shadows;
@@ -77,7 +77,7 @@ Defined in `static/landing.css` (`:root`) and mirrored in `static/styles.css` / 
 
 ## Mascot — Pip
 
-- Asset: `static/mascot.svg` (original Parlez parrot, brand palette).
+- Asset: `static/mascot.svg` (original Allo parrot, brand palette).
 - Usage: hero (`static/landing.html`), app welcome (`static/app.js` `welcomeHTML()` and `static/index.html`), share card (`static/og-card.svg`).
 - Meaning: a friendly study companion who gives feedback a face. The XP update path adds `.mascot-celebrate` for a short pop animation.
 - Rules: keep the silhouette and 2–3 colour palette consistent; no imitations of other apps' characters; always `aria-hidden`/empty `alt` when decorative.

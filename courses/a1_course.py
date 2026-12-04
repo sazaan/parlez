@@ -1,7 +1,7 @@
 from .types import *
 
 # ============================================================
-# Parlez A1 — Original beginner French course
+# Allo A1 — Original beginner French course
 # ============================================================
 # Aligned to CEFR A1, DELF A1, TCF, and TEF frameworks.
 # All content (titles, dialogues, vocabulary, examples, exercises,
@@ -11,7 +11,7 @@ from .types import *
 a1_course = Course(
     level='A1',
     title='A1 — Débutant',
-    book='Parlez A1',
+    book='Allo A1',
     description='Original beginner French practice across eight themes: personal contact, identity, family, daily life, city life, food, home, and plans. Designed with CEFR A1 and DELF A1 as references; it is not independently validated or an official exam course.',
     cefrDescription='Beginner reference level for familiar expressions, concrete everyday needs, introductions, and simple personal questions. This is an original summary, not a validated level claim.',
     color='#2D6A4F',

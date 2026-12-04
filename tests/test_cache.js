@@ -1,7 +1,7 @@
 const assert = require('assert');
-const { ParlezCache } = require('../static/learn-cache.js');
+const { AlloCache } = require('../static/learn-cache.js');
 
-const cache = new ParlezCache({ now: () => 1000, ttl: 100 });
+const cache = new AlloCache({ now: () => 1000, ttl: 100 });
 cache.setCourse('A1', { level: 'A1' });
 assert.deepStrictEqual(cache.getCourse('A1'), { level: 'A1' });
 assert.strictEqual(cache.getCourse('A2'), null);
@@ -17,7 +17,7 @@ cache.invalidateRewards();
 assert.strictEqual(cache.getRewards(), null);
 
 let now = 1000;
-const expiring = new ParlezCache({ now: () => now, ttl: 100 });
+const expiring = new AlloCache({ now: () => now, ttl: 100 });
 expiring.setProgress({ xp: 1 });
 now = 1101;
 assert.strictEqual(expiring.getProgress(), null);

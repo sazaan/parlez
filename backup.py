@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
-Automated SQLite backup for Parlez.
+Automated SQLite backup for Allo.
 
-Creates a timestamped backup of data/parlez.db using SQLite's online backup,
+Creates a timestamped backup of data/allo.db using SQLite's online backup,
 which is safe to run while the application is running.
 
 Usage:
@@ -36,7 +36,7 @@ def backup_database(dest_dir: str, keep: int):
     db_path = _sqlite_path(storage)
 
     timestamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
-    backup_name = f"parlez_{timestamp}.db"
+    backup_name = f"allo_{timestamp}.db"
     backup_path = os.path.join(dest_dir, backup_name)
 
     # Use SQLite's online backup for a consistent snapshot.
@@ -59,7 +59,7 @@ def backup_database(dest_dir: str, keep: int):
 
     # Remove old backups.
     backups = sorted(
-        [f for f in os.listdir(dest_dir) if f.startswith("parlez_") and f.endswith(".db")],
+        [f for f in os.listdir(dest_dir) if f.startswith("allo_") and f.endswith(".db")],
         key=lambda f: os.path.getctime(os.path.join(dest_dir, f)),
     )
     for old in backups[:-keep]:
@@ -77,7 +77,7 @@ def backup_database(dest_dir: str, keep: int):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Backup Parlez SQLite database")
+    parser = argparse.ArgumentParser(description="Backup Allo SQLite database")
     parser.add_argument("--dest", default="data/backups", help="Backup destination directory")
     parser.add_argument("--keep", type=int, default=7, help="Number of backups to keep")
     args = parser.parse_args()

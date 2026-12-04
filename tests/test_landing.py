@@ -5,7 +5,7 @@ def test_landing_page(client):
     r = client.get("/")
     assert r.status_code == 200
     assert "text/html" in r.headers["content-type"]
-    assert "Parlez" in r.text
+    assert "Allo" in r.text
     assert "landing.css" in r.text
     assert "Speak French" in r.text
     # Removed elements

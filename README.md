@@ -1,4 +1,4 @@
-> **Project documentation:** See [Parlez — Project Overview](docs/PROJECT_OVERVIEW.md)
+> **Project documentation:** See [Allo — Project Overview](docs/PROJECT_OVERVIEW.md)
 > for the current product scope, Canadian immigration research, architecture,
 > AI-provider comparison, pricing analysis, and roadmap. A formatted, printable
 > version is available in [docs/PROJECT_OVERVIEW.html](docs/PROJECT_OVERVIEW.html).
@@ -7,7 +7,7 @@
 
 # Learning Chatbot - Powered by NVIDIA NIM
 
-Parlez is a self-study French-learning app for text-based tutoring and writing feedback. It defaults to NVIDIA NIM model `nvidia/nemotron-3.5-lightning-30b-a3b`; a same-origin admin console can switch the active provider and model among configured NVIDIA, Gemini, OpenRouter, and OpenCode Zen chat-completions endpoints.
+Allo is a self-study French-learning app for text-based tutoring and writing feedback. It defaults to NVIDIA NIM model `nvidia/nemotron-3.5-lightning-30b-a3b`; a same-origin admin console can switch the active provider and model among configured NVIDIA, Gemini, OpenRouter, and OpenCode Zen chat-completions endpoints.
 
 ## Features
 
@@ -95,7 +95,7 @@ Frontend (HTML/JS)  →  Backend (FastAPI)  →  Active AI provider
 ## Current AI model
 
 - **Default model ID**: `nvidia/nemotron-3.5-lightning-30b-a3b` ([NVIDIA Build](https://build.nvidia.com/nvidia/nemotron-3.5-lightning-30b-a3b))
-- **Model I/O**: text in, text out; the current Parlez chat and writing-correction code sends text-only payloads
+- **Model I/O**: text in, text out; the current Allo chat and writing-correction code sends text-only payloads
 - **Bootstrap configuration**: `NVIDIA_MODEL` selects the NVIDIA default; the admin console can switch the active provider/model at runtime
 - **Availability**: NVIDIA Build currently lists a free endpoint for this model; free-tier access and limits can change
 - **Previous default**: `nvidia/nemotron-3-nano-30b-a3b` still has a partner endpoint, but its free endpoint is marked deprecated ([NVIDIA Build](https://build.nvidia.com/nvidia/nemotron-3-nano-30b-a3b))
@@ -104,15 +104,15 @@ Choosing a multimodal model ID does not itself add image, audio, or video suppor
 
 ## Admin panel and provider management
 
-The admin console is served by the same Parlez backend at `/parlez-admin` (override with `ADMIN_PATH` in `.env`). The path is not a security control; admin APIs require a dedicated username and bcrypt password, same-origin/CSRF-protected short-lived admin sessions, and optional authenticator-app MFA.
+The admin console is served by the same Allo backend at `/allo-admin` (override with `ADMIN_PATH` in `.env`). The path is not a security control; admin APIs require a dedicated username and bcrypt password, same-origin/CSRF-protected short-lived admin sessions, and optional authenticator-app MFA.
 
-Run `./run.sh` from an interactive terminal to start Docker Compose. If `.env` does not exist, the script creates it from `.env.example`. On the first run—or whenever one of the three required admin settings is missing—it builds the app image and runs `scripts/generate_admin_credentials.py` inside that image. Setup asks only for an admin username and password; passwords must be at least 16 characters and no more than 72 UTF-8 bytes, and invalid or mismatched entries are re-prompted. A bcrypt hash and a separate session-signing key are generated into the ignored `.env` file, which is restricted to owner-only permissions. Sign in with username and password, then open the **Security** tab in the admin panel to enroll an authenticator app by QR code or manual key. MFA remains off until a code from that app is verified. Enabling, replacing, or disabling MFA requires the admin password (and the current authenticator code where applicable) and revokes all active admin sessions. TOTP secrets are encrypted in the configured database using a key derived from `ADMIN_SESSION_SECRET`; rotating that session secret while MFA is enabled requires server-side MFA recovery. Legacy `ADMIN_TOTP_SECRET` values are ignored and can be removed. If credential setup is cancelled or fails, `run.sh` reports the error and does not start Parlez. Existing complete admin credentials are retained on later runs.
+Run `./run.sh` from an interactive terminal to start Docker Compose. If `.env` does not exist, the script creates it from `.env.example`. On the first run—or whenever one of the three required admin settings is missing—it builds the app image and runs `scripts/generate_admin_credentials.py` inside that image. Setup asks only for an admin username and password; passwords must be at least 16 characters and no more than 72 UTF-8 bytes, and invalid or mismatched entries are re-prompted. A bcrypt hash and a separate session-signing key are generated into the ignored `.env` file, which is restricted to owner-only permissions. Sign in with username and password, then open the **Security** tab in the admin panel to enroll an authenticator app by QR code or manual key. MFA remains off until a code from that app is verified. Enabling, replacing, or disabling MFA requires the admin password (and the current authenticator code where applicable) and revokes all active admin sessions. TOTP secrets are encrypted in the configured database using a key derived from `ADMIN_SESSION_SECRET`; rotating that session secret while MFA is enabled requires server-side MFA recovery. Legacy `ADMIN_TOTP_SECRET` values are ignored and can be removed. If credential setup is cancelled or fails, `run.sh` reports the error and does not start Allo. Existing complete admin credentials are retained on later runs.
 
 The admin **Users** tab displays the total registered learner count and a paginated account directory with names, usernames, email addresses, course levels, registration dates, and last-active dates. The API is admin-session protected and excludes password hashes and learner histories.
 
 Add at least one provider key to `.env`: `NVIDIA_API_KEY`, `GEMINI_API_KEY`, `OPENROUTER_API_KEY`, and/or `OPENCODE_ZEN_API_KEY`. The portal only permits selecting providers with a server-side key present; keys are never sent back to the browser. `OPENCODE_API_KEY` is also accepted as an alias. If no supported provider key is set, `run.sh` saves the admin credentials and then asks you to add a key before running it again. For manual setup outside Docker, install the app dependencies and run `python scripts/generate_admin_credentials.py --env-file .env`.
 
-Set `COOKIE_SECURE=true` in production and serve the app over HTTPS. Then visit `https://your-host/parlez-admin`. The portal tests a provider/model using a synthetic prompt before activation, keeps the ten most recent previous configurations, and can restore them without editing `.env`.
+Set `COOKIE_SECURE=true` in production and serve the app over HTTPS. Then visit `https://your-host/allo-admin`. The portal tests a provider/model using a synthetic prompt before activation, keeps the ten most recent previous configurations, and can restore them without editing `.env`.
 
 The selected provider/model and course publication flags are stored in the configured database. The `.env` file supplies secrets and bootstrap defaults; the web panel does not rewrite it. Provider endpoints are fixed in backend code rather than admin-editable URLs. Use database backups when operating the panel.
 
@@ -154,7 +154,7 @@ The course panel controls A2, B1, and B2 levels and individual modules. These le
 | Feature | NVIDIA NIM | OpenAI |
 |---------|-----------|--------|
 | Model | Nemotron 3.5 Lightning (default) | GPT-4 Vision |
-| Video in current Parlez flow | Not sent by this app | API-dependent |
+| Video in current Allo flow | Not sent by this app | API-dependent |
 | Reasoning | Depends on selected model; no special reasoning budget is sent | Provider-dependent |
 | Cost | Free tier available | Pay per token |
 | Input modalities in current app | Text only | Text and image capabilities vary by API |
@@ -254,19 +254,19 @@ docker compose logs --tail=50 data-init chatbot
 ```
 
 `data-init` exiting with code **0** is expected. Existing database contents are
-preserved; do not delete `data/` or `parlez.db` to resolve this error. Ownership of
+preserved; do not delete `data/` or `allo.db` to resolve this error. Ownership of
 `./data` on the host changes to the container user's numeric UID/GID, so host-side
 file management may require `sudo`. Only the initializer runs as root; the app
 continues to run as `appuser`.
 
-The default database is `/app/data/parlez.db` inside Docker. If you set
+The default database is `/app/data/allo.db` inside Docker. If you set
 `DATABASE_URL` in `.env`, ensure it uses a valid **container** path with a writable
 parent directory; this initializer only manages `/app/data`. For the default
 SQLite database, omit `DATABASE_URL` or use
-`DATABASE_URL=sqlite:////app/data/parlez.db`.
+`DATABASE_URL=sqlite:////app/data/allo.db`.
 
 **Resetting the database:** `./data` is a host **bind mount**, so
-`docker compose down -v` removes named volumes but **keeps `./data/parlez.db`**.
+`docker compose down -v` removes named volumes but **keeps `./data/allo.db`**.
 Accounts therefore survive that command. To start clean locally, run
 `bash scripts/reset_local_db.sh RESET-DB` (it stops Compose and deletes the DB
 and its WAL/SHM files). On EC2, remove the database on the host before
@@ -289,7 +289,7 @@ For external monitoring, configure in `.env`:
 
 ```dotenv
 LOG_LEVEL=INFO
-OTEL_SERVICE_NAME=parlez
+OTEL_SERVICE_NAME=allo
 OTEL_TRACE_SAMPLE_RATIO=1.0
 OTEL_EXPORTER_OTLP_TRACES_ENDPOINT=http://otel-collector:4318/v1/traces
 METRICS_ENABLED=true

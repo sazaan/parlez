@@ -1,6 +1,6 @@
 """Curated practice resources with licence-aware usage rules.
 
-`link_only` resources must never be mirrored into Parlez. `adapt_with_attribution`
+`link_only` resources must never be mirrored into Allo. `adapt_with_attribution`
 resources may be used in original content with the exact credit line recorded.
 Commercial-use limits are explicit: CC BY-NC(-SA) material is link-only for a
 commercial product unless separate permission is obtained.
@@ -87,13 +87,13 @@ RESOURCES = (
         "open-french-oer-2", "French OER 2 — self-graded grammar/vocab practice", "A1–A2", "grammar, vocabulary",
         "https://human.libretexts.org/Bookshelves/Languages/French/French_OER_2_(Carrasco_Zahedi_and_Parrish)",
         "CC BY-NC 4.0", "link_only", False,
-        "Non-commercial licence: link only unless Parlez changes status or gets permission.",
+        "Non-commercial licence: link only unless Allo changes status or gets permission.",
     ),
     PracticeResource(
         "open-wikibooks-french", "Wikibooks French course — lessons and exercises", "A1–B2", "all skills",
         "https://en.wikibooks.org/wiki/French/Lessons",
         "CC BY-SA 4.0", "link_only", False,
-        "Share-alike would require Parlez derivatives to be CC BY-SA; link for now.",
+        "Share-alike would require Allo derivatives to be CC BY-SA; link for now.",
     ),
     PracticeResource(
         "open-enhancing-skills", "Enhancing French Skills — video-based activities", "B1–B2", "all skills",

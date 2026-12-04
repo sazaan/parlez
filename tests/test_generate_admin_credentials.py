@@ -29,7 +29,7 @@ def test_generated_credentials_are_upserted_and_env_file_is_private(tmp_path):
         encoding="utf-8",
     )
     values = {
-        "ADMIN_USERNAME": "parlez-admin",
+        "ADMIN_USERNAME": "allo-admin",
         "ADMIN_PASSWORD_HASH": "$2b$12$abcdefghijklmnopqrstuv0123456789ABCDEFGHIJKLMNOPQRSTUV",
         "ADMIN_SESSION_SECRET": "session_secret-with-safe-characters_123456789",
     }
@@ -40,7 +40,7 @@ def test_generated_credentials_are_upserted_and_env_file_is_private(tmp_path):
     assert {key: parsed[key] for key in ADMIN_KEYS} == values
     assert parsed["NVIDIA_API_KEY"] == "nvapi-example"
     assert parsed["ADMIN_SESSION_TTL_MINUTES"] == "30"
-    assert parsed["ADMIN_USERNAME"] == "parlez-admin"
+    assert parsed["ADMIN_USERNAME"] == "allo-admin"
     assert "ADMIN_TOTP_SECRET" not in parsed
     assert result.read_text(encoding="utf-8").count("ADMIN_USERNAME=") == 1
     assert "ADMIN_PASSWORD_HASH='$2b$12$" in result.read_text(encoding="utf-8")
@@ -49,7 +49,7 @@ def test_generated_credentials_are_upserted_and_env_file_is_private(tmp_path):
 
 def test_bcrypt_value_is_single_quoted_for_compose_env_files():
     assert _env_assignment("ADMIN_PASSWORD_HASH", "$2b$12$hash") == "ADMIN_PASSWORD_HASH='$2b$12$hash'"
-    assert _env_assignment("ADMIN_USERNAME", "parlez-admin") == "ADMIN_USERNAME=parlez-admin"
+    assert _env_assignment("ADMIN_USERNAME", "allo-admin") == "ADMIN_USERNAME=allo-admin"
 
 
 def test_password_setup_reprompts_after_invalid_or_unconfirmed_passwords(monkeypatch, capsys):
@@ -85,7 +85,7 @@ def test_write_admin_values_rejects_partial_or_unknown_value_sets(tmp_path):
     env_file = tmp_path / ".env"
     env_file.write_text("NVIDIA_API_KEY=nvapi-example\n", encoding="utf-8")
     with pytest.raises(ValueError):
-        write_admin_values(env_file, {"ADMIN_USERNAME": "parlez-admin"})
+        write_admin_values(env_file, {"ADMIN_USERNAME": "allo-admin"})
 
 
 def test_run_sh_reports_credential_setup_failure_without_starting_app(tmp_path):
@@ -166,7 +166,7 @@ def test_run_sh_reports_credential_setup_failure_without_starting_app(tmp_path):
     text = output.decode("utf-8", errors="replace")
     assert process.returncode != 0
     assert "Admin credential setup did not complete" in text
-    assert "Parlez was not started" in text
+    assert "Allo was not started" in text
     log = (tmp_path / "docker.log").read_text(encoding="utf-8").splitlines()
     assert log[0] == "build chatbot"
     assert log[1].startswith("run --rm --no-deps --user ")
@@ -214,7 +214,7 @@ def test_run_sh_builds_then_runs_generator_to_populate_new_env(tmp_path):
             path = Path(sys.argv[1])
             text = path.read_text()
             for key, value in {
-                "ADMIN_USERNAME": "parlez-admin",
+                "ADMIN_USERNAME": "allo-admin",
                 "ADMIN_PASSWORD_HASH": "'$2b$12$generated-hash'",
                 "ADMIN_SESSION_SECRET": "generated-session-secret-1234567890",
             }.items():
@@ -278,6 +278,6 @@ def test_run_sh_builds_then_runs_generator_to_populate_new_env(tmp_path):
     assert "python /app/scripts/generate_admin_credentials.py --env-file /workspace/.env" in log[1]
     assert log[2] == "up -d"
     env_values = dotenv_values(repo / ".env")
-    assert env_values["ADMIN_USERNAME"] == "parlez-admin"
+    assert env_values["ADMIN_USERNAME"] == "allo-admin"
     assert env_values["ADMIN_PASSWORD_HASH"] == "$2b$12$generated-hash"
     assert stat.S_IMODE((repo / ".env").stat().st_mode) == 0o600

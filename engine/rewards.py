@@ -1,4 +1,4 @@
-"""Server-side reward rules for Parlez.
+"""Server-side reward rules for Allo.
 
 Only learning behaviours earn points; the client never supplies XP amounts.
 All state lives in typed tables (see db.py) and the sum of `xp_ledger` is the

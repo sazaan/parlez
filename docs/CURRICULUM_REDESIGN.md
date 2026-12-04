@@ -5,14 +5,14 @@
 - **Scope:** Adult general French from A1 to B2, with a separate, optional TEF Canada / TCF Canada preparation pathway.
 - **Publication rule:** A1–B2 are available by default. A2–B2 are explicitly published without reviewer details or an attestation record; do not present this release as verified educator review or CEFR validation.
 
-This document records a vetted starting set of curriculum references, open materials, and external practice resources, then proposes a task-led course spine. It deliberately distinguishes **authoritative references**, **materials with reuse permissions**, and **free-to-access materials that Parlez must not copy without permission**. It is a design brief, not a claim that existing modules are CEFR-validated or that a learner's progress predicts an official exam result.
+This document records a vetted starting set of curriculum references, open materials, and external practice resources, then proposes a task-led course spine. It deliberately distinguishes **authoritative references**, **materials with reuse permissions**, and **free-to-access materials that Allo must not copy without permission**. It is a design brief, not a claim that existing modules are CEFR-validated or that a learner's progress predicts an official exam result.
 
 ## 1. Executive decisions
 
 1. Use the **CEFR Companion Volume (2020)** as the general outcomes framework. Organize learning around purposeful tasks and observable outcomes, including reception, production, interaction and mediation—not grammar chapters with a level label.
 2. Use **NCLC and the CLIC adult curriculum** as an additional Canadian-adult-learning lens. Keep NCLC and CEFR distinct; do not invent a level-to-level crosswalk. Use current IRCC tables only when displaying official test-score equivalencies.
 3. Keep **general French** and **Canada exam preparation** connected but separate. TEF Canada and TCF Canada have different, version-sensitive task structures. Neither exam path should be a generic “French test” unit.
-4. Prefer original Parlez examples, dialogues, audio and tasks. The best identified commercially reusable starting materials are COERLL resources with a verified **CC BY** license; use the exact version and retain attribution. Exclude noncommercial resources from a paid product unless separate permission is obtained.
+4. Prefer original Allo examples, dialogues, audio and tasks. The best identified commercially reusable starting materials are COERLL resources with a verified **CC BY** license; use the exact version and retain attribution. Exclude noncommercial resources from a paid product unless separate permission is obtained.
 5. Link to useful external practice rather than importing it. “Free to access” does not mean “licensed to copy, host, adapt, or use for AI generation.”
 6. Keep C1+ unpublished until the curriculum and assessment evidence meet the release gates in §8; keep A2–B2 review status transparent under the current owner-directed release.
 
@@ -50,13 +50,13 @@ Each unit should start with a recognizable adult-life mission and end in an arti
 A unit specification should eventually include:
 
 - **Mission and context:** who is communicating, for what purpose, with whom, and under what constraints.
-- **Original outcomes:** short, observable “learner can…” statements written for Parlez. Internally link them to the relevant CEFR descriptor scale/level, but do not copy large blocks of copyrighted descriptor text.
+- **Original outcomes:** short, observable “learner can…” statements written for Allo. Internally link them to the relevant CEFR descriptor scale/level, but do not copy large blocks of copyrighted descriptor text.
 - **Communication coverage:** reception, production, interaction and mediation tags, with the actual evidence a learner must produce or interpret.
 - **Language resources:** vocabulary, grammar, sound/spelling and pronunciation, register, politeness, discourse moves and repair strategies—sequenced in response to the task.
 - **Input:** a rights-cleared or original short text/audio/video prompt, with transcript/captions and accessible alternatives where appropriate. Record the asset's source and exact reuse terms.
 - **Practice and feedback:** controlled practice followed by transfer to a new example; immediate feedback for objectively scored items and criteria-based coaching for open work.
 - **Cumulative return:** planned retrieval of prior language in later lessons/units, not just a list of flashcards.
-- **Capstone and rubric:** an integrated task plus transparent, skill-specific criteria. Keep Parlez feedback clearly unofficial.
+- **Capstone and rubric:** an integrated task plus transparent, skill-specific criteria. Keep Allo feedback clearly unofficial.
 - **Provenance:** author/source, asset-level license, attribution, modifications, review date, reviewer and course version.
 
 ### 3.2 A repeatable learning rhythm
@@ -74,7 +74,7 @@ A1 practice can replay audio and provide transcripts. Only a clearly labeled, op
 
 ### 3.3 Proposed A1–B2 mission map
 
-This eight-unit spine is implemented as original Parlez content, not copied CEFR wording, a validated syllabus, or a promise that eight units alone cover a CEFR level. A1's existing 24 lessons are retained and annotated with outcomes and capstones. A2–B2 version 2026.2 has 24 original lessons per level (three per unit), corrected existing French/translation examples, revised unit outcomes and capstone criteria, retrieval practice, and an unscored transfer task in each new lesson. Existing unit and lesson IDs are preserved. At the owner's direction, A2–B2 are publicly available without a reviewer attestation or reviewer details; that release must not be represented as verified educator review, CEFR validation, or certification. Continue revising against qualified review and learner evidence when available.
+This eight-unit spine is implemented as original Allo content, not copied CEFR wording, a validated syllabus, or a promise that eight units alone cover a CEFR level. A1's existing 24 lessons are retained and annotated with outcomes and capstones. A2–B2 version 2026.2 has 24 original lessons per level (three per unit), corrected existing French/translation examples, revised unit outcomes and capstone criteria, retrieval practice, and an unscored transfer task in each new lesson. Existing unit and lesson IDs are preserved. At the owner's direction, A2–B2 are publicly available without a reviewer attestation or reviewer details; that release must not be represented as verified educator review, CEFR validation, or certification. Continue revising against qualified review and learner evidence when available.
 
 #### A1 — handle familiar, immediate situations with simple language
 
@@ -156,16 +156,16 @@ The general course builds French ability. The exam pathway should then build fam
 | Writing | 2 sections in 60 minutes: A, continue an article (minimum 80 words, 25 min); B, express and justify a viewpoint (minimum 200 words, 35 min) | 3 tasks in 60 minutes: message (60–120 words); account/story for several recipients (120–150); compare two views and give an opinion (120–180) |
 | Speaking | 2 face-to-face sections in 15 minutes: obtain information (5 min) and persuade (10 min) | 3 tasks in 12 minutes: structured interview (2 min, no prep); interaction (5.5 min, including 2 min prep); express a point of view (4.5 min, no prep) |
 
-Sources: [TEF Canada official examination page](https://www.lefrancaisdesaffaires.fr/en/candidate/test-evaluation-francais/tef-canada/examination/) and [preparation resources](https://www.lefrancaisdesaffaires.fr/en/candidate/test-evaluation-francais/tef-canada/preparation/) (including official [writing](https://www.lefrancaisdesaffaires.fr/wp-content/uploads/2024/10/tef-exemples-epreuve-ee.pdf) and [speaking](https://www.lefrancaisdesaffaires.fr/wp-content/uploads/2024/10/tef-exemples-epreuve-eo.pdf) sample PDFs); [TCF Canada official page](https://www.france-education-international.fr/en/test/tcf-canada) and [how a TCF session is administered](https://www.france-education-international.fr/en/node/199?langue=en). The TCF page says its listening recordings play once and its tasks become progressively harder. These provider examples are for reference through the providers' sites, not content Parlez may copy or embed. Practice should be original; do not copy items into Parlez.
+Sources: [TEF Canada official examination page](https://www.lefrancaisdesaffaires.fr/en/candidate/test-evaluation-francais/tef-canada/examination/) and [preparation resources](https://www.lefrancaisdesaffaires.fr/en/candidate/test-evaluation-francais/tef-canada/preparation/) (including official [writing](https://www.lefrancaisdesaffaires.fr/wp-content/uploads/2024/10/tef-exemples-epreuve-ee.pdf) and [speaking](https://www.lefrancaisdesaffaires.fr/wp-content/uploads/2024/10/tef-exemples-epreuve-eo.pdf) sample PDFs); [TCF Canada official page](https://www.france-education-international.fr/en/test/tcf-canada) and [how a TCF session is administered](https://www.france-education-international.fr/en/node/199?langue=en). The TCF page says its listening recordings play once and its tasks become progressively harder. These provider examples are for reference through the providers' sites, not content Allo may copy or embed. Practice should be original; do not copy items into Allo.
 
 ### Implementation guardrails
 
 - Keep two distinct test records and user flows: **TEF Canada** and **TCF Canada**. Do not mix TEF's two writing sections with TCF's three writing tasks, or introduce a generic language-structures section into either Canada variant.
 - The app distinguishes **TEF Canada** from **TCF Canada**, shows provider-linked format references, and has an original four-skill guided path with eight task-led modules per exam and a suggested study sequence. The existing three 15-question reading/listening drills now use proportional practice timers; each objective section also has one official-count timed rehearsal (TEF: 40 questions; TCF: 39) using items reused from the drills. Treat it as a pacing rehearsal, not a fresh or official mock. Writing/speaking task slots now have three original prompts each (30 prompts across both exams), unofficial self-review criteria, and practice checklists. Both writing paths also offer a shared 60-minute section rehearsal with one prompt per task slot; TEF writing additionally shows the 25/35-minute task pacing. The older generic grammar-question arrays are not part of the Canada pathway.
-- Create prompts in Parlez's own words. Match task type and time limits, not secure/live exam content. Label practice as unofficial. A percentage reports accuracy on the selected practice items only; it is not a TEF/TCF score, a CEFR/NCLC estimate, or evidence of exam readiness.
+- Create prompts in Allo's own words. Match task type and time limits, not secure/live exam content. Label practice as unofficial. A percentage reports accuracy on the selected practice items only; it is not a TEF/TCF score, a CEFR/NCLC estimate, or evidence of exam readiness.
 - Teach listening with replay/transcripts during lessons and short drills; the TCF full-length rehearsal limits generated practice audio to one play per question to rehearse the provider's listening condition. It is not official test audio. Do not use TV5MONDE/RFI material as embedded test stimuli without explicit rights.
 - Give separate feedback for listening, reading, writing and speaking. A percentage from a small multiple-choice set is not an official CEFR, TEF or TCF score. Open writing/speaking tasks need a transparent unofficial rubric and, before level claims, qualified human review.
-- The official [IRCC language-test page](https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/documents/language-test.html) lists accepted tests and NCLC-related rules. Thresholds, programs and equivalencies can change. Link users to IRCC and the exam provider; do not tell users they qualify for immigration based on Parlez progress or offer immigration advice.
+- The official [IRCC language-test page](https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/documents/language-test.html) lists accepted tests and NCLC-related rules. Thresholds, programs and equivalencies can change. Link users to IRCC and the exam provider; do not tell users they qualify for immigration based on Allo progress or offer immigration advice.
 - Optional general-purpose credentials such as DELF can inform separate practice, but do not mix their task formats with TEF Canada or TCF Canada.
 
 ## 5. Vetted source register
@@ -174,14 +174,14 @@ Sources: [TEF Canada official examination page](https://www.lefrancaisdesaffaire
 
 ### 5.1 Standards and authoritative references — use to design and check, not copy wholesale
 
-| Source | Best use for Parlez | Rights / implementation note |
+| Source | Best use for Allo | Rights / implementation note |
 | --- | --- | --- |
-| [Council of Europe, CEFR Companion Volume (2020)](https://rm.coe.int/common-european-framework-of-reference-for-languages-learning-teaching/16809ea0d4), [descriptor search](https://www.coe.int/en/web/common-european-framework-reference-languages/cefr-descriptors), [action-oriented approach](https://www.coe.int/en/web/common-european-framework-reference-languages/the-action-oriented-approach) | General A1–B2 outcome spine; profiles across skills; reception, production, interaction, mediation, online interaction, plurilingual/pluricultural competence and phonology. | The Companion Volume states “All rights reserved.” Use it as a reference, cite descriptor scale IDs internally, write original Parlez outcomes, and seek permission for substantial reproduction. It is not a blanket OER license. |
+| [Council of Europe, CEFR Companion Volume (2020)](https://rm.coe.int/common-european-framework-of-reference-for-languages-learning-teaching/16809ea0d4), [descriptor search](https://www.coe.int/en/web/common-european-framework-reference-languages/cefr-descriptors), [action-oriented approach](https://www.coe.int/en/web/common-european-framework-reference-languages/the-action-oriented-approach) | General A1–B2 outcome spine; profiles across skills; reception, production, interaction, mediation, online interaction, plurilingual/pluricultural competence and phonology. | The Companion Volume states “All rights reserved.” Use it as a reference, cite descriptor scale IDs internally, write original Allo outcomes, and seek permission for substantial reproduction. It is not a blanket OER license. |
 | [NCLC: French as a Second Language for Adults](https://www.language.ca/product/pdf-f-001-nclc-francais-langue-seconde-pour-adultes/) | Canadian adult-learning lens across listening, speaking, reading and writing; useful for locating functional needs in Canadian contexts. | The CCLB page says the document remains property of IRCC. Do not republish descriptor text or assume that a free/downloadable PDF is licensed for adaptation. CEFR and NCLC are not interchangeable scales. |
 | [National CLIC Curriculum Framework](https://clic.language.ca/wp-content/uploads/2024/07/Cadre-national-du-curriculum-CLIC_Juin-2024.pdf), [CLIC module/lesson guidelines](https://clic.language.ca/lignes-directrices-nationales-du-curriculum-clic/) | Strong adult/newcomer program-design reference: needs analysis, real-life tasks, four skills, grammar in service of communication, Canadian Francophone contexts, EDI, multilingual backgrounds and digital skills. | No general reuse license was identified in the consulted materials. Use as a design reference and link; get permission before adapting its plans, descriptors, examples or worksheets. |
 | [IRCC: Express Entry language-test results](https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/documents/language-test.html) | Verify which French tests are currently accepted and where score-to-NCLC conversions are published. | Requirements and thresholds are program- and date-dependent. Link to current IRCC information instead of hard-coding immigration advice in lessons. |
 | [OQLF Vitrine linguistique](https://vitrinelinguistique.oqlf.gouv.qc.ca/), including the [BDL](https://bdl.oqlf.gouv.qc.ca/bdl) and [GDT](https://gdt.oqlf.gouv.qc.ca/?lang=fr/) | Check Quebec/Canadian usage, grammar, orthography and specialist terminology; show variation with context and labels. | Individual OQLF data sets may carry specific reuse terms; do not scrape/copy the site as a whole. Check the exact record and [Vitrine FAQ](https://vitrinelinguistique.oqlf.gouv.qc.ca/a-propos-de-la-vitrine-linguistique/foire-aux-questions) before reuse. |
-| [France Éducation international: DELF B2](https://www.france-education-international.fr/en/diplome/delf-tout-public/niveau-b2) and [updated DELF/DALF assessment grids](https://www.france-education-international.fr/en/actualites/lettre-fei/2022-10/delf-dalf-de-nouvelles-grilles-pour-une-evaluation-au-plus-pres-des-competences-des-candidats) | Optional general CEFR-exam benchmark for four-skill assessment and rubric design. | Exam specifications/rubrics are references, not permission to copy exam prompts or claim Parlez results are official. Keep DELF distinct from Canada tests. |
+| [France Éducation international: DELF B2](https://www.france-education-international.fr/en/diplome/delf-tout-public/niveau-b2) and [updated DELF/DALF assessment grids](https://www.france-education-international.fr/en/actualites/lettre-fei/2022-10/delf-dalf-de-nouvelles-grilles-pour-une-evaluation-au-plus-pres-des-competences-des-candidats) | Optional general CEFR-exam benchmark for four-skill assessment and rubric design. | Exam specifications/rubrics are references, not permission to copy exam prompts or claim Allo results are official. Keep DELF distinct from Canada tests. |
 
 ### 5.2 Strongest identified reuse candidates — verify the exact item and attribution
 
@@ -221,7 +221,7 @@ what is being reused (text, image, audio, video, prompt, metadata)
 attribution text and required license link
 changes/adaptation made
 commercial-use and ShareAlike/NC/ND compatibility review
-CEFR/NCLC mapping rationale (Parlez-authored; not copied descriptor text)
+CEFR/NCLC mapping rationale (Allo-authored; not copied descriptor text)
 reviewer, review date and source/version check date
 ```
 
@@ -241,7 +241,7 @@ Assessment: skill, task type, criteria, rubric version, human/automated status,
             version of the relevant exam specification (if exam-specific)
 ```
 
-Assessment should show a **profile by skill**, not only one overall badge. Use closed-answer scoring only for well-formed closed items. Use transparent, criteria-based feedback for speaking/writing and label it as practice. Human review is needed before making proficiency or readiness claims. Avoid reproducing official assessment grids unless rights permit; write a Parlez rubric and validate it with qualified French-language educators.
+Assessment should show a **profile by skill**, not only one overall badge. Use closed-answer scoring only for well-formed closed items. Use transparent, criteria-based feedback for speaking/writing and label it as practice. Human review is needed before making proficiency or readiness claims. Avoid reproducing official assessment grids unless rights permit; write a Allo rubric and validate it with qualified French-language educators.
 
 ## 8. Recommended implementation sequence and quality gates
 
@@ -270,6 +270,6 @@ Assessment should show a **profile by skill**, not only one overall badge. Use c
 
 - A1–B2 are enabled; A2–B2 are publicly available without a recorded reviewer attestation or stored reviewer details. Keep that status explicit; C1+ remains outside this release.
 - Provider specifications, sample resources and IRCC rules can change. The formats above were checked on 25 October 2026; verify them again before each release and direct learners to official provider/IRCC pages.
-- Parlez practice results are not official CEFR, NCLC, TEF or TCF scores, and are not an immigration assessment or advice. Do not promise a particular level, test score, course completion time, employment outcome or immigration result.
+- Allo practice results are not official CEFR, NCLC, TEF or TCF scores, and are not an immigration assessment or advice. Do not promise a particular level, test score, course completion time, employment outcome or immigration result.
 - The existing **US$4.99/month** figure in [PROJECT_OVERVIEW.md](PROJECT_OVERVIEW.md) is a planning assumption, not a live subscription price or validated willingness-to-pay. Re-check price, taxes, seller/payment availability and included usage before launch; do not make unvalidated affordability or competitor claims.
-- Free access is not reuse permission. Use original Parlez work, rights-cleared assets, or an external link unless commercial adaptation rights are documented.
+- Free access is not reuse permission. Use original Allo work, rights-cleared assets, or an external link unless commercial adaptation rights are documented.

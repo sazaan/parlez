@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Parlez — Checkout</title>
+<title>Allo — Checkout</title>
 <meta name="robots" content="noindex, nofollow">
 <style>
 :root{--paper:#FBF8F3;--card:#FFFDFA;--ink:#1D1815;--muted:#6F645B;--wine:#7C2D3F;--gold:#C0934A;--sage:#6E8574;--line:rgba(29,24,21,.1)}
@@ -25,12 +25,12 @@ a{color:var(--wine)}
 </head>
 <body>
 <div class="wrap">
-<header><h1>Parlez checkout</h1><p class="note">Sandbox payments only. Prices are placeholders until confirmed and disclosed.</p></header>
+<header><h1>Allo checkout</h1><p class="note">Sandbox payments only. Prices are placeholders until confirmed and disclosed.</p></header>
 <main>
 <script id="planData" type="application/json">__PLANS__</script>
 <div id="plansView"><p class="note">Loading plans…</p></div>
 <div id="resultView" hidden></div>
-<div class="card"><p class="note">Payments are processed by the selected provider. Parlez never sees your card or wallet PIN. By paying you accept the <a href="/legal">terms and refund policy</a>.</p></div>
+<div class="card"><p class="note">Payments are processed by the selected provider. Allo never sees your card or wallet PIN. By paying you accept the <a href="/legal">terms and refund policy</a>.</p></div>
 </main>
 </div>
 <script>
@@ -51,7 +51,7 @@ a{color:var(--wine)}
     resultView.hidden = false;
     async function poll() {
       const r = await api('/api/payments/attempt/' + encodeURIComponent(attemptId));
-      if (!r.ok) { resultView.innerHTML = '<div class="card"><p class="status failed">Could not find that payment attempt.</p><a href="/">Back to Parlez</a></div>'; return; }
+      if (!r.ok) { resultView.innerHTML = '<div class="card"><p class="status failed">Could not find that payment attempt.</p><a href="/">Back to Allo</a></div>'; return; }
       const status = r.data.status;
       let label = 'Waiting for the provider to confirm your payment…';
       let cls = '';
@@ -59,7 +59,7 @@ a{color:var(--wine)}
       if (status === 'failed') { label = 'Payment failed. You can try again.'; cls = 'failed'; }
       resultView.innerHTML = '<div class="card"><p class="status ' + cls + '" role="status">' + label + '</p>' +
         '<p class="note">Attempt ' + escapeHtml(attemptId) + ' · ' + escapeHtml(r.data.provider || '') + '</p>' +
-        '<a href="/">Continue to Parlez →</a></div>';
+        '<a href="/">Continue to Allo →</a></div>';
       if (status === 'initiated' || status === 'pending') setTimeout(poll, 2000);
     }
     poll();

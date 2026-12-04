@@ -30,73 +30,73 @@ from opentelemetry.trace import StatusCode
 from prometheus_client import CONTENT_TYPE_LATEST, CollectorRegistry, Counter, Gauge, Histogram, generate_latest
 
 
-SERVICE_NAME = os.getenv("OTEL_SERVICE_NAME", "parlez")[:100]
+SERVICE_NAME = os.getenv("OTEL_SERVICE_NAME", "allo")[:100]
 REQUEST_ID_RE = re.compile(r"^(?:[0-9a-fA-F]{32}|[0-9a-fA-F]{8}-(?:[0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12})$")
 METRICS_REGISTRY = CollectorRegistry(auto_describe=True)
 
 HTTP_REQUESTS = Counter(
-    "parlez_http_requests_total",
+    "allo_http_requests_total",
     "Completed HTTP requests, grouped by low-cardinality route and service class.",
     ("method", "route", "status_code", "service_class"),
     registry=METRICS_REGISTRY,
 )
 HTTP_REQUEST_DURATION = Histogram(
-    "parlez_http_request_duration_seconds",
+    "allo_http_request_duration_seconds",
     "HTTP request duration in seconds.",
     ("method", "route", "service_class"),
     buckets=(0.05, 0.1, 0.25, 0.5, 1, 2, 5, 10, 20, 30, 60),
     registry=METRICS_REGISTRY,
 )
 AI_PROVIDER_CALLS = Counter(
-    "parlez_ai_provider_calls_total",
+    "allo_ai_provider_calls_total",
     "AI provider calls by provider, operation, and result.",
     ("provider", "operation", "outcome"),
     registry=METRICS_REGISTRY,
 )
 AI_PROVIDER_DURATION = Histogram(
-    "parlez_ai_provider_call_duration_seconds",
+    "allo_ai_provider_call_duration_seconds",
     "AI provider call duration in seconds, including retries.",
     ("provider", "operation", "outcome"),
     buckets=(0.1, 0.25, 0.5, 1, 2, 5, 10, 20, 30, 45, 60, 90),
     registry=METRICS_REGISTRY,
 )
 AI_TOKENS = Counter(
-    "parlez_ai_tokens_total",
+    "allo_ai_tokens_total",
     "Provider-reported AI tokens, when the provider returns usage metadata.",
     ("provider", "direction"),
     registry=METRICS_REGISTRY,
 )
 AUTH_EVENTS = Counter(
-    "parlez_auth_events_total",
+    "allo_auth_events_total",
     "Authentication and authorization events; no account identifiers are labels.",
     ("action", "outcome"),
     registry=METRICS_REGISTRY,
 )
 OPERATIONAL_EVENTS = Counter(
-    "parlez_operational_events_total",
+    "allo_operational_events_total",
     "Allowlisted operational event counts by event name and severity.",
     ("event", "severity"),
     registry=METRICS_REGISTRY,
 )
 DATABASE_HEALTH = Gauge(
-    "parlez_database_health",
+    "allo_database_health",
     "Whether the most recent database health probe succeeded (1) or failed (0).",
     registry=METRICS_REGISTRY,
 )
 DATABASE_LAST_CHECK = Gauge(
-    "parlez_database_last_check_timestamp_seconds",
+    "allo_database_last_check_timestamp_seconds",
     "Unix time of the most recent database health probe.",
     registry=METRICS_REGISTRY,
 )
 PROCESS_START_TIME = Gauge(
-    "parlez_process_start_time_seconds",
-    "Unix time when this Parlez worker initialized observability.",
+    "allo_process_start_time_seconds",
+    "Unix time when this Allo worker initialized observability.",
     registry=METRICS_REGISTRY,
 )
 PROCESS_START_TIME.set(time.time())
 
 
-_request_context: ContextVar[dict[str, str]] = ContextVar("parlez_request_context", default={})
+_request_context: ContextVar[dict[str, str]] = ContextVar("allo_request_context", default={})
 
 # Keep log attributes explicit and small. Never include request bodies, prompts,
 # auth material, email addresses, usernames, or learner/admin identity.
@@ -111,9 +111,9 @@ SAFE_LOG_FIELDS = {
 }
 SAFE_SPAN_ATTRIBUTES = {
     "http.request.method", "http.route", "http.response.status_code",
-    "parlez.slo_class", "parlez.provider", "parlez.model", "parlez.operation",
-    "parlez.outcome", "parlez.attempt", "parlez.error_type",
-    "parlez.request_id", "parlez.correlation_id",
+    "allo.slo_class", "allo.provider", "allo.model", "allo.operation",
+    "allo.outcome", "allo.attempt", "allo.error_type",
+    "allo.request_id", "allo.correlation_id",
 }
 
 
@@ -474,7 +474,7 @@ _TRACER_PROVIDER: TracerProvider | None = None
 def initialize_tracing() -> Any:
     global _TRACER_PROVIDER
     if _TRACER_PROVIDER is not None:
-        return trace.get_tracer("parlez")
+        return trace.get_tracer("allo")
     ratio_text = os.getenv("OTEL_TRACE_SAMPLE_RATIO", "1.0")
     try:
         sample_ratio = min(1.0, max(0.0, float(ratio_text)))
@@ -489,14 +489,14 @@ def initialize_tracing() -> Any:
     if endpoint:
         try:
             provider.add_span_processor(BatchSpanProcessor(OTLPSpanExporter(endpoint=endpoint)))
-        except Exception as exc:  # Collector setup must never prevent Parlez from starting.
-            logging.getLogger("parlez.observability").warning(
+        except Exception as exc:  # Collector setup must never prevent Allo from starting.
+            logging.getLogger("allo.observability").warning(
                 "OTLP trace exporter could not be initialized: %s", type(exc).__name__
             )
     trace.set_tracer_provider(provider)
     propagate.set_global_textmap(TraceContextTextMapPropagator())
     _TRACER_PROVIDER = provider
-    return trace.get_tracer("parlez")
+    return trace.get_tracer("allo")
 
 
 def shutdown_tracing() -> None:
@@ -505,7 +505,7 @@ def shutdown_tracing() -> None:
             _TRACER_PROVIDER.force_flush(timeout_millis=2_000)
             _TRACER_PROVIDER.shutdown()
         except Exception as exc:
-            logging.getLogger("parlez.observability").warning(
+            logging.getLogger("allo.observability").warning(
                 "Tracing shutdown encountered an error: %s", type(exc).__name__
             )
 
@@ -566,7 +566,7 @@ def log_event(event: str, level: int = logging.INFO, **fields: Any) -> None:
         outcome = "failure" if "failure" in event or safe.get("outcome") == "failure" else "success"
         AUTH_EVENTS.labels(_metric_label(action, 40), outcome).inc()
     OBSERVABILITY.record_event(event, severity, safe)
-    logging.getLogger("parlez").log(
+    logging.getLogger("allo").log(
         level,
         event,
         extra={"event_name": event, "event_fields": safe},
@@ -594,7 +594,7 @@ def metrics_content_type() -> str:
 
 
 def get_tracer() -> Any:
-    return trace.get_tracer("parlez")
+    return trace.get_tracer("allo")
 
 
 def _metric_label(value: str, maximum: int) -> str:

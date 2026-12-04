@@ -1,6 +1,6 @@
 """Versioned reference data for TEF Canada and TCF Canada formats.
 
-All practice in Parlez is original and unofficial. Format facts are verified
+All practice in Allo is original and unofficial. Format facts are verified
 against IRCC and the test owners; `verified_on` must be refreshed every 90 days
 or after an owner announcement (see courses/standards.py REVIEW_CADENCE_DAYS).
 """
@@ -107,7 +107,7 @@ EXAM_FORMATS = {
         score_bands=_TCF_BANDS,
         score_scale_note="Listening/reading 100–699; writing/speaking /20. Wrong or blank answers score 0.",
         warnings=(
-            "Official samples are linked, never reproduced. Parlez practice is original and unofficial.",
+            "Official samples are linked, never reproduced. Allo practice is original and unofficial.",
             "A TCF score is valid for two years and must be valid on both profile and PR submission dates.",
         ),
         source_urls=(SOURCE_URLS["ircc"], SOURCE_URLS["tcf"]),
@@ -134,7 +134,7 @@ EXAM_FORMATS = {
         ),
         warnings=(
             "IRCC warns that entering scores from the wrong TEF column may cause an application to be refused.",
-            "Parlez practice is original and unofficial; it never produces an attestation or score prediction.",
+            "Allo practice is original and unofficial; it never produces an attestation or score prediction.",
         ),
         source_urls=(SOURCE_URLS["ircc"], SOURCE_URLS["tef"], SOURCE_URLS["tef_attestation"]),
     ),

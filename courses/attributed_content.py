@@ -1,7 +1,7 @@
-"""Attributed mission-led curriculum data for Parlez (Phase D).
+"""Attributed mission-led curriculum data for Allo (Phase D).
 
 32 units (8 per level A1–B2), each expanded into 3 lessons by the generator
-below. Content is original Parlez wording. Pedagogical sequence is modelled on
+below. Content is original Allo wording. Pedagogical sequence is modelled on
 Inspire (Hachette FLE), Édito (Didier) and Cosmopolite (Hachette FLE); open
 components are credited in docs/SOURCE_REGISTER.md. Nothing is copied from a
 commercial textbook or from an exam paper.
@@ -18,7 +18,7 @@ from .types import (
 )
 
 PROVENANCE = ContentProvenance(
-    author="Parlez curriculum team",
+    author="Allo curriculum team",
     license="original",
     source_links=[
         "https://coerll.utexas.edu/coerll/oer/francais-interactif/",
@@ -706,8 +706,8 @@ def build_attributed_catalog():
             for spec in specs
         ]
         course = Course(
-            level=level, title=f"Parlez {level} — attributed mission path",
-            book="Parlez original content", description=f"Mission-led {level} practice built from attributed sources.",
+            level=level, title=f"Allo {level} — attributed mission path",
+            book="Allo original content", description=f"Mission-led {level} practice built from attributed sources.",
             cefrDescription=f"{level} can-do inspired outcomes; practice, not certification.",
             color="#7C2D3F", units=units,
             levelOutcomes=[outcome for spec in specs for outcome in spec["outcomes"]],

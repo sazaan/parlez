@@ -11,7 +11,7 @@ import os
 # ============================================================
 
 c1_course = Course(
-    level='C1', title='C1 — Avancé supérieur', book='Parlez C1',
+    level='C1', title='C1 — Avancé supérieur', book='Allo C1',
     description="Master advanced French. Understand implicit meaning, express yourself fluently, produce clear, well-structured text on complex topics, and use French flexibly for social, academic, and professional purposes.",
     cefrDescription='Can understand a wide range of demanding, longer texts, and recognise implicit meaning. Can express himself fluently and spontaneously without much obvious searching for expressions. Can use language flexibly and effectively for social, academic and professional purposes.',
     color='#4A1942',
@@ -277,7 +277,7 @@ COURSE_LEVEL_CATALOG = [
 courses = [a1_course]
 
 course_levels = [
-    {'level': 'A1', 'color': '#2D6A4F', 'book': 'Parlez A1', 'title': 'Débutant', 'description': 'Complete beginner — greetings, basics, daily life'},
+    {'level': 'A1', 'color': '#2D6A4F', 'book': 'Allo A1', 'title': 'Débutant', 'description': 'Complete beginner — greetings, basics, daily life'},
 ]
 
 def get_course(level):

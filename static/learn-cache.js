@@ -1,6 +1,6 @@
 /* Tiny in-memory cache for Learn view data. No persistence, no PII. */
 (function (root) {
-  class ParlezCache {
+  class AlloCache {
     constructor(options = {}) {
       this.now = options.now || Date.now;
       this.ttl = options.ttl || 15000;
@@ -58,6 +58,6 @@
     }
   }
 
-  root.ParlezCache = ParlezCache;
-  if (typeof module !== 'undefined' && module.exports) module.exports = { ParlezCache };
+  root.AlloCache = AlloCache;
+  if (typeof module !== 'undefined' && module.exports) module.exports = { AlloCache };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

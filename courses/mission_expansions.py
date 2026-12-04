@@ -1,6 +1,6 @@
 """Version 2026.2 lesson expansions for the A2–B2 mission courses.
 
-The added material is original Parlez practice content. It broadens coverage and
+The added material is original Allo practice content. It broadens coverage and
 retrieval opportunities, but does not constitute qualified pedagogical review.
 """
 

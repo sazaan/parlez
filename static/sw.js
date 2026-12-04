@@ -1,9 +1,9 @@
-/* Parlez service worker — cache the static shell for offline resume. */
-const CACHE = 'parlez-v1';
+/* Allo service worker — cache the static shell for offline resume. */
+const CACHE = 'allo-v1';
 const SHELL = [
   '/app', '/login', '/signup',
   '/static/styles.css', '/static/app-theme.css', '/static/learn.css',
-  '/static/parlez-polish.css', '/static/app.js', '/static/learn.js',
+  '/static/allo-polish.css', '/static/app.js', '/static/learn.js',
   '/static/viewport.js', '/static/mascot.svg', '/static/manifest.webmanifest'
 ];
 

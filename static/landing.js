@@ -1,5 +1,5 @@
 // ============================================================
-// Parlez — landing page behaviour
+// Allo — landing page behaviour
 // Progressive enhancement: the page is fully readable without JS.
 // ============================================================
 

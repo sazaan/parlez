@@ -20,7 +20,7 @@ from .types import (
 
 
 TEMPLATE_PROVENANCE = ContentProvenance(
-    author="Parlez curriculum team",
+    author="Allo curriculum team",
     license="original",
     created="2026-11-23",
     version="1.0",
@@ -135,7 +135,7 @@ def build_reference_course() -> Course:
     return Course(
         level="A1",
         title="Reference mission unit — first contacts",
-        book="Parlez original content",
+        book="Allo original content",
         description="Template for mission-led authoring. Not published.",
         cefrDescription="A1 can-do inspired outcomes; not a CEFR validation.",
         color="#7C2D3F",

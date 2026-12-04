@@ -1,6 +1,6 @@
 # Voice troubleshooting
 
-Parlez has two separate voice features:
+Allo has two separate voice features:
 
 - **Listen / speaker buttons:** request speech audio from `/api/tts`, then play
   it in the browser. Browser speech synthesis is a fallback.
@@ -53,7 +53,7 @@ terms and quotas; do not assume this endpoint provides a production SLA.
 3. Try a browser with Web Speech recognition support (commonly Chrome/Edge).
    Availability still varies by platform and policy. Type instead if unsupported.
 4. Browser recognition may require access to an online speech service. A network
-   error can occur even when Parlez itself is reachable.
+   error can occur even when Allo itself is reachable.
 5. If embedded in a preview/iframe, microphone access may also depend on the
    embedding platform's permissions. Try opening the app directly in a tab.
 

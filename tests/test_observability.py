@@ -56,8 +56,8 @@ def test_prometheus_endpoint_is_disabled_and_requires_a_strong_bearer_token(clie
     assert client.get("/metrics").status_code == 401
     response = client.get("/metrics", headers={"Authorization": f"Bearer {'s' * 40}"})
     assert response.status_code == 200
-    assert "parlez_http_requests_total" in response.text
-    assert "parlez_ai_provider_calls_total" in response.text
+    assert "allo_http_requests_total" in response.text
+    assert "allo_ai_provider_calls_total" in response.text
     assert "s" * 40 not in response.text
 
 

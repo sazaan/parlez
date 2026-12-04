@@ -4,7 +4,7 @@ from .types import *
 a1_course = Course(
     level='A1',
     title='A1 — Débutant',
-    book='Parlez A1',
+    book='Allo A1',
     description='Complete beginner course. 8 units covering greetings, introductions, family, daily life, food, travel, housing, and more. Each lesson includes vocabulary with audio, grammar with tables, dialogues, exercises, and a full activity workbook.',
     cefrDescription='Can understand and use familiar everyday expressions and very basic phrases aimed at the satisfaction of needs of a concrete type. Can introduce themselves and others and can ask and answer questions about personal details.',
     color='#2D6A4F',

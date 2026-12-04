@@ -1,6 +1,6 @@
 """Original mission-led A2–B2 course drafts for adult French learners.
 
-All passages, dialogues, examples, and exercises are Parlez-authored.
+All passages, dialogues, examples, and exercises are Allo-authored.
 A2–B2 are publicly available without a recorded reviewer attestation; this is
 not a claim of verified educator review or CEFR/NCLC certification.
 """
@@ -122,7 +122,7 @@ def _unit(unit_id, title, title_fr, theme, description, outcomes, skill_tags, ca
 a2_course = Course(
     level="A2",
     title="A2 — Élémentaire",
-    book="Parlez A2",
+    book="Allo A2",
     description="An adult-life course for routine exchanges, short accounts, practical requests, and plans. Each module ends with a useful task; closed exercises are practice, not a proficiency test.",
     cefrDescription="Practice plan for routine communication on familiar topics. It is not an official CEFR assessment or a guarantee of level attainment.",
     color="#C19A4B",
@@ -307,7 +307,7 @@ a2_course = Course(
 b1_course = Course(
     level="B1",
     title="B1 — Intermédiaire",
-    book="Parlez B1",
+    book="Allo B1",
     description="Build independence in familiar social, community, work, and study situations. Learners narrate, solve practical problems, exchange reasons, and summarize short sources.",
     cefrDescription="Practice plan for connected communication in familiar contexts. It is not an official CEFR assessment or a guarantee of level attainment.",
     color="#3B82F6",
@@ -491,7 +491,7 @@ b1_course = Course(
 b2_course = Course(
     level="B2",
     title="B2 — Avancé",
-    book="Parlez B2",
+    book="Allo B2",
     description="Practice sustained discussion, source comparison, purposeful formal communication, and mediation on complex but familiar topics. The course prioritizes evidence, audience, and nuance over grammar labels.",
     cefrDescription="Practice plan for extended communication and synthesis on familiar complex topics. It is not an official CEFR assessment or a guarantee of level attainment.",
     color="#7C3AED",

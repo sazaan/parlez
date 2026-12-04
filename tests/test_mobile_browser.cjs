@@ -20,7 +20,7 @@ const fs = require('node:fs');
   if(url.pathname==='/api/auth/me') return route.fulfill({status:401,json:{detail:'Not authenticated'}});
   return route.fulfill({json:[]});
  });
- await page.goto('https://parlez.test/login');
+ await page.goto('https://allo.test/login');
  await page.locator('#authToggleLink').click();
  await page.locator('#authEmail').fill('bad-email');
  if(await page.locator('#authEmail').evaluate(el=>el.checkValidity())) throw Error('Email field accepted invalid address');

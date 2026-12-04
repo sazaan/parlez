@@ -8,7 +8,7 @@ Reads:
   data/comments.json
 
 Writes:
-  data/parlez.db
+  data/allo.db
 
 Safe to run multiple times: existing SQLite rows are updated, not duplicated.
 """

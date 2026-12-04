@@ -270,7 +270,7 @@
         document.getElementById('observabilityTraceRows').innerHTML = traces.length
             ? traces.map(span => {
                 const attributes = span.attributes && typeof span.attributes === 'object' ? span.attributes : {};
-                const detail = Object.entries(attributes).map(([key, value]) => `${key.replaceAll('parlez.', '').replaceAll('http.', '')}: ${value}`).join(' · ');
+                const detail = Object.entries(attributes).map(([key, value]) => `${key.replaceAll('allo.', '').replaceAll('http.', '')}: ${value}`).join(' · ');
                 const status = String(span.status || 'ok').toLowerCase();
                 return `<tr><td>${escapeHTML(formatObservabilityTime(span.start_time))}</td><td><strong>${escapeHTML(span.name || 'span')}</strong><small>${escapeHTML(span.kind || 'internal')}</small></td><td class="trace-status ${escapeHTML(status)}">${escapeHTML(status)}</td><td>${Number(span.duration_ms || 0).toFixed(1)} ms</td><td><code>${escapeHTML(span.trace_id || '—')}</code></td><td>${escapeHTML(detail || '—')}</td></tr>`;
             }).join('')

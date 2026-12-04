@@ -3,7 +3,7 @@ services:
   # before starting the non-root app, without deleting or replacing the DB.
   data-init:
     build: .
-    image: parlez-chatbot:local
+    image: allo-chatbot:local
     user: "0:0"
     entrypoint: ["sh", "-c", "mkdir -p /app/data && chown -R appuser:appuser /app/data"]
     volumes:
@@ -12,7 +12,7 @@ services:
 
   chatbot:
     build: .
-    image: parlez-chatbot:local
+    image: allo-chatbot:local
     depends_on:
       data-init:
         condition: service_completed_successfully

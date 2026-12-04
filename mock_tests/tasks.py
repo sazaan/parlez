@@ -1,6 +1,6 @@
 """Original TEF/TCF writing and speaking practice tasks.
 
-All prompts are original Parlez writing. Task formats, timings and word counts
+All prompts are original Allo writing. Task formats, timings and word counts
 come from publicly published specifications (see docs/SOURCE_REGISTER.md).
 No official or past-paper content is reproduced. Results are practice only.
 """

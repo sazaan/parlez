@@ -12,8 +12,8 @@ from .task_variations import (
 FULL_LENGTH_SET_NUM = 4
 PRACTICE_SETS_COUNT = FULL_LENGTH_SET_NUM  # Sets 1–3 are drills; set 4 is one full-length rehearsal.
 
-TEF_CANADA_FORMAT_NOTE = "TEF Canada format reference; Parlez practice items are original and unofficial. Verify current details with the provider."
-TCF_CANADA_FORMAT_NOTE = "TCF Canada format reference; Parlez practice items are original and unofficial. Verify current details with the provider."
+TEF_CANADA_FORMAT_NOTE = "TEF Canada format reference; Allo practice items are original and unofficial. Verify current details with the provider."
+TCF_CANADA_FORMAT_NOTE = "TCF Canada format reference; Allo practice items are original and unofficial. Verify current details with the provider."
 
 tef_format = ExamFormat(
     type='TEF', name='TEF Canada', fullName="Test d'évaluation de français (TEF) — Canada",
@@ -83,8 +83,8 @@ tef_test = MockTest(
     color='#1D4ED8',
     formatSourceUrl='https://www.lefrancaisdesaffaires.fr/en/candidate/test-evaluation-francais/tef-canada/examination/',
     sections=[
-        TestSectionData(id='reading', title='Reading Comprehension', titleFr='Compréhension écrite', description='Official format: 40 questions in 60 minutes. Parlez practice sets are shorter.', icon='📖', questionCount=10, durationMinutes=60, questions=tef_reading_questions, officialQuestionCount=40),
-        TestSectionData(id='listening', title='Listening Comprehension', titleFr='Compréhension orale', description='Official format: 40 questions in 40 minutes. Parlez practice sets are shorter.', icon='🎧', questionCount=10, durationMinutes=40, questions=tef_listening_questions, officialQuestionCount=40),
+        TestSectionData(id='reading', title='Reading Comprehension', titleFr='Compréhension écrite', description='Official format: 40 questions in 60 minutes. Allo practice sets are shorter.', icon='📖', questionCount=10, durationMinutes=60, questions=tef_reading_questions, officialQuestionCount=40),
+        TestSectionData(id='listening', title='Listening Comprehension', titleFr='Compréhension orale', description='Official format: 40 questions in 40 minutes. Allo practice sets are shorter.', icon='🎧', questionCount=10, durationMinutes=40, questions=tef_listening_questions, officialQuestionCount=40),
         TestSectionData(
             id='writing', title='Writing', titleFr='Expression écrite',
             description='Official format: 2 tasks in 60 minutes. These original prompts are for practice, not official test items.',
@@ -106,7 +106,7 @@ tef_test = MockTest(
         ),
         TestSectionData(
             id='speaking', title='Speaking', titleFr='Expression orale',
-            description='Official format: 2 tasks in 15 minutes (5 and 10 minutes). Practise aloud; Parlez does not score speaking proficiency.',
+            description='Official format: 2 tasks in 15 minutes (5 and 10 minutes). Practise aloud; Allo does not score speaking proficiency.',
             icon='🗣️', questionCount=0, durationMinutes=15, officialTaskCount=2,
             tasks=[
                 ExamTask(
@@ -160,8 +160,8 @@ tcf_test = MockTest(
     color='#B91C1C',
     formatSourceUrl='https://www.france-education-international.fr/en/test/tcf-canada',
     sections=[
-        TestSectionData(id='listening', title='Listening Comprehension', titleFr='Compréhension orale', description='Official format: 39 questions in 35 minutes. Parlez practice sets are shorter.', icon='🎧', questionCount=10, durationMinutes=35, questions=tcf_listening_questions, officialQuestionCount=39),
-        TestSectionData(id='reading', title='Reading Comprehension', titleFr='Compréhension écrite', description='Official format: 39 questions in 60 minutes. Parlez practice sets are shorter.', icon='📖', questionCount=10, durationMinutes=60, questions=tcf_reading_questions, officialQuestionCount=39),
+        TestSectionData(id='listening', title='Listening Comprehension', titleFr='Compréhension orale', description='Official format: 39 questions in 35 minutes. Allo practice sets are shorter.', icon='🎧', questionCount=10, durationMinutes=35, questions=tcf_listening_questions, officialQuestionCount=39),
+        TestSectionData(id='reading', title='Reading Comprehension', titleFr='Compréhension écrite', description='Official format: 39 questions in 60 minutes. Allo practice sets are shorter.', icon='📖', questionCount=10, durationMinutes=60, questions=tcf_reading_questions, officialQuestionCount=39),
         TestSectionData(
             id='writing', title='Writing', titleFr='Expression écrite',
             description='Official format: 3 tasks in 60 minutes. These original prompts are for practice, not official test items.',
@@ -329,7 +329,7 @@ def get_task(test_type, section_id, task_id):
 
 
 def get_all_section_sets(test_type):
-    """Get official section metadata and Parlez practice activities."""
+    """Get official section metadata and Allo practice activities."""
     test = get_test(test_type)
     result = {}
     for section in test.sections:

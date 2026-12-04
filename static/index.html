@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-    <title>Parlez — French AI Tutor</title>
+    <title>Allo — French AI Tutor</title>
     <meta name="description" content="A1–B2 French courses plus separate TEF Canada and TCF Canada practice, with original listening, reading, writing and speaking activities.">
     <meta name="theme-color" content="#7C2D3F">
     <link rel="manifest" href="/static/manifest.webmanifest">
@@ -12,17 +12,17 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <meta property="og:type" content="website">
-    <meta property="og:title" content="Parlez — French AI Tutor">
+    <meta property="og:title" content="Allo — French AI Tutor">
     <meta property="og:description" content="A1–B2 French courses and separate TEF Canada/TCF Canada practice across all four skills.">
     <meta property="og:url" content="/login">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Parlez — French AI Tutor">
+    <meta name="twitter:title" content="Allo — French AI Tutor">
     <meta name="twitter:description" content="A1–B2 French courses and separate TEF Canada/TCF Canada practice across all four skills.">
     <link rel="stylesheet" href="/static/styles.css?v=5">
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&family=Outfit:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/static/app-theme.css?v=3">
     <link rel="stylesheet" href="/static/learn.css?v=1">
-    <link rel="stylesheet" href="/static/parlez-polish.css?v=1">
+    <link rel="stylesheet" href="/static/allo-polish.css?v=1">
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%237C2D3F'/%3E%3Ctext x='50' y='68' font-size='58' font-family='Georgia,serif' fill='%23C19A4B' text-anchor='middle' font-style='italic'%3EP%3C/text%3E%3C/svg%3E">
 </head>
 <body>
@@ -32,7 +32,7 @@
             <img class="auth-mascot" src="/static/mascot.svg" alt="" aria-hidden="true">
             <div class="auth-logo">
                 <span class="logo-p">P</span>
-                <span class="logo-text">Parlez</span>
+                <span class="logo-text">Allo</span>
             </div>
             <h2 class="auth-title" id="authTitle">Welcome Back</h2>
             <p class="auth-subtitle" id="authSubtitle">Log in to continue learning French</p>
@@ -65,7 +65,7 @@
                             <li>Educational tool only — not legal or immigration advice; IRCC rules can change.</li>
                             <li>No guarantee of exam scores, CEFR/NCLC levels, visas, PR or admission.</li>
                             <li>Practice results are not official scores or proof of readiness.</li>
-                            <li>Parlez is independent and not affiliated with IRCC, the Council of Europe, France Éducation international or exam owners.</li>
+                            <li>Allo is independent and not affiliated with IRCC, the Council of Europe, France Éducation international or exam owners.</li>
                             <li>Course labels are practice pathways, not certification. AI assists explanations and feedback; the curriculum is built from published, attributed materials.</li>
                             <li>AI-generated explanations may be inaccurate — verify important information independently.</li>
                         </ul>
@@ -84,7 +84,7 @@
             <div class="sidebar-header">
                 <div class="logo">
                     <span class="logo-p">P</span>
-                    <span class="logo-text">Parlez</span>
+                    <span class="logo-text">Allo</span>
                 </div>
                 <button type="button" class="sidebar-collapse" id="collapseSidebar" aria-label="Collapse navigation" title="Collapse navigation">«</button>
             </div>
@@ -175,7 +175,7 @@
                 <button class="btn-toggle-sidebar" id="toggleSidebar" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
                 </button>
-                <h1 id="chatTitle">Parlez — French AI Tutor</h1>
+                <h1 id="chatTitle">Allo — French AI Tutor</h1>
                 <div class="header-stats">
                     <span class="header-pill hot" title="Day streak">🔥 <span id="topStreak">0</span></span>
                     <span class="header-pill" title="Total XP">✦ <span id="topXp">0</span></span>
@@ -223,7 +223,7 @@
                     <div class="welcome-message">
                         <div class="welcome-icon" aria-hidden="true"><img class="app-mascot" src="/static/mascot.svg" alt=""></div>
                         <p class="welcome-eyebrow">Your French companion</p>
-                        <h2>Bonjour. Let’s make French feel natural.</h2>
+                        <h2>Allo! Let’s make French feel natural.</h2>
                         <p>Practise a little at a time with friendly explanations, useful lessons and conversations that meet you where you are.</p>
                         <div class="quick-actions">
                             <button class="quick-action" data-action="send-quick-message" data-text="Teach me French greetings"><span class="quick-index">01</span> Learn greetings</button>
@@ -247,7 +247,7 @@
                 </div>
                 <div class="input-footer">
                     <span id="voiceStatus" class="voice-status" style="display: none;">Listening...</span>
-                    <span>Parlez can make mistakes. Check important info.</span>
+                    <span>Allo can make mistakes. Check important info.</span>
                 </div>
             </div>
             </div>
@@ -341,7 +341,7 @@
     <div class="section-loader" id="sectionLoader" hidden aria-live="polite">
         <div class="loader-card">
             <img src="/static/mascot.svg" alt="" class="loader-mascot">
-            <span class="loader-text">Pip is getting things ready…</span>
+            <span class="loader-text">Allo! Pip is getting things ready…</span>
             <div class="loader-dots"><i></i><i></i><i></i></div>
         </div>
     </div>

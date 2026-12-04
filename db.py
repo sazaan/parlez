@@ -1,5 +1,5 @@
 """
-SQLite-backed storage for Parlez.
+SQLite-backed storage for Allo.
 
 This module replaces the previous JSON-file storage with SQLite while keeping
 the same nested data structures (users, shared links, comments) as JSON columns.
@@ -24,7 +24,7 @@ def _default_database_url() -> str:
     """Return the default SQLite database URL when DATABASE_URL is not set."""
     data_dir = os.path.join(os.path.dirname(__file__), "data")
     os.makedirs(data_dir, exist_ok=True)
-    db_path = os.path.join(data_dir, "parlez.db")
+    db_path = os.path.join(data_dir, "allo.db")
     return f"sqlite:///{db_path}"
 
 

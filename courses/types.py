@@ -10,7 +10,7 @@ class ContentProvenance:
     never a public proficiency credential. `verified_on` is required for
     exam-format facts and is checked again every 90 days.
     """
-    author: str = "Parlez"
+    author: str = "Allo"
     source_links: list[str] = field(default_factory=list)
     license: str = "original"
     attribution: Optional[str] = None

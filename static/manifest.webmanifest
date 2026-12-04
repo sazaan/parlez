@@ -1,6 +1,6 @@
 {
-  "name": "Parlez — Learn French",
-  "short_name": "Parlez",
+  "name": "Allo — Learn French",
+  "short_name": "Allo",
   "description": "Structured French practice with an AI tutor, TEF/TCF prep and a game-like learning path.",
   "start_url": "/app",
   "scope": "/",

@@ -1,7 +1,7 @@
-# Parlez production reverse proxy
-# Set PARLEZ_HOST to your public domain, e.g. parlez.example.com
-# For local HTTPS dev, set PARLEZ_HOST=localhost
-{$PARLEZ_HOST:localhost} {
+# Allo production reverse proxy
+# Set ALLO_HOST to your public domain, e.g. allo.example.com
+# For local HTTPS dev, set ALLO_HOST=localhost
+{$ALLO_HOST:localhost} {
     encode gzip
 
     reverse_proxy chatbot:8000

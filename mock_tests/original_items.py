@@ -1,7 +1,7 @@
 """Original TEF/TCF practice items, written from published task specifications.
 
 Copyright rule (see docs/SOURCE_REGISTER.md): we never reproduce real or past
-exam questions, answer keys, audio or PDFs. Every item here is original Parlez
+exam questions, answer keys, audio or PDFs. Every item here is original Allo
 content; only format facts (timing, counts, word limits, skill descriptors)
 come from official sources, with links recorded in `spec_source`.
 """

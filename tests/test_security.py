@@ -1,4 +1,4 @@
-"""Security-focused tests for Parlez."""
+"""Security-focused tests for Allo."""
 
 from unittest.mock import patch
 

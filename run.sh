@@ -6,7 +6,7 @@ umask 077
 
 # Learning Chatbot - Docker Quick Start
 
-echo "📚 Parlez - Docker Quick Start"
+echo "📚 Allo - Docker Quick Start"
 echo "=========================================="
 echo ""
 
@@ -72,7 +72,7 @@ if [ "$admin_credentials_complete" = false ]; then
         -v "${PWD}:/workspace" \
         chatbot \
         python /app/scripts/generate_admin_credentials.py --env-file /workspace/.env; then
-        echo "❌ Admin credential setup did not complete. Parlez was not started." >&2
+        echo "❌ Admin credential setup did not complete. Allo was not started." >&2
         echo "Fix the setup error and rerun ./run.sh from an interactive terminal." >&2
         exit 1
     fi
@@ -103,7 +103,7 @@ for key in NVIDIA_API_KEY GEMINI_API_KEY OPENROUTER_API_KEY OPENCODE_ZEN_API_KEY
     esac
 done
 if [ "$has_provider_key" = false ]; then
-    echo "⚠️  Add at least one supported AI provider API key to .env before starting Parlez."
+    echo "⚠️  Add at least one supported AI provider API key to .env before starting Allo."
     echo ""
     echo "Supported keys: NVIDIA_API_KEY, GEMINI_API_KEY, OPENROUTER_API_KEY, or OPENCODE_ZEN_API_KEY."
     echo "Edit .env, then run ./run.sh again:"
@@ -113,7 +113,7 @@ if [ "$has_provider_key" = false ]; then
 fi
 
 echo ""
-echo "🚀 Starting Parlez in the background..."
+echo "🚀 Starting Allo in the background..."
 echo "📖 Open http://localhost:8000 in your browser"
 BOOTSTRAP_PROVIDER="$(env_value AI_PROVIDER)"
 BOOTSTRAP_PROVIDER="${BOOTSTRAP_PROVIDER:-nvidia}"
@@ -125,7 +125,7 @@ case "$BOOTSTRAP_PROVIDER" in
 esac
 echo "🤖 Bootstrap provider/model: ${BOOTSTRAP_PROVIDER} · ${MODEL_ID}"
 ADMIN_PATH_VALUE="$(env_value ADMIN_PATH)"
-ADMIN_PATH_VALUE="${ADMIN_PATH_VALUE:-/parlez-admin}"
+ADMIN_PATH_VALUE="${ADMIN_PATH_VALUE:-/allo-admin}"
 echo "🔐 Admin console: http://localhost:8000${ADMIN_PATH_VALUE}"
 echo "📋 Follow logs: ${COMPOSE[*]} logs -f chatbot"
 echo "🛑 Stop services: ${COMPOSE[*]} down"

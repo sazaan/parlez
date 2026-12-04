@@ -49,7 +49,7 @@ class DockerStartupTests(unittest.TestCase):
                 "NVIDIA_API_KEY=dummy\n"
                 "NVIDIA_MODEL=nvidia/test-model\n"
                 "ADMIN_PATH=/private-admin\n"
-                "ADMIN_USERNAME=parlez-admin\n"
+                "ADMIN_USERNAME=allo-admin\n"
                 "ADMIN_PASSWORD_HASH='$2b$12$abcdefghijklmnopqrstuv0123456789ABCDEFGHIJKLMNOPQRSTUV'\n"
                 "ADMIN_TOTP_SECRET=ABCDEFGHIJKLMNOPQRSTUVWXYZ234567\n"
                 "ADMIN_SESSION_SECRET=admin-session-secret-12345678901234567890\n"

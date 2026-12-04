@@ -6,12 +6,12 @@ import tempfile
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 
 # CRITICAL: force an isolated DB before importing main, so tests never touch
-# data/parlez.db (real users / bcrypt hashes / PII). This MUST happen before
+# data/allo.db (real users / bcrypt hashes / PII). This MUST happen before
 # `import main` — `main.py` constructs the storage singleton at import time.
 # We use a per-session tempdir (not :memory:) so all connections in the
 # SQLAlchemy pool share one DB; :memory: is per-connection and would split
 # test state across connections.
-_TEST_DB_DIR = tempfile.mkdtemp(prefix="parlez-test-")
+_TEST_DB_DIR = tempfile.mkdtemp(prefix="allo-test-")
 os.environ["DATABASE_URL"] = f"sqlite:///{_TEST_DB_DIR}/test.db"
 
 import pytest

@@ -1,4 +1,4 @@
-"""API tests for Parlez."""
+"""API tests for Allo."""
 
 from unittest.mock import patch
 

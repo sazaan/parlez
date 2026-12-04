@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex,nofollow,noarchive">
     <meta name="referrer" content="same-origin">
-    <meta name="description" content="Parlez system administration">
-    <title>Parlez Admin</title>
+    <meta name="description" content="Allo system administration">
+    <title>Allo Admin</title>
     <link rel="stylesheet" href="/static/admin.css">
     <script src="/static/admin.js" defer></script>
 </head>
@@ -17,7 +17,7 @@
         <section class="login-card" id="loginView" aria-labelledby="loginTitle" hidden>
             <div class="brand-lockup">
                 <div class="brand-mark">P</div>
-                <div><span class="eyebrow">PARLEZ · CONTROL PLANE</span><h1 id="loginTitle">Admin sign in</h1></div>
+                <div><span class="eyebrow">ALLO · CONTROL PLANE</span><h1 id="loginTitle">Admin sign in</h1></div>
             </div>
             <p class="login-intro">Sign in with your admin username and password. If authenticator MFA is enabled, you’ll be asked for a code next.</p>
             <form id="loginForm" autocomplete="on">
@@ -45,9 +45,9 @@
 
         <section class="dashboard" id="dashboardView" hidden>
             <header class="topbar">
-                <a class="brand-lockup brand-link" href="/" aria-label="Parlez home">
+                <a class="brand-lockup brand-link" href="/" aria-label="Allo home">
                     <div class="brand-mark">P</div>
-                    <div><span class="eyebrow">PARLEZ · CONTROL PLANE</span><strong>Administration</strong></div>
+                    <div><span class="eyebrow">ALLO · CONTROL PLANE</span><strong>Administration</strong></div>
                 </a>
                 <div class="topbar-actions">
                     <span class="admin-identity"><span class="status-dot"></span><span id="adminIdentity">Administrator</span></span>
@@ -59,7 +59,7 @@
                 <div>
                     <p class="eyebrow">SYSTEM SETTINGS</p>
                     <h1>Keep the learning system in tune.</h1>
-                    <p class="hero-copy">Choose the AI service behind Parlez and publish course content when it is ready.</p>
+                    <p class="hero-copy">Choose the AI service behind Allo and publish course content when it is ready.</p>
                 </div>
                 <div class="secure-chip"><span class="status-dot"></span> Admin session protected</div>
             </div>
@@ -67,7 +67,7 @@
             <section class="status-grid" aria-label="Current system status">
                 <article class="status-card"><span class="status-label">ACTIVE AI</span><strong id="statusProvider">—</strong><small id="statusModel">—</small></article>
                 <article class="status-card"><span class="status-label">PUBLISHED LEVELS</span><strong id="statusLevels">—</strong><small>Course access for learners</small></article>
-                <article class="status-card"><span class="status-label">REGISTERED LEARNERS</span><strong id="statusUsers">—</strong><small>Accounts created in Parlez</small></article>
+                <article class="status-card"><span class="status-label">REGISTERED LEARNERS</span><strong id="statusUsers">—</strong><small>Accounts created in Allo</small></article>
                 <article class="status-card"><span class="status-label">BACKEND</span><strong class="status-good" id="statusBackend">Healthy</strong><small id="statusDatabase">Database status loading…</small></article>
             </section>
 
@@ -113,7 +113,7 @@
                     </div>
                     <p class="inline-message" id="aiMessage" role="status" aria-live="polite"></p>
                 </div>
-                <div class="info-callout"><strong>Provider privacy & reliability</strong><p>Parlez sends tutor prompts to the selected hosted provider. Review its data terms and rate limits before using it with learner data. A free endpoint may throttle, change models, or be temporarily unavailable.</p></div>
+                <div class="info-callout"><strong>Provider privacy & reliability</strong><p>Allo sends tutor prompts to the selected hosted provider. Review its data terms and rate limits before using it with learner data. A free endpoint may throttle, change models, or be temporarily unavailable.</p></div>
             </section>
 
             <section class="panel-section" id="section-courses" hidden>
@@ -181,7 +181,7 @@
                         <button class="button button-quiet" id="mfaDisableButton" type="button" hidden>Disable MFA</button>
                     </div>
                     <div class="mfa-enrollment" id="mfaEnrollment" hidden>
-                        <div class="mfa-qr-wrap"><img id="mfaQrImage" alt="QR code for Parlez Admin authenticator setup"></div>
+                        <div class="mfa-qr-wrap"><img id="mfaQrImage" alt="QR code for Allo Admin authenticator setup"></div>
                         <div class="mfa-enrollment-details">
                             <h3>Scan with your authenticator app</h3>
                             <p>Scan this QR code, then enter the six-digit code from the app to verify and enable MFA. If scanning is unavailable, enter the setup key manually.</p>
@@ -278,7 +278,7 @@
                 <div class="panel-card audit-card"><div class="audit-list" id="auditList"><p class="empty-state">Loading change history…</p></div></div>
             </section>
 
-            <footer class="page-footer"><span>Parlez administration</span><span>Use HTTPS in production · <a href="/">Return to Parlez</a></span></footer>
+            <footer class="page-footer"><span>Allo administration</span><span>Use HTTPS in production · <a href="/">Return to Allo</a></span></footer>
         </section>
     </main>
 </body>

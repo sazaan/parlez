@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate environment values for Parlez's dedicated admin login.
+"""Generate environment values for Allo's dedicated admin login.
 
 Run locally with the app dependencies installed:
     python scripts/generate_admin_credentials.py --env-file .env
@@ -108,7 +108,7 @@ def _prompt_admin_password() -> str:
 
 
 def _generate_values() -> dict[str, str]:
-    username = _validate_username(input("Admin username [parlez-admin]: ") or "parlez-admin")
+    username = _validate_username(input("Admin username [allo-admin]: ") or "allo-admin")
     password = _prompt_admin_password()
     return {
         "ADMIN_USERNAME": username,
@@ -131,7 +131,7 @@ def main() -> None:
         print(f"Admin credentials saved to {env_path.name} with file permissions restricted to the owner.")
         print(f"Admin username: {values['ADMIN_USERNAME']}")
         print("Sign in with the username and password; authenticator MFA can be enrolled later in the admin panel.")
-        print("Keep the .env file private and restart Parlez after setup.")
+        print("Keep the .env file private and restart Allo after setup.")
         return
 
     print("\nAdd these values to the backend .env (never to frontend code):\n")
@@ -139,7 +139,7 @@ def main() -> None:
         print(_env_assignment(key, values[key]))
     print("ADMIN_SESSION_TTL_MINUTES=15")
     print("\nSign in with username and password. Authenticator MFA is optional and can be enrolled in the admin panel.")
-    print("Keep the .env file private and restart Parlez after updating it.")
+    print("Keep the .env file private and restart Allo after updating it.")
 
 
 if __name__ == "__main__":

@@ -626,7 +626,7 @@ a1_units = [
 ]
 
 a1_course = Course(
-    level='A1', title='A1 — Débutant', book='Parlez A1',
+    level='A1', title='A1 — Débutant', book='Allo A1',
     description="Complete beginner course. 8 units covering greetings, introductions, family, daily life, food, travel, housing, and more. Each lesson includes vocabulary, grammar, dialogues, exercises, and activities.",
     cefrDescription='Can understand and use familiar everyday expressions and very basic phrases. Can introduce themselves and ask and answer questions about personal details.',
     color='#2D6A4F', units=a1_units,

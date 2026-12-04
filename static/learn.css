@@ -1,4 +1,4 @@
-/* Parlez interactive learning shell — path, session player, results.
+/* Allo interactive learning shell — path, session player, results.
    Mobile-first; desktop caps the content column. CSS-only motion. */
 .learn-view { flex-direction: column; }
 .learn-topbar {

@@ -43,13 +43,13 @@ def signed_admin(client, monkeypatch):
 def test_admin_alias_at_slash_admin(client):
     response = client.get("/admin")
     assert response.status_code == 200
-    assert "Parlez Admin" in response.text
+    assert "Allo Admin" in response.text
 
 
 def test_admin_shell_is_same_origin_and_not_indexed(client):
     response = client.get(main.ADMIN_PATH)
     assert response.status_code == 200
-    assert "Parlez Admin" in response.text
+    assert "Allo Admin" in response.text
     assert response.headers.get("x-robots-tag") == "noindex, nofollow, noarchive"
     assert response.headers.get("cache-control", "").startswith("no-cache")
     assert 'data-section="users"' in response.text
@@ -470,7 +470,7 @@ def test_admin_can_select_provider_without_returning_api_key(signed_admin, monke
     )
     assert test_response.status_code == 200, test_response.text
     assert test_response.json()["ok"] is True
-    assert FakeAsyncClient.payload["messages"][0]["content"] == "Reply with exactly: Parlez connection test passed."
+    assert FakeAsyncClient.payload["messages"][0]["content"] == "Reply with exactly: Allo connection test passed."
 
     response = client.put(
         "/api/admin/ai",

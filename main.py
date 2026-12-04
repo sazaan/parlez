@@ -45,7 +45,7 @@ from observability import (
 
 configure_json_logging()
 tracer = initialize_tracing()
-logger = logging.getLogger("parlez")
+logger = logging.getLogger("allo")
 
 import httpx
 import bcrypt
@@ -75,7 +75,7 @@ COOKIE_SAMESITE = os.getenv('COOKIE_SAMESITE', 'lax')
 
 # The admin URL stays on this origin. Changing the path is only a discovery
 # deterrent; authorization is enforced independently on every admin API.
-ADMIN_PATH = os.getenv("ADMIN_PATH", "/parlez-admin").strip() or "/parlez-admin"
+ADMIN_PATH = os.getenv("ADMIN_PATH", "/allo-admin").strip() or "/allo-admin"
 if (
     not ADMIN_PATH.startswith("/")
     or ADMIN_PATH == "/"
@@ -83,8 +83,8 @@ if (
     or not re.fullmatch(r"/[A-Za-z0-9/_-]+", ADMIN_PATH)
     or ADMIN_PATH.startswith("/api/")
 ):
-    logger.error("Invalid ADMIN_PATH; using /parlez-admin")
-    ADMIN_PATH = "/parlez-admin"
+    logger.error("Invalid ADMIN_PATH; using /allo-admin")
+    ADMIN_PATH = "/allo-admin"
 if ADMIN_PATH != "/" and ADMIN_PATH.endswith("/"):
     ADMIN_PATH = ADMIN_PATH.rstrip("/")
 
@@ -199,11 +199,11 @@ async def lifespan(app: FastAPI):
     configure_json_logging()
     if ADMIN_AUTH_CONFIGURED:
         storage.seed_admin_account(ADMIN_USERNAME, ADMIN_PASSWORD_HASH, "owner")
-    log_event("application.startup", service="parlez")
+    log_event("application.startup", service="allo")
     try:
         yield
     finally:
-        log_event("application.shutdown", service="parlez")
+        log_event("application.shutdown", service="allo")
         try:
             storage.close()
         except Exception as exc:
@@ -276,7 +276,7 @@ class RequestLoggingMiddleware:
                 ]
                 span_context = trace.get_current_span().get_span_context()
                 if span_context.is_valid:
-                    scope.setdefault("state", {})["parlez_trace_id"] = f"{span_context.trace_id:032x}"
+                    scope.setdefault("state", {})["allo_trace_id"] = f"{span_context.trace_id:032x}"
                 headers.extend([
                     (b"x-request-id", request_id.encode("ascii")),
                     (b"x-correlation-id", correlation_id.encode("ascii")),
@@ -295,13 +295,13 @@ class RequestLoggingMiddleware:
                 set_status_on_exception=False,
             ) as span:
                 span.set_attribute("http.request.method", str(scope.get("method", "GET")))
-                span.set_attribute("parlez.request_id", request_id)
-                span.set_attribute("parlez.correlation_id", correlation_id)
+                span.set_attribute("allo.request_id", request_id)
+                span.set_attribute("allo.correlation_id", correlation_id)
                 try:
                     await self.app(scope, receive, wrapped_send)
                 except Exception as exc:
                     status_code = status_code if status_code >= 500 else 500
-                    span.set_attribute("parlez.error_type", type(exc).__name__[:80])
+                    span.set_attribute("allo.error_type", type(exc).__name__[:80])
                     span.set_status(Status(StatusCode.ERROR))
                     log_event(
                         "http.request.unhandled_exception",
@@ -325,10 +325,10 @@ class RequestLoggingMiddleware:
                     trace_context = span.get_span_context()
                     trace_id = f"{trace_context.trace_id:032x}" if trace_context.is_valid else None
                     if trace_id is not None:
-                        scope.setdefault("state", {})["parlez_trace_id"] = trace_id
+                        scope.setdefault("state", {})["allo_trace_id"] = trace_id
                     span.set_attribute("http.route", route)
                     span.set_attribute("http.response.status_code", status_code)
-                    span.set_attribute("parlez.slo_class", service_class)
+                    span.set_attribute("allo.slo_class", service_class)
                     if status_code >= 500:
                         span.set_status(Status(StatusCode.ERROR))
                     observe_http_request(
@@ -387,8 +387,8 @@ class ResponseCorrelationMiddleware:
         ])
         scope["headers"] = normalized_headers
         state = scope.setdefault("state", {})
-        state["parlez_request_id"] = request_id
-        state["parlez_correlation_id"] = request_id
+        state["allo_request_id"] = request_id
+        state["allo_correlation_id"] = request_id
 
         async def wrapped_send(message):
             if message["type"] == "http.response.start":
@@ -401,7 +401,7 @@ class ResponseCorrelationMiddleware:
                     (b"x-request-id", request_id.encode("ascii")),
                     (b"x-correlation-id", request_id.encode("ascii")),
                 ])
-                trace_id = state.get("parlez_trace_id")
+                trace_id = state.get("allo_trace_id")
                 if isinstance(trace_id, str) and re.fullmatch(r"[0-9a-f]{32}", trace_id):
                     response_headers.append((b"x-trace-id", trace_id.encode("ascii")))
                 message["headers"] = response_headers
@@ -951,7 +951,7 @@ def _admin_mfa_cipher() -> Fernet:
         raise RuntimeError("Admin session secret is not configured strongly enough to protect MFA data.")
     key_material = hmac.new(
         ADMIN_SESSION_SECRET.encode("utf-8"),
-        b"parlez-admin-mfa-encryption-v1",
+        b"allo-admin-mfa-encryption-v1",
         hashlib.sha256,
     ).digest()
     return Fernet(base64.urlsafe_b64encode(key_material))
@@ -1046,7 +1046,7 @@ def _admin_mfa_qr_data_uri(otpauth_uri: str) -> str:
 def _decode_admin_session(request: Request):
     if not ADMIN_AUTH_CONFIGURED:
         raise HTTPException(status_code=503, detail="Admin access is not configured on this server.")
-    token = request.cookies.get("parlez_admin")
+    token = request.cookies.get("allo_admin")
     if not token:
         raise HTTPException(status_code=401, detail="Admin sign-in required.")
     try:
@@ -1054,7 +1054,7 @@ def _decode_admin_session(request: Request):
     except jwt.PyJWTError:
         log_event("auth.admin_session.failure", logging.WARNING, outcome="failure", reason_code="invalid_token")
         raise HTTPException(status_code=401, detail="Admin session expired. Sign in again.")
-    if payload.get("scope") != "parlez_admin" or not secrets.compare_digest(
+    if payload.get("scope") != "allo_admin" or not secrets.compare_digest(
         str(payload.get("sub", "")), ADMIN_USERNAME
     ):
         log_event("auth.admin_session.failure", logging.WARNING, outcome="failure", reason_code="invalid_scope")
@@ -1240,9 +1240,9 @@ async def call_ai_provider(
             "ai.provider.call",
             kind=SpanKind.CLIENT,
             attributes={
-                "parlez.provider": provider,
-                "parlez.model": model[:160],
-                "parlez.operation": normalized_operation,
+                "allo.provider": provider,
+                "allo.model": model[:160],
+                "allo.operation": normalized_operation,
             },
             record_exception=False,
             set_status_on_exception=False,
@@ -1258,9 +1258,9 @@ async def call_ai_provider(
                             "ai.provider.attempt",
                             kind=SpanKind.CLIENT,
                             attributes={
-                                "parlez.provider": provider,
-                                "parlez.operation": normalized_operation,
-                                "parlez.attempt": attempts,
+                                "allo.provider": provider,
+                                "allo.operation": normalized_operation,
+                                "allo.attempt": attempts,
                             },
                             record_exception=False,
                             set_status_on_exception=False,
@@ -1280,7 +1280,7 @@ async def call_ai_provider(
                                 try:
                                     result = response.json()
                                 except ValueError as exc:
-                                    attempt_span.set_attribute("parlez.error_type", type(exc).__name__)
+                                    attempt_span.set_attribute("allo.error_type", type(exc).__name__)
                                     attempt_span.set_status(Status(StatusCode.ERROR))
                                     raise HTTPException(status_code=502, detail="AI provider returned an invalid response.") from exc
                                 try:
@@ -1298,8 +1298,8 @@ async def call_ai_provider(
                                         attempt=attempts,
                                     )
                                     last_error_type = "ProviderResponseInvalid"
-                                    attempt_span.set_attribute("parlez.error_type", last_error_type)
-                                    attempt_span.set_attribute("parlez.invalid_reason", exc.reason[:80])
+                                    attempt_span.set_attribute("allo.error_type", last_error_type)
+                                    attempt_span.set_attribute("allo.invalid_reason", exc.reason[:80])
                                     attempt_span.set_status(Status(StatusCode.ERROR))
                                 else:
                                     usage = result.get("usage") if isinstance(result, dict) else None
@@ -1314,8 +1314,8 @@ async def call_ai_provider(
                                         input_tokens=input_tokens,
                                         output_tokens=output_tokens,
                                     )
-                                    provider_span.set_attribute("parlez.outcome", "success")
-                                    provider_span.set_attribute("parlez.attempt", attempts)
+                                    provider_span.set_attribute("allo.outcome", "success")
+                                    provider_span.set_attribute("allo.attempt", attempts)
                                     provider_span.set_status(Status(StatusCode.OK))
                                     log_event(
                                         "ai.provider.call.completed",
@@ -1342,7 +1342,7 @@ async def call_ai_provider(
                                 raise HTTPException(status_code=502, detail=f"AI request failed ({response.status_code}).")
                     except httpx.RequestError as exc:
                         last_error_type = type(exc).__name__
-                        attempt_span.set_attribute("parlez.error_type", last_error_type[:80])
+                        attempt_span.set_attribute("allo.error_type", last_error_type[:80])
                         attempt_span.set_status(Status(StatusCode.ERROR))
                     except HTTPException:
                         raise
@@ -1358,23 +1358,23 @@ async def call_ai_provider(
                             error_type=last_error_type,
                         )
                         await asyncio.sleep(2 ** attempt)
-            provider_span.set_attribute("parlez.outcome", "failure")
-            provider_span.set_attribute("parlez.attempt", attempts)
+            provider_span.set_attribute("allo.outcome", "failure")
+            provider_span.set_attribute("allo.attempt", attempts)
             provider_span.set_status(Status(StatusCode.ERROR))
         record_failure(last_error_type, last_http_status, attempts)
         raise HTTPException(status_code=503, detail="AI service is temporarily unavailable. Please try again in a moment.")
     except HTTPException as exc:
         if provider_span is not None:
-            provider_span.set_attribute("parlez.error_type", type(exc).__name__[:80])
-            provider_span.set_attribute("parlez.outcome", "failure")
+            provider_span.set_attribute("allo.error_type", type(exc).__name__[:80])
+            provider_span.set_attribute("allo.outcome", "failure")
             provider_span.set_status(Status(StatusCode.ERROR))
         if not recorded:
             record_failure("HTTPException", last_http_status, attempts)
         raise
     except Exception as exc:
         if provider_span is not None:
-            provider_span.set_attribute("parlez.error_type", type(exc).__name__[:80])
-            provider_span.set_attribute("parlez.outcome", "failure")
+            provider_span.set_attribute("allo.error_type", type(exc).__name__[:80])
+            provider_span.set_attribute("allo.outcome", "failure")
             provider_span.set_status(Status(StatusCode.ERROR))
         if not recorded:
             record_failure(type(exc).__name__, last_http_status, attempts)
@@ -1545,7 +1545,7 @@ async def admin_page():
 
 
 # Friendly alias: the console is reachable at /admin as well as the
-# configurable ADMIN_PATH (default /parlez-admin). Both serve the same shell.
+# configurable ADMIN_PATH (default /allo-admin). Both serve the same shell.
 if ADMIN_PATH != "/admin":
     app.add_api_route(
         "/admin", admin_page, methods=["GET"], response_class=HTMLResponse,
@@ -1606,7 +1606,7 @@ async def admin_login(request: Request, credentials: AdminLoginRequest, response
     session_token = jwt.encode(
         {
             "sub": ADMIN_USERNAME,
-            "scope": "parlez_admin",
+            "scope": "allo_admin",
             "csrf": csrf_token,
             "jti": session_id,
             "iat": now,
@@ -1616,7 +1616,7 @@ async def admin_login(request: Request, credentials: AdminLoginRequest, response
         algorithm=JWT_ALGORITHM,
     )
     response.set_cookie(
-        key="parlez_admin",
+        key="allo_admin",
         value=session_token,
         httponly=True,
         secure=COOKIE_SECURE,
@@ -1743,7 +1743,7 @@ async def admin_mfa_setup(
     secret = pyotp.random_base32()
     provisioning_uri = pyotp.TOTP(secret).provisioning_uri(
         name=ADMIN_USERNAME,
-        issuer_name="Parlez Admin",
+        issuer_name="Allo Admin",
     )
     qr_data_uri = _admin_mfa_qr_data_uri(provisioning_uri)
     storage.set_setting(ADMIN_MFA_PENDING_SETTING_KEY, _encrypt_admin_mfa_secret(secret))
@@ -1776,7 +1776,7 @@ async def admin_mfa_enable(
     storage.add_admin_audit(ADMIN_USERNAME, "admin_mfa_enabled", {})
     storage.revoke_all_admin_sessions(ADMIN_USERNAME)
     response.delete_cookie(
-        key="parlez_admin",
+        key="allo_admin",
         path="/api/admin",
         secure=COOKIE_SECURE,
         httponly=True,
@@ -1807,7 +1807,7 @@ async def admin_mfa_disable(
     storage.add_admin_audit(ADMIN_USERNAME, "admin_mfa_disabled", {})
     storage.revoke_all_admin_sessions(ADMIN_USERNAME)
     response.delete_cookie(
-        key="parlez_admin",
+        key="allo_admin",
         path="/api/admin",
         secure=COOKIE_SECURE,
         httponly=True,
@@ -1828,7 +1828,7 @@ async def admin_mfa_cancel(admin=Depends(require_admin)):
 async def admin_logout(request: Request, response: Response, admin=Depends(require_admin)):
     payload = _decode_admin_session(request)
     storage.revoke_admin_session(str(payload.get("jti", "")))
-    response.delete_cookie(key="parlez_admin", path="/api/admin", secure=COOKIE_SECURE, httponly=True, samesite="strict")
+    response.delete_cookie(key="allo_admin", path="/api/admin", secure=COOKIE_SECURE, httponly=True, samesite="strict")
     storage.add_admin_audit(admin["username"], "admin_logout", {})
     return {"ok": True}
 
@@ -1977,7 +1977,7 @@ async def test_admin_ai_provider(request: Request, test: AdminAITestRequest, adm
         raise HTTPException(status_code=400, detail="That provider has no API key configured on the server.")
 
     result = await call_ai_provider(
-        [{"role": "user", "content": "Reply with exactly: Parlez connection test passed."}],
+        [{"role": "user", "content": "Reply with exactly: Allo connection test passed."}],
         provider,
         model,
         max_tokens=40,
@@ -3998,7 +3998,7 @@ async def export_conversation(req: ExportRequest, user=Depends(require_auth)):
         if role == "user":
             md_lines.append(f"### 👤 You {f'({time_str})' if time_str else ''}")
         else:
-            md_lines.append(f"### 🤖 Parlez {f'({time_str})' if time_str else ''}")
+            md_lines.append(f"### 🤖 Allo {f'({time_str})' if time_str else ''}")
         
         md_lines.append(content)
         md_lines.append("")
@@ -4056,7 +4056,7 @@ async def text_to_speech(request: Request, req: TTSRequest, user=Depends(require
                 with get_tracer().start_as_current_span(
                     "tts.provider.request",
                     kind=SpanKind.CLIENT,
-                    attributes={"parlez.provider": "google_translate_tts", "parlez.operation": "tts"},
+                    attributes={"allo.provider": "google_translate_tts", "allo.operation": "tts"},
                     record_exception=False,
                     set_status_on_exception=False,
                 ) as span:
@@ -4071,7 +4071,7 @@ async def text_to_speech(request: Request, req: TTSRequest, user=Depends(require
                     audio = r.content
             except Exception as exc:
                 if span is not None:
-                    span.set_attribute("parlez.error_type", type(exc).__name__[:80])
+                    span.set_attribute("allo.error_type", type(exc).__name__[:80])
                     span.set_status(Status(StatusCode.ERROR))
                 duration = max(0.0, time.perf_counter() - started)
                 observe_ai_call(
