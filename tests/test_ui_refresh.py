@@ -4,10 +4,25 @@
 EMOJI_SWEEP = ["🛤", "🏋", "🎙", "💬", "🏅", "📊", "🔎", "📝", "📚", "📖",
                "🔥", "🔒", "🔓", "🎧", "🎯", "📅", "🃏", "🔄", "🔁", "✏",
                "✍", "💡", "📋", "📄", "📰", "🔊", "⭐", "❄", "⏱", "🔗",
-               "📥", "🌐", "✨", "🎉"]
+               "📥", "🌐", "✨", "🎉", "🤩", "🤖", "😠", "😊"]
 
 
 import re
+
+
+def test_exam_surfaces_share_feedback_system():
+    js = open("static/app.js", encoding="utf-8").read()
+    # deferred faces are gone from the exam/flashcard surfaces
+    for face in ("🤩", "🤖", "😠", "😊"):
+        assert face not in js, face
+    # exam results reuse the lesson state classes with set icons
+    assert re.search(r"session-feedback \$\{result\.score >= 60 \? 'good' : 'bad'\}", js)
+    assert "alloIcon('star', 'feedback-icon')" in js
+    assert re.search(r"test-review-num\">\$\{i\+1\} \$\{d\.correct \? alloIcon\(", js)
+    # writing result XP uses the same good state
+    assert 'class="session-feedback good"' in js
+    # the exam timer still uses the icon set
+    assert "alloIcon('timer', 'inline-ico')" in js
 
 
 def test_lesson_feedback_states_and_coach_pip():
@@ -101,8 +116,8 @@ def test_manrope_only():
 
 
 def test_js_files_have_no_color_emoji_outside_allowlist():
-    # faces deferred to Phase 2 (Task 14)
-    allowed = "✓✗★☆✦→←↺▶⏸➡↗×⚡❌🤩🤖😠😊"
+    # faces were removed in Phase 2 Task 14
+    allowed = "✓✗★☆✦→←↺▶⏸➡↗×⚡❌"
     for path in ("static/app.js", "static/learn.js"):
         src = open(path, encoding="utf-8").read()
         for e in EMOJI_SWEEP:

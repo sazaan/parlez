@@ -2649,9 +2649,9 @@ function renderFlashcard(card) {
             </div>
         </div>
         <div class="flashcard-actions">
-            <button class="flashcard-btn hard" data-action="review-card" data-quality="1">😠 Hard</button>
-            <button class="flashcard-btn good" data-action="review-card" data-quality="3">😊 Good</button>
-            <button class="flashcard-btn easy" data-action="review-card" data-quality="5">🤩 Easy</button>
+            <button class="flashcard-btn hard" data-action="review-card" data-quality="1">${alloIcon('repeat', 'feedback-icon')} Hard</button>
+            <button class="flashcard-btn good" data-action="review-card" data-quality="3">${alloIcon('star', 'feedback-icon')} Good</button>
+            <button class="flashcard-btn easy" data-action="review-card" data-quality="5">${alloIcon('sparkle', 'feedback-icon')} Easy</button>
         </div>
     `;
 }
@@ -2863,7 +2863,7 @@ window.correctMyWriting = async function(text) {
         }
         
         if (d.total_xp) {
-            html += `<div style="text-align:center;margin-top:1rem;padding:0.5rem;background:rgba(22,163,74,0.1);border-radius:8px;color:var(--correct);font-weight:500">+${d.xp_earned || 0} XP</div>`;
+            html += `<div class="session-feedback good" style="text-align:center;justify-content:center;margin-top:1rem">${alloIcon('star', 'feedback-icon')} +${d.xp_earned || 0} XP</div>`;
             updateXP(d.total_xp);
         }
         
@@ -2986,7 +2986,7 @@ window.startMockTest = async function(testType) {
             if (sets.length) {
                 html += '<div class="exam-set-buttons">';
                 for (const set of sets) {
-                    const label = set.fullLengthSimulation ? 'Full-length rehearsal' : (set.isAI ? '🤖 AI' : `Set ${set.setNum}`);
+                    const label = set.fullLengthSimulation ? 'Full-length rehearsal' : (set.isAI ? 'AI' : `Set ${set.setNum}`);
                     const cls = set.fullLengthSimulation ? 'exam-set-btn exam-full-length-btn' : (set.isAI ? 'exam-set-btn ai' : 'exam-set-btn');
                     const durationLabel = set.timeLimitMinutes != null ? ` · ${set.timeLimitMinutes} min` : '';
                     html += `<button class="${cls}" data-action="start-exam-section" data-type="${escapeHtml(testType)}" data-section="${escapeHtml(sid)}" data-set="${escapeHtml(set.setNum)}" style="border-color:${escapeHtml(exam.color)}">${escapeHtml(label)}<br><small>${escapeHtml(set.questionCount)} questions${escapeHtml(durationLabel)}</small></button>`;
@@ -3520,7 +3520,7 @@ function renderExamResults(result) {
     html += '</div>';
     html += `<div class="test-score-details">`;
     if (result.fullLengthSimulation) html += '<div class="exam-practice-notice">Full-length timing rehearsal using items also available in short drills; this is not a fresh mock.</div>';
-    html += `<div style="font-size:1.1rem;font-weight:600">✓ ${result.correct}/${result.total} correct</div>`;
+    html += `<div class="session-feedback ${result.score >= 60 ? 'good' : 'bad'}">${alloIcon(result.score >= 60 ? 'star' : 'repeat', 'feedback-icon')} <strong>${result.correct}/${result.total} correct</strong></div>`;
     html += `<div>${alloIcon('timer')} Time: ${formatTime(result.durationSec)}</div>`;
     html += `<div class="exam-practice-notice">${escapeHtml(result.scoreNote || 'Practice-item accuracy only; not an official exam score or level estimate.')}</div>`;
     html += '</div></div>';
@@ -3528,7 +3528,7 @@ function renderExamResults(result) {
     html += '<div style="margin-top:1rem"><div style="font-weight:600;margin-bottom:0.5rem">' + alloIcon('doc') + ' Question Review</div>';
     result.details.forEach((d, i) => {
         html += `<div class="test-review-item ${d.correct ? 'correct' : 'incorrect'}">`;
-        html += `<div class="test-review-num">${i+1} ${d.correct ? '✓' : '❌'}</div>`;
+        html += `<div class="test-review-num">${i+1} ${d.correct ? alloIcon('star', 'feedback-icon') : alloIcon('repeat', 'feedback-icon')}</div>`;
         html += `<div style="flex:1"><div style="font-size:0.85rem">${escapeHtml(d.prompt || 'Question ' + (i+1))}</div>`;
         if (!d.correct && d.explanation) {
             html += `<div style="font-size:0.8rem;color:var(--correct);margin-top:0.25rem">${escapeHtml(d.explanation)}</div>`;
