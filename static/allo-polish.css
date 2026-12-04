@@ -219,7 +219,6 @@ body::after {
   background: linear-gradient(145deg,var(--wine),var(--wine-deep)); color: var(--gold);
   font-family: var(--font-display); font-style: italic; font-size: 1.1rem; font-weight: 800;
 }
-@media (max-width: 520px) { .header-pill { display: none; } }
 .btn-action {
   border-radius: 13px; background: var(--paper-deep); border: 1px solid var(--line-soft);
   transition: transform .18s var(--ease), background .18s var(--ease);

@@ -1307,7 +1307,6 @@ function autoResize() {
 }
 
 function updateXP(xp) {
-    document.getElementById('xpDisplay').textContent = xp || 0;
     const topXp = document.getElementById('topXp');
     if (topXp) topXp.textContent = xp || 0;
     const mascot = document.querySelector('.app-mascot');
@@ -2330,9 +2329,8 @@ async function loadProgress() {
             apiFetch('/api/streaks').then(r => r.json()),
             apiFetch('/api/exercise-stats').then(r => r.json()).catch(() => ({accuracy: 0}))
         ]);
-        document.getElementById('xpDisplay').textContent = p.xp || 0;
-        document.getElementById('streakDisplay').textContent = s.current || 0;
-        document.getElementById('accuracyDisplay').textContent = stats.accuracy || 0;
+        const accuracyDisplay = document.getElementById('accuracyDisplay');
+        if (accuracyDisplay) accuracyDisplay.textContent = stats.accuracy || 0;
     } catch(e) { showToast('Could not load user (network error).', { retry: loadUser }); }
 }
 

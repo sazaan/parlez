@@ -83,6 +83,19 @@ def test_icons_module_present_and_registered():
     assert "'/static/icons.js'" in open("static/sw.js", encoding="utf-8").read()
 
 
+def test_stats_deduped():
+    html = open("static/index.html", encoding="utf-8").read()
+    for gone in ('id="xpDisplay"', 'id="streakDisplay"', 'id="learnXp"', 'id="learnStreak"'):
+        assert gone not in html, gone
+    for kept in ('id="topXp"', 'id="topStreak"', 'id="learnBadges"', 'id="learnStars"', 'id="accuracyDisplay"'):
+        assert kept in html, kept
+    js = open("static/app.js", encoding="utf-8").read()
+    assert "xpDisplay" not in js and "streakDisplay" not in js and "learnXp" not in js
+    css = open("static/allo-polish.css", encoding="utf-8").read()
+    # the ≤520px pill-hiding rule is gone (pills are now the canonical stats)
+    assert ".header-pill { display: none; }" not in css
+
+
 def test_tool_titles_have_no_escaped_ampersand():
     js = open("static/app.js", encoding="utf-8").read()
     assert "&amp; streaks" not in js

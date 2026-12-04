@@ -81,12 +81,8 @@
                 cachedProgress ? Promise.resolve(cachedProgress) : apiFetch('/api/progress').then(r => r.json()).catch(() => ({})),
             ]);
             if (learnCache) { learnCache.setRewards(rewards); learnCache.setProgress(progress); }
-            const xpEl = document.getElementById('learnXp');
-            const streakEl = document.getElementById('learnStreak');
             const badgeEl = document.getElementById('learnBadges');
             const starEl = document.getElementById('learnStars');
-            if (xpEl) xpEl.textContent = rewards.total_xp || 0;
-            if (streakEl) streakEl.textContent = rewards.streak || 0;
             if (badgeEl) badgeEl.textContent = (rewards.badges || []).length;
             if (starEl) starEl.textContent = rewards.totalStars || 0;
             learnGoal = {
