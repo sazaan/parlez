@@ -2262,8 +2262,6 @@ window.showPractice = async function() {
             <button class="practice-card" data-action="start-conj-quiz"><span class="card-icon">${alloIcon('repeat')}</span><strong>Conjugation Drill</strong><small>Verb forms</small></button>
             <button class="practice-card" data-action="start-flashcard-review"><span class="card-icon">${alloIcon('cards')}</span><strong>Flashcards</strong><small>Spaced review</small></button>
             <button class="practice-card" data-action="show-word-of-day"><span class="card-icon">${alloIcon('calendar')}</span><strong>Word of the Day</strong><small>One useful word</small></button>
-            <button class="practice-card" data-action="show-adaptive-analysis"><span class="card-icon">${alloIcon('chart')}</span><strong>My Progress</strong><small>Strengths &amp; gaps</small></button>
-            <button class="practice-card" data-action="learn-placement"><span class="card-icon">${alloIcon('search')}</span><strong>Level Check</strong><small>Informal estimate</small></button>
         </div>`;
     let scenariosHtml = '<p class="session-text">Loading scenarios…</p>';
     try {

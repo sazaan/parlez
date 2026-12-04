@@ -83,6 +83,15 @@ def test_icons_module_present_and_registered():
     assert "'/static/icons.js'" in open("static/sw.js", encoding="utf-8").read()
 
 
+def test_practice_grid_has_no_duplicate_nav_cards():
+    js = open("static/app.js", encoding="utf-8").read()
+    assert '<button class="practice-card" data-action="show-adaptive-analysis">' not in js
+    assert '<button class="practice-card" data-action="learn-placement">' not in js
+    html = open("static/index.html", encoding="utf-8").read()
+    assert 'data-action="show-adaptive-analysis"' in html   # sidebar keeps them
+    assert 'data-action="learn-placement"' in html
+
+
 def test_stats_deduped():
     html = open("static/index.html", encoding="utf-8").read()
     for gone in ('id="xpDisplay"', 'id="streakDisplay"', 'id="learnXp"', 'id="learnStreak"'):
