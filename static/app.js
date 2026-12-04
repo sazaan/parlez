@@ -3575,14 +3575,14 @@ window.showRewards = async function() {
         html += '<h3>Badges</h3><div class="badge-grid">';
         for (const badge of data.badgeDefinitions || []) {
             const has = earned.has(badge.id);
-            html += `<div class="reward-badge ${has ? 'earned' : ''}"><span class="badge-icon">${has ? '★' : '☆'}</span><div><strong>${escapeHtml(badge.id.replaceAll('_', ' '))}</strong><small>${escapeHtml(badge.description)}</small></div></div>`;
+            html += `<div class="reward-badge ${has ? 'earned' : 'locked'}"><span class="badge-icon">${alloIcon(has ? 'medal' : 'lock')}</span><div><strong>${escapeHtml(badge.id.replaceAll('_', ' '))}</strong><small>${escapeHtml(badge.description)}</small></div></div>`;
         }
         html += '</div>';
         html += '<h3>Recent activity</h3><ul class="reward-ledger">';
         for (const item of (data.ledger || []).slice(0, 10)) {
             html += `<li><span>${escapeHtml(item.reason.replaceAll('_', ' '))}</span><strong>+${escapeHtml(item.delta)} XP</strong></li>`;
         }
-        if (!(data.ledger || []).length) html += '<li class="reward-empty"><img class="reward-empty-mascot" src="/static/mascot.svg" alt="" aria-hidden="true">No activity yet — send your first message!</li>';
+        if (!(data.ledger || []).length) html += '<li class="reward-empty"><img class="reward-empty-mascot" src="/static/mascot.svg" alt="" aria-hidden="true"><p>Every lesson moves your path forward. Begin with one short mission.</p><p>No activity yet — send your first message!</p><button class="btn btn-primary" data-action="learn-go-path">Start your first lesson</button></li>';
         html += '</ul></div>';
         if (referral.code) {
             html += `<section class="reward-ref"><h3>Refer a friend</h3><p class="session-text">${escapeHtml(referral.referredCount || 0)} learners joined with your link. A friend completing their first lesson earns you a bonus.</p>

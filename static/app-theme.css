@@ -284,13 +284,21 @@ button { -webkit-tap-highlight-color: transparent; }
 .reward-stat strong { display: block; font-family: var(--font-display); font-size: 1.7rem; color: var(--wine); }
 .reward-stat span { font-size: 0.78rem; color: var(--muted-foreground); }
 .reward-ledger li.reward-empty { display: block; padding: 1.2rem 0 1.4rem; border-bottom: 0; text-align: center; color: var(--muted-foreground); }
+.reward-ledger li.reward-empty p { margin: 0 auto 6px; max-width: 44ch; }
+.reward-ledger li.reward-empty .btn-primary {
+  margin-top: 10px; min-height: 44px; padding: 0 18px;
+  border-radius: 12px; font-weight: 700; cursor: pointer;
+}
 .reward-empty-mascot { width: 72px; height: auto; display: block; margin: 0 auto 6px; }
 .reward-note { font-size: 0.8rem; color: var(--muted-foreground); margin: 0.9rem 0 1.2rem; }
 .rewards-view h3 { margin: 1.2rem 0 0.6rem; font-size: 1rem; }
 .badge-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.6rem; }
 .reward-badge { display: flex; gap: 0.6rem; align-items: center; padding: 0.7rem; border: 1px solid var(--border); border-radius: 10px; opacity: 0.65; }
 .reward-badge.earned { opacity: 1; border-color: var(--gold); background: rgba(192,147,74,0.08); }
-.badge-icon { font-size: 1.3rem; color: var(--gold); }
+.badge-icon { display: inline-flex; color: var(--muted-foreground); }
+.badge-icon svg { width: 26px; height: 26px; }
+.reward-badge.earned .badge-icon { color: var(--gold); }
+.reward-badge.locked { border-color: var(--border); background: transparent; }
 .reward-badge small { display: block; color: var(--muted-foreground); }
 .reward-ledger { list-style: none; padding: 0; margin: 0; }
 .reward-ledger li { display: flex; justify-content: space-between; padding: 0.45rem 0; border-bottom: 1px solid var(--border); font-size: 0.85rem; }

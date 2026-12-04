@@ -10,6 +10,27 @@ EMOJI_SWEEP = ["🛤", "🏋", "🎙", "💬", "🏅", "📊", "🔎", "📝", "
 import re
 
 
+def test_rewards_game_surface():
+    js = open("static/app.js", encoding="utf-8").read()
+    theme = open("static/app-theme.css", encoding="utf-8").read()
+    polish = open("static/allo-polish.css", encoding="utf-8").read()
+    badge = js.split('class="reward-badge')[1][:300]
+    assert re.search(r"alloIcon\([^)]*'medal'", badge)    # earned
+    assert re.search(r"alloIcon\([^)]*'lock'", badge)     # locked
+    assert '☆' not in badge and '★' not in badge
+    empty = js.split('reward-empty-mascot')[1][:500]
+    assert 'data-action="learn-go-path"' in empty
+    assert 'No activity yet — send your first message!' in empty
+    banned = ("supercharge", "seamless", "unlock", "magic", "revolutionize",
+              "game-changing", "ai-powered")
+    for word in banned:
+        assert word not in empty.lower(), word
+    # celebration reuses the existing mascot motion, reduced-motion guarded
+    assert 'mascot-celebrate' in js
+    assert '.mascot-celebrate' in theme and 'prefers-reduced-motion' in theme
+    assert 'mascot-jump' in polish
+
+
 def test_exam_surfaces_share_feedback_system():
     js = open("static/app.js", encoding="utf-8").read()
     # deferred faces are gone from the exam/flashcard surfaces
