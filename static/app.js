@@ -3572,7 +3572,7 @@ const SPEAKING_PROMPTS = [
 window.showRewards = async function() {
     showSectionLoader('Pip is counting your stars…');
     try {
-        showToolView('🏅 Rewards &amp; streaks', spinnerHTML('Loading your rewards...', false));
+        showToolView('🏅 Rewards & streaks', spinnerHTML('Loading your rewards...', false));
         const [r, referralResponse] = await Promise.all([
             apiFetch('/api/rewards/summary'),
             apiFetch('/api/referrals/me').catch(() => null),
@@ -3682,7 +3682,7 @@ window.sendSpeakingAnswer = async function() {
 window.showExamFormats = async function() {
     showSectionLoader('Pip is checking the exam formats…');
     try {
-        showToolView('📚 Exam formats &amp; levels', spinnerHTML('Loading exam formats...', false));
+        showToolView('📚 Exam formats & levels', spinnerHTML('Loading exam formats...', false));
         const r = await apiFetch('/api/exam/formats');
         const data = await r.json();
         let html = '<div class="exam-formats">';
