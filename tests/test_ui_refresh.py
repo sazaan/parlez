@@ -83,6 +83,15 @@ def test_icons_module_present_and_registered():
     assert "'/static/icons.js'" in open("static/sw.js", encoding="utf-8").read()
 
 
+def test_rewards_empty_state_has_pip():
+    js = open("static/app.js", encoding="utf-8").read()
+    assert "reward-empty-mascot" in js
+    assert "/static/mascot.svg" in js.split("reward-empty-mascot")[1][:200]
+    assert "No activity yet — send your first message!" in js  # copy preserved
+    css = open("static/app-theme.css", encoding="utf-8").read()
+    assert ".reward-empty-mascot" in css
+
+
 def test_admin_on_brand():
     css = open("static/admin.css", encoding="utf-8").read()
     assert "#7C2D3F" in css and "#5E2130" in css      # wine present

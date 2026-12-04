@@ -283,6 +283,8 @@ button { -webkit-tap-highlight-color: transparent; }
 .reward-stat { padding: 0.9rem; border: 1px solid var(--border); border-radius: 12px; background: var(--card); text-align: center; }
 .reward-stat strong { display: block; font-family: var(--font-display); font-size: 1.7rem; color: var(--wine); }
 .reward-stat span { font-size: 0.78rem; color: var(--muted-foreground); }
+.reward-ledger li.reward-empty { display: block; padding: 1.2rem 0 1.4rem; border-bottom: 0; text-align: center; color: var(--muted-foreground); }
+.reward-empty-mascot { width: 72px; height: auto; display: block; margin: 0 auto 6px; }
 .reward-note { font-size: 0.8rem; color: var(--muted-foreground); margin: 0.9rem 0 1.2rem; }
 .rewards-view h3 { margin: 1.2rem 0 0.6rem; font-size: 1rem; }
 .badge-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.6rem; }
