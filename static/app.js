@@ -223,7 +223,7 @@ function setupDelegatedHandlers() {
                 if (onePlay) {
                     examState.playedAudioIds.add(qid);
                     btn.disabled = true;
-                    btn.textContent = '🔊 Generated practice audio played';
+                    btn.innerHTML = alloIcon('speaker', 'inline-ico') + ' Generated practice audio played';
                 }
                 if (btn.dataset.text) speakText(btn.dataset.text);
                 break;
@@ -737,18 +737,18 @@ function renderExercise(d, rawJson) {
 
     // Type badge (literal string lookup table — no escaping needed)
     const typeLabels = {
-        'multiple_choice': '📝 Multiple Choice', 'fill_blank': '✏️ Fill in the Blank',
-        'translate_to_fr': '🇫🇷 Translate to French', 'translate_to_en': '🇬🇧 Translate to English',
-        'true_false': '✅ True or False', 'reorder': '🔀 Reorder Words',
-        'matching': '🔗 Matching', 'word_bank': '💬 Word Bank',
-        'dictation': '🎧 Dictation', 'conjugation': '🔄 Conjugation',
-        'article_choice': '📰 Article Choice', 'pronoun_replace': '🔁 Pronoun Replace',
-        'transformation': '⚡ Transformation', 'short_answer': '💬 Short Answer',
+        'multiple_choice': 'Multiple Choice', 'fill_blank': 'Fill in the Blank',
+        'translate_to_fr': 'Translate to French', 'translate_to_en': 'Translate to English',
+        'true_false': '✓ True or False', 'reorder': 'Reorder Words',
+        'matching': 'Matching', 'word_bank': 'Word Bank',
+        'dictation': 'Dictation', 'conjugation': 'Conjugation',
+        'article_choice': 'Article Choice', 'pronoun_replace': 'Pronoun Replace',
+        'transformation': '⚡ Transformation', 'short_answer': 'Short Answer',
     };
-    h += `<div class="exercise-type-badge">${typeLabels[type] || '📝 Exercise'}</div>`;
+    h += `<div class="exercise-type-badge">${typeLabels[type] || 'Exercise'}</div>`;
     h += `<div class="exercise-prompt">${escapeHtml(d.prompt)}</div>`;
     if (d.promptFr) h += `<div class="exercise-prompt-fr">${escapeHtml(d.promptFr)}</div>`;
-    if (d.hint) h += `<div class="exercise-hint">💡 Hint: ${escapeHtml(d.hint)}</div>`;
+    if (d.hint) h += `<div class="exercise-hint">${alloIcon('bulb')} Hint: ${escapeHtml(d.hint)}</div>`;
 
     switch(type) {
         case 'multiple_choice':
@@ -789,7 +789,7 @@ function renderExercise(d, rawJson) {
 
         case 'dictation':
             if (d.audioText) {
-                h += `<button class="btn-speak" data-action="speak" data-text="${escapeHtml(d.audioText)}" style="margin:0.5rem 0">🔊 Listen</button>`;
+                h += `<button class="btn-speak" data-action="speak" data-text="${escapeHtml(d.audioText)}" style="margin:0.5rem 0">${alloIcon('speaker')} Listen</button>`;
             }
             h += `<div class="exercise-input-row">`;
             h += `<input class="exercise-input" data-submit-on-enter data-exercise-id="${escapeHtml(id)}" placeholder="Type what you hear...">`;
@@ -992,7 +992,7 @@ function renderDialogueBlock(d) {
         h += `<div><div class="dialogue-fr">${escapeHtml(l.fr)}</div>`;
         h += `<div class="dialogue-en">${escapeHtml(l.en)}</div></div>`;
         // data-speak holds the raw text; delegated listener picks it up.
-        h += `<button class="btn-speak" data-action="speak" data-text="${escapeHtml(l.fr)}">🔊</button>`;
+        h += `<button class="btn-speak" data-action="speak" data-text="${escapeHtml(l.fr)}">${alloIcon('speaker')}</button>`;
         h += `</div>`;
     });
     return h + '</div>';
@@ -1025,7 +1025,7 @@ function renderPracticeSetBlock(d) {
 }
 
 function renderCulturalBlock(body) {
-    return `<div class="cultural-note"><div class="cultural-note-title">🇫🇷 Cultural Note</div>${escapeHtml(body.trim())}</div>`;
+    return `<div class="cultural-note"><div class="cultural-note-title">${alloIcon('globe')} Cultural Note</div>${escapeHtml(body.trim())}</div>`;
 }
 
 
@@ -1393,7 +1393,7 @@ function showToolView(title, html, options = {}) {
     setToolViewBackTarget(options.backTarget || 'chat');
     document.getElementById('chatView').style.display = 'none';
     document.getElementById('toolView').style.display = 'flex';
-    getToolContent().innerHTML = `<div class="tool-header"><h2>${title}</h2></div>` + html;
+    getToolContent().innerHTML = `<div class="tool-header"><h2>${options.icon ? alloIcon(options.icon, 'tool-icon') : ''}${title}</h2></div>` + html;
     document.getElementById('chatTitle').textContent = title;
     document.getElementById('btnBackToChat').style.display = 'flex';
     animateView(document.getElementById('toolView'));
@@ -1885,7 +1885,7 @@ window.startLessonPractice = function(level, lessonId) {
     window.startLessonView(level, lessonId);
 };
 window.__legacyStartLessonView = async function(level, lessonId) {
-    showToolView('📖 Lesson', spinnerHTML('Loading lesson…', false), { section: 'courses', backTarget: 'courses' });
+    showToolView('Lesson', spinnerHTML('Loading lesson…', false), { section: 'courses', backTarget: 'courses', icon: 'book' });
     try {
         const r = await apiFetch(`/api/courses/${level}/lessons/${lessonId}`);
         const lesson = await r.json();
@@ -1894,7 +1894,7 @@ window.__legacyStartLessonView = async function(level, lessonId) {
         chatContext = { mode: 'lesson', lesson_id: lessonId, level: level };
         renderLessonView(lesson, level);
     } catch (e) {
-        getToolContent().innerHTML = '<div class="tool-header"><h2>📖 Lesson</h2></div><p style="color:var(--incorrect);text-align:center;padding:2rem">Could not load this lesson. Please try again.</p>';
+        getToolContent().innerHTML = '<div class="tool-header"><h2>' + alloIcon('book', 'tool-icon') + ' Lesson</h2></div><p style="color:var(--incorrect);text-align:center;padding:2rem">Could not load this lesson. Please try again.</p>';
     }
 };
 
@@ -2008,13 +2008,13 @@ function renderLessonView(lesson, level) {
 
     // Tab nav
     const tabs = [];
-    tabs.push({ id: 'overview', label: '📋 Overview' });
-    if (lesson.vocabulary && lesson.vocabulary.length) tabs.push({ id: 'vocabulary', label: `📚 Vocab (${lesson.vocabulary.length})` });
-    if (lesson.grammar && lesson.grammar.length) tabs.push({ id: 'grammar', label: `📖 Grammar (${lesson.grammar.length})` });
-    if (lesson.conjugation && lesson.conjugation.verbs && lesson.conjugation.verbs.length) tabs.push({ id: 'conjugation', label: `🔄 Conjugation (${lesson.conjugation.verbs.length})` });
-    if (lesson.dialogue && lesson.dialogue.length) tabs.push({ id: 'dialogue', label: `💬 Dialogue (${lesson.dialogue.length})` });
-    if (lesson.culturalNote) tabs.push({ id: 'cultural', label: '🇫🇷 Cultural' });
-    tabs.push({ id: 'practice', label: '✏️ Practice' });
+    tabs.push({ id: 'overview', label: 'Overview' });
+    if (lesson.vocabulary && lesson.vocabulary.length) tabs.push({ id: 'vocabulary', label: `Vocab (${lesson.vocabulary.length})` });
+    if (lesson.grammar && lesson.grammar.length) tabs.push({ id: 'grammar', label: `Grammar (${lesson.grammar.length})` });
+    if (lesson.conjugation && lesson.conjugation.verbs && lesson.conjugation.verbs.length) tabs.push({ id: 'conjugation', label: `Conjugation (${lesson.conjugation.verbs.length})` });
+    if (lesson.dialogue && lesson.dialogue.length) tabs.push({ id: 'dialogue', label: `Dialogue (${lesson.dialogue.length})` });
+    if (lesson.culturalNote) tabs.push({ id: 'cultural', label: 'Cultural' });
+    tabs.push({ id: 'practice', label: 'Practice' });
 
     html += `<nav class="lesson-tabs">`;
     tabs.forEach((t, i) => {
@@ -2042,7 +2042,7 @@ function renderLessonView(lesson, level) {
         }
         html += '</div>';
     }
-    html += `<div class="lesson-overview-meta">⏱️ ${lesson.estimatedMinutes || 30} min · ${(lesson.vocabulary||[]).length} words · ${(lesson.grammar||[]).length} grammar · ${(lesson.exercises||[]).length} exercises</div>`;
+    html += `<div class="lesson-overview-meta">${alloIcon('timer')} ${lesson.estimatedMinutes || 30} min · ${(lesson.vocabulary||[]).length} words · ${(lesson.grammar||[]).length} grammar · ${(lesson.exercises||[]).length} exercises</div>`;
     html += `<div class="lesson-cta"><button class="lesson-learn-btn" data-action="start-lesson-practice" data-level="${level}" data-id="${lesson.id}">Start Practice →</button></div>`;
     html += `</div></section>`;
 
@@ -2065,7 +2065,7 @@ function renderLessonView(lesson, level) {
                 if (v.ipa) html += `<div class="lesson-vocab-ipa">${escapeHtml(v.ipa)}</div>`;
                 html += `<div class="lesson-vocab-en">${escapeHtml(v.en)}</div>`;
                 if (v.example) html += `<div class="lesson-vocab-example">${escapeHtml(v.example)}${v.exampleEn ? ` — <em>${escapeHtml(v.exampleEn)}</em>` : ''}</div>`;
-                html += `<button class="lesson-vocab-speak" data-action="speak" data-text="${escapeHtml(v.fr)}" title="Listen">🔊</button>`;
+                html += `<button class="lesson-vocab-speak" data-action="speak" data-text="${escapeHtml(v.fr)}" title="Listen">${alloIcon('speaker')}</button>`;
                 html += `</div>`;
             });
             html += `</div>`;
@@ -2099,7 +2099,7 @@ function renderLessonView(lesson, level) {
                 html += `</tbody></table>`;
                 if (g.table.caption) html += `<div class="lesson-grammar-caption">${escapeHtml(g.table.caption)}</div>`;
             }
-            if (g.tip) html += `<div class="lesson-grammar-tip">💡 ${escapeHtml(g.tip)}</div>`;
+            if (g.tip) html += `<div class="lesson-grammar-tip">${alloIcon('bulb')} ${escapeHtml(g.tip)}</div>`;
             html += `</div>`;
         });
         html += `</section>`;
@@ -2122,7 +2122,7 @@ function renderLessonView(lesson, level) {
                 });
                 html += `</tbody></table>`;
                 if (forms.length < 6) {
-                    html += `<div class="lesson-conj-note">📝 Partial table — only ${forms.length} form${forms.length === 1 ? '' : 's'} available in this lesson. Full conjugation practice is available in the Practice tab.</div>`;
+                    html += `<div class="lesson-conj-note">${alloIcon('doc')} Partial table — only ${forms.length} form${forms.length === 1 ? '' : 's'} available in this lesson. Full conjugation practice is available in the Practice tab.</div>`;
                 }
             } else {
                 html += `<div class="lesson-conj-note">No conjugation forms in this lesson.</div>`;
@@ -2151,7 +2151,7 @@ function renderLessonView(lesson, level) {
             html += `<div class="lesson-dialogue-bubble">`;
             html += `<div class="fr">${escapeHtml(d.fr)}</div>`;
             if (d.en) html += `<div class="en">${escapeHtml(d.en)}</div>`;
-            html += `<button class="lesson-vocab-speak" data-action="speak" data-text="${escapeHtml(d.fr)}" title="Listen">🔊</button>`;
+            html += `<button class="lesson-vocab-speak" data-action="speak" data-text="${escapeHtml(d.fr)}" title="Listen">${alloIcon('speaker')}</button>`;
             html += `</div></div>`;
         });
         html += `</div></section>`;
@@ -2161,7 +2161,7 @@ function renderLessonView(lesson, level) {
     if (lesson.culturalNote) {
         html += `<section class="lesson-section" data-section="cultural" style="display:none">`;
         html += `<div class="lesson-cultural">`;
-        html += `<h3>🇫🇷 Note culturelle · Cultural note</h3>`;
+        html += `<h3>${alloIcon('globe')} Note culturelle · Cultural note</h3>`;
         html += `<p>${escapeHtml(lesson.culturalNote)}</p>`;
         html += `</div></section>`;
     }
@@ -2171,7 +2171,7 @@ function renderLessonView(lesson, level) {
     html += `<div class="lesson-practice-cta">`;
     html += `<h3>Ready to practice?</h3>`;
     html += `<p>You've reviewed the lesson content. Time to test your understanding with ${(lesson.exercises||[]).length + (lesson.conjugation?.practice?.length || 0) + (lesson.activities||[]).length} exercises.</p>`;
-    html += `<button class="lesson-learn-btn" data-action="start-lesson-practice" data-level="${level}" data-id="${lesson.id}">✏️ Start Practice</button>`;
+    html += `<button class="lesson-learn-btn" data-action="start-lesson-practice" data-level="${level}" data-id="${lesson.id}">${alloIcon('pen')} Start Practice</button>`;
     html += `</div></section>`;
 
     html += `</div>`; // end .lesson-view
@@ -2195,17 +2195,17 @@ function renderLessonView(lesson, level) {
 }
 
 window.__legacyStartLessonPractice = async function(level, lessonId) {
-    showToolView('📝 Lesson Practice', spinnerHTML('Loading lesson exercises...', false), { section: 'courses', backTarget: 'courses' });
+    showToolView('Lesson Practice', spinnerHTML('Loading lesson exercises...', false), { section: 'courses', backTarget: 'courses', icon: 'doc' });
     try {
         const r = await apiFetch(`/api/practice/lesson/${level}/${lessonId}`, { method: 'POST' });
         const d = await r.json();
         
         if (!d.exercises || d.exercises.length === 0) {
-            getToolContent().innerHTML = '<div class="tool-header"><h2>📝 Lesson Practice</h2></div><p style="color:var(--muted-foreground);text-align:center;padding:2rem">No exercises available for this lesson yet.</p>';
+            getToolContent().innerHTML = '<div class="tool-header"><h2>' + alloIcon('doc', 'tool-icon') + ' Lesson Practice</h2></div><p style="color:var(--muted-foreground);text-align:center;padding:2rem">No exercises available for this lesson yet.</p>';
             return;
         }
         
-        let html = `<div class="tool-header"><h2>📝 Practice: ${d.lesson.title} (${d.lesson.titleFr})</h2></div>`;
+        let html = `<div class="tool-header"><h2>${alloIcon('doc', 'tool-icon')} Practice: ${d.lesson.title} (${d.lesson.titleFr})</h2></div>`;
         html += `<div class="practiceset-container">`;
         html += `<div style="font-size:0.8rem;color:var(--muted-foreground);margin-bottom:1rem">${d.total} exercises</div>`;
         
@@ -2219,7 +2219,7 @@ window.__legacyStartLessonPractice = async function(level, lessonId) {
         html += '</div>';
         getToolContent().innerHTML = html;
     } catch(e) {
-        getToolContent().innerHTML = '<div class="tool-header"><h2>📝 Lesson Practice</h2></div><p style="color:var(--incorrect);text-align:center;padding:2rem">Error loading lesson practice. Try again.</p>';
+        getToolContent().innerHTML = '<div class="tool-header"><h2>' + alloIcon('doc', 'tool-icon') + ' Lesson Practice</h2></div><p style="color:var(--incorrect);text-align:center;padding:2rem">Error loading lesson practice. Try again.</p>';
     }
 };
 window.startLessonPractice = function(level, lessonId) {
@@ -2256,15 +2256,15 @@ async function loadScenarios() {
 window.showPractice = async function() {
     showSectionLoader('Pip is laying out your drills…');
     try {
-    showToolView('🏋️ Practice', spinnerHTML('Loading your practice hub…', false), { section: 'practice' });
+    showToolView('Practice', spinnerHTML('Loading your practice hub…', false), { section: 'practice', icon: 'practice' });
     const quick = `
         <div class="practice-grid">
-            <button class="practice-card" data-action="start-vocab-quiz"><span>📝</span><strong>Vocab Quiz</strong><small>Quick multiple choice</small></button>
-            <button class="practice-card" data-action="start-conj-quiz"><span>🔄</span><strong>Conjugation Drill</strong><small>Verb forms</small></button>
-            <button class="practice-card" data-action="start-flashcard-review"><span>🃏</span><strong>Flashcards</strong><small>Spaced review</small></button>
-            <button class="practice-card" data-action="show-word-of-day"><span>📅</span><strong>Word of the Day</strong><small>One useful word</small></button>
-            <button class="practice-card" data-action="show-adaptive-analysis"><span>📊</span><strong>My Progress</strong><small>Strengths &amp; gaps</small></button>
-            <button class="practice-card" data-action="learn-placement"><span>🔎</span><strong>Level Check</strong><small>Informal estimate</small></button>
+            <button class="practice-card" data-action="start-vocab-quiz"><span class="card-icon">${alloIcon('doc')}</span><strong>Vocab Quiz</strong><small>Quick multiple choice</small></button>
+            <button class="practice-card" data-action="start-conj-quiz"><span class="card-icon">${alloIcon('repeat')}</span><strong>Conjugation Drill</strong><small>Verb forms</small></button>
+            <button class="practice-card" data-action="start-flashcard-review"><span class="card-icon">${alloIcon('cards')}</span><strong>Flashcards</strong><small>Spaced review</small></button>
+            <button class="practice-card" data-action="show-word-of-day"><span class="card-icon">${alloIcon('calendar')}</span><strong>Word of the Day</strong><small>One useful word</small></button>
+            <button class="practice-card" data-action="show-adaptive-analysis"><span class="card-icon">${alloIcon('chart')}</span><strong>My Progress</strong><small>Strengths &amp; gaps</small></button>
+            <button class="practice-card" data-action="learn-placement"><span class="card-icon">${alloIcon('search')}</span><strong>Level Check</strong><small>Informal estimate</small></button>
         </div>`;
     let scenariosHtml = '<p class="session-text">Loading scenarios…</p>';
     try {
@@ -2506,7 +2506,7 @@ async function maybeShowStreakReminder() {
         const streaks = await apiFetch('/api/streaks').then(r => r.json());
         const last = streaks?.last_active;
         if (last && last < today) {
-            new Notification('Allo — keep your streak lit 🔥', {
+            new Notification('Allo — keep your streak lit', {
                 body: 'A five-minute lesson today keeps your French streak alive.',
                 icon: '/static/mascot.svg', tag: 'allo-streak',
             });
@@ -2552,7 +2552,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
 // ============================================================
 
 window.startVocabQuiz = async function() {
-    showToolView('📝 Vocabulary Quiz', spinnerHTML('Generating quiz...', true));
+    showToolView('Vocabulary Quiz', spinnerHTML('Generating quiz...', true), { icon: 'doc' });
     try {
         const r = await apiFetch('/api/practice/vocab-quiz', {
             method: 'POST',
@@ -2562,11 +2562,11 @@ window.startVocabQuiz = async function() {
         const d = await r.json();
         
         if (!d.quiz) {
-            getToolContent().innerHTML = `<div class="tool-header"><h2>📝 Vocabulary Quiz</h2></div><p style="color:var(--muted-foreground);text-align:center;padding:2rem">${d.message || 'No vocabulary available for this level yet.'}</p>`;
+            getToolContent().innerHTML = `<div class="tool-header"><h2>${alloIcon('doc', 'tool-icon')} Vocabulary Quiz</h2></div><p style="color:var(--muted-foreground);text-align:center;padding:2rem">${d.message || 'No vocabulary available for this level yet.'}</p>`;
             return;
         }
         
-        let html = '<div class="tool-header"><h2>📝 Vocabulary Quiz</h2></div>';
+        let html = '<div class="tool-header"><h2>' + alloIcon('doc', 'tool-icon') + ' Vocabulary Quiz</h2></div>';
         html += '<div class="quiz-container">';
         d.quiz.questions.forEach((q, i) => {
             html += `<div class="quiz-question"><p>${i+1}. ${q.question}</p><div class="quiz-options">`;
@@ -2579,12 +2579,12 @@ window.startVocabQuiz = async function() {
         
         getToolContent().innerHTML = html;
     } catch(e) {
-        getToolContent().innerHTML = '<div class="tool-header"><h2>📝 Vocabulary Quiz</h2></div><p style="color:var(--incorrect)">Error generating quiz. Try again.</p>';
+        getToolContent().innerHTML = '<div class="tool-header"><h2>' + alloIcon('doc', 'tool-icon') + ' Vocabulary Quiz</h2></div><p style="color:var(--incorrect)">Error generating quiz. Try again.</p>';
     }
 };
 
 window.startConjQuiz = async function() {
-    showToolView('🔄 Conjugation Drill', spinnerHTML('Generating drill...', true));
+    showToolView('Conjugation Drill', spinnerHTML('Generating drill...', true), { icon: 'repeat' });
     try {
         const r = await apiFetch('/api/practice/conj-quiz', {
             method: 'POST',
@@ -2593,10 +2593,10 @@ window.startConjQuiz = async function() {
         });
         const d = await r.json();
         if (!d.quiz) {
-            getToolContent().innerHTML = '<div class="tool-header"><h2>🔄 Conjugation Drill</h2></div><p style="color:var(--muted-foreground);text-align:center;padding:2rem">No conjugation data available.</p>';
+            getToolContent().innerHTML = '<div class="tool-header"><h2>' + alloIcon('repeat', 'tool-icon') + ' Conjugation Drill</h2></div><p style="color:var(--muted-foreground);text-align:center;padding:2rem">No conjugation data available.</p>';
             return;
         }
-        let html = '<div class="tool-header"><h2>🔄 Conjugation Drill</h2></div><div class="quiz-container">';
+        let html = '<div class="tool-header"><h2>' + alloIcon('repeat', 'tool-icon') + ' Conjugation Drill</h2></div><div class="quiz-container">';
         d.quiz.questions.forEach((q, i) => {
             html += `<div class="quiz-question"><p>${i+1}. ${q.question}</p><div class="quiz-options">`;
             q.options.forEach((o, j) => { html += `<button class="quiz-option" data-correct="${q.correct}" data-selected="${j}" data-action="quiz-answer">${String.fromCharCode(65+j)}. ${o}</button>`; });
@@ -2605,12 +2605,12 @@ window.startConjQuiz = async function() {
         html += '</div>';
         getToolContent().innerHTML = html;
     } catch(e) {
-        getToolContent().innerHTML = '<div class="tool-header"><h2>🔄 Conjugation Drill</h2></div><p style="color:var(--incorrect)">Error. Try again.</p>';
+        getToolContent().innerHTML = '<div class="tool-header"><h2>' + alloIcon('repeat', 'tool-icon') + ' Conjugation Drill</h2></div><p style="color:var(--incorrect)">Error. Try again.</p>';
     }
 };
 
 window.startFlashcardReview = async function() {
-    showToolView('🃏 Flashcard Review', spinnerHTML('Loading flashcards...', true));
+    showToolView('Flashcard Review', spinnerHTML('Loading flashcards...', true), { icon: 'cards' });
     try {
         const [dueRes, statsRes] = await Promise.all([
             apiFetch('/api/flashcards/due').then(r => r.json()),
@@ -2618,13 +2618,13 @@ window.startFlashcardReview = async function() {
         ]);
         
         if (dueRes.length === 0) {
-            getToolContent().innerHTML = '<div class="tool-header"><h2>🃏 Flashcard Review</h2></div><p style="color:var(--muted-foreground);text-align:center;padding:2rem">No flashcards due for review! 🎉 Create flashcards by learning vocabulary, or ask me to generate some flashcards for you.</p>';
+            getToolContent().innerHTML = '<div class="tool-header"><h2>' + alloIcon('cards', 'tool-icon') + ' Flashcard Review</h2></div><p style="color:var(--muted-foreground);text-align:center;padding:2rem">No flashcards due for review! ' + alloIcon('party') + ' Create flashcards by learning vocabulary, or ask me to generate some flashcards for you.</p>';
             return;
         }
         
         renderFlashcardReview(dueRes, statsRes);
     } catch(e) {
-        getToolContent().innerHTML = '<div class="tool-header"><h2>🃏 Flashcard Review</h2></div><p style="color:var(--incorrect)">Error loading flashcards. Try again.</p>';
+        getToolContent().innerHTML = '<div class="tool-header"><h2>' + alloIcon('cards', 'tool-icon') + ' Flashcard Review</h2></div><p style="color:var(--incorrect)">Error loading flashcards. Try again.</p>';
     }
 };
 
@@ -2635,7 +2635,7 @@ function renderFlashcardReview(cards, stats) {
     currentFlashcards = cards;
     flashcardIndex = 0;
     
-    let html = '<div class="tool-header"><h2>🃏 Flashcard Review</h2></div>';
+    let html = '<div class="tool-header"><h2>' + alloIcon('cards', 'tool-icon') + ' Flashcard Review</h2></div>';
     html += '<div class="flashcard-review">';
     html += '<div class="flashcard-stats">';
     html += `<div class="flashcard-stat"><div class="flashcard-stat-value">${stats.due}</div><div class="flashcard-stat-label">Due</div></div>`;
@@ -2688,11 +2688,11 @@ window.reviewCurrentCard = async function(quality) {
     
     flashcardIndex++;
     if (flashcardIndex >= currentFlashcards.length) {
-        getToolContent().innerHTML = '<div class="tool-header"><h2>🃏 Flashcard Review</h2></div><p style="text-align:center;padding:2rem;font-size:1.2rem">🎉 Session complete! Great work reviewing your flashcards!</p>';
+        getToolContent().innerHTML = '<div class="tool-header"><h2>' + alloIcon('cards', 'tool-icon') + ' Flashcard Review</h2></div><p style="text-align:center;padding:2rem;font-size:1.2rem">' + alloIcon('party') + ' Session complete! Great work reviewing your flashcards!</p>';
         return;
     }
     
-    const cardHtml = '<div class="tool-header"><h2>🃏 Flashcard Review</h2></div><div class="flashcard-review">' +
+    const cardHtml = '<div class="tool-header"><h2>' + alloIcon('cards', 'tool-icon') + ' Flashcard Review</h2></div><div class="flashcard-review">' +
         renderFlashcard(currentFlashcards[flashcardIndex]) +
         `<div class="flashcard-progress">${flashcardIndex + 1} of ${currentFlashcards.length}</div>` +
         '</div>';
@@ -2700,28 +2700,28 @@ window.reviewCurrentCard = async function(quality) {
 };
 
 window.showWordOfDay = async function() {
-    showToolView('📅 Word of the Day', spinnerHTML('Loading...', false));
+    showToolView('Word of the Day', spinnerHTML('Loading...', false), { icon: 'calendar' });
     try {
         const r = await apiFetch('/api/practice/word-of-day');
         const d = await r.json();
         
         if (!d.word) {
-            getToolContent().innerHTML = '<div class="tool-header"><h2>📅 Word of the Day</h2></div><p style="color:var(--muted-foreground);text-align:center;padding:2rem">No vocabulary available yet. Start learning to build your word bank!</p>';
+            getToolContent().innerHTML = '<div class="tool-header"><h2>' + alloIcon('calendar', 'tool-icon') + ' Word of the Day</h2></div><p style="color:var(--muted-foreground);text-align:center;padding:2rem">No vocabulary available yet. Start learning to build your word bank!</p>';
             return;
         }
         
-        let html = '<div class="tool-header"><h2>📅 Word of the Day</h2></div>';
+        let html = '<div class="tool-header"><h2>' + alloIcon('calendar', 'tool-icon') + ' Word of the Day</h2></div>';
         html += '<div style="text-align:center;padding:2rem">';
         html += `<div style="font-size:1.5rem;font-weight:700;color:var(--primary);font-family:'Playfair Display',serif">${d.word.fr}</div>`;
         if (d.word.ipa) html += `<div style="font-size:0.9rem;color:var(--muted-foreground);font-style:italic">${escapeHtml(d.word.ipa)}</div>`;
         html += `<div style="font-size:1.1rem;margin:0.5rem 0">${d.word.en}</div>`;
         if (d.word.example) html += `<div style="font-size:0.85rem;color:var(--muted-foreground);font-style:italic">"${escapeHtml(d.word.example)}"</div>`;
-        html += `<button class="btn-speak" data-action="speak" data-text="${escapeHtml(d.word.fr)}">🔊 Listen</button>`;
+        html += `<button class="btn-speak" data-action="speak" data-text="${escapeHtml(d.word.fr)}">${alloIcon('speaker')} Listen</button>`;
         html += '</div>';
         
         getToolContent().innerHTML = html;
     } catch(e) {
-        getToolContent().innerHTML = '<div class="tool-header"><h2>📅 Word of the Day</h2></div><p style="color:var(--incorrect)">Error loading word of the day.</p>';
+        getToolContent().innerHTML = '<div class="tool-header"><h2>' + alloIcon('calendar', 'tool-icon') + ' Word of the Day</h2></div><p style="color:var(--incorrect)">Error loading word of the day.</p>';
     }
 };
 
@@ -2729,7 +2729,7 @@ window.showWordOfDay = async function() {
 // French Content Ingestion
 // ============================================================
 window.promptContentIngest = function() {
-    showToolView('📄 French Content Tool', '<div style="text-align:center;padding:2rem"><p style="color:var(--muted-foreground)">Paste any French text below (article, lyrics, recipe, etc.) and I\'ll extract vocabulary, create flashcards, and generate a quiz for you!</p><textarea id="contentInput" style="width:100%;min-height:150px;padding:1rem;border:1px solid var(--border);border-radius:10px;font-family:inherit;font-size:0.95rem;resize:vertical;background:var(--input);color:var(--foreground)" placeholder="Paste French content here..."></textarea><div style="margin-top:1rem"><select id="contentLevel" style="padding:0.5rem;border:1px solid var(--border);border-radius:8px;background:var(--input);color:var(--foreground);margin-right:0.5rem"><option value="A1">A1</option><option value="A2">A2</option><option value="B1" selected>B1</option><option value="B2">B2</option></select><button class="btn-primary" data-action="submit-content-ingest">Analyze Content</button></div></div>');
+    showToolView('French Content Tool', '<div style="text-align:center;padding:2rem"><p style="color:var(--muted-foreground)">Paste any French text below (article, lyrics, recipe, etc.) and I\'ll extract vocabulary, create flashcards, and generate a quiz for you!</p><textarea id="contentInput" style="width:100%;min-height:150px;padding:1rem;border:1px solid var(--border);border-radius:10px;font-family:inherit;font-size:0.95rem;resize:vertical;background:var(--input);color:var(--foreground)" placeholder="Paste French content here..."></textarea><div style="margin-top:1rem"><select id="contentLevel" style="padding:0.5rem;border:1px solid var(--border);border-radius:8px;background:var(--input);color:var(--foreground);margin-right:0.5rem"><option value="A1">A1</option><option value="A2">A2</option><option value="B1" selected>B1</option><option value="B2">B2</option></select><button class="btn-primary" data-action="submit-content-ingest">Analyze Content</button></div></div>');
 };
 
 window.submitContentIngest = async function() {
@@ -2737,7 +2737,7 @@ window.submitContentIngest = async function() {
     if (!text || !text.trim()) return;
     const level = document.getElementById('contentLevel')?.value || currentLevel;
     
-    getToolContent().innerHTML = '<div class="tool-header"><h2>📄 French Content Tool</h2></div><div style="text-align:center;padding:2rem"><div class="typing-dots"><div class="progress-status"><span class="progress-text">Analyzing content...</span></div></div></div>';
+    getToolContent().innerHTML = '<div class="tool-header"><h2>' + alloIcon('file', 'tool-icon') + ' French Content Tool</h2></div><div style="text-align:center;padding:2rem"><div class="typing-dots"><div class="progress-status"><span class="progress-text">Analyzing content...</span></div></div></div>';
     
     try {
         const r = await apiFetch('/api/content/ingest', {
@@ -2747,13 +2747,13 @@ window.submitContentIngest = async function() {
         });
         const d = await r.json();
         
-        let html = '<div class="tool-header"><h2>📄 Content Analysis</h2></div><div class="content-ingestion">';
+        let html = '<div class="tool-header"><h2>' + alloIcon('file', 'tool-icon') + ' Content Analysis</h2></div><div class="content-ingestion">';
         
         // Summary
         html += `<div style="margin:0.75rem 0;padding:0.75rem;background:rgba(0,0,0,0.02);border-radius:8px">`;
         html += `<div style="font-weight:600;margin-bottom:0.25rem">Summary</div>`;
-        html += `<div style="font-size:0.85rem">📝 ${d.summary.word_count} words • ${d.summary.sentence_count} sentences</div>`;
-        html += `<div style="font-size:0.85rem">📚 ${d.summary.vocabulary_found} vocabulary items found • 🃏 ${d.summary.flashcards_generated} flashcards created</div>`;
+        html += `<div style="font-size:0.85rem">${alloIcon('doc')} ${d.summary.word_count} words • ${d.summary.sentence_count} sentences</div>`;
+        html += `<div style="font-size:0.85rem">${alloIcon('book')} ${d.summary.vocabulary_found} vocabulary items found • ${alloIcon('cards')} ${d.summary.flashcards_generated} flashcards created</div>`;
         html += '</div>';
         
         if (d.vocabulary && d.vocabulary.length > 0) {
@@ -2765,11 +2765,11 @@ window.submitContentIngest = async function() {
         }
 
         if (d.flashcards_count > 0) {
-            html += `<div style="margin:0.75rem 0;padding:0.5rem;background:rgba(45,106,79,0.08);border-radius:6px;font-size:0.85rem">✅ ${d.flashcards_count} flashcards added to your deck!</div>`;
+            html += `<div style="margin:0.75rem 0;padding:0.5rem;background:rgba(45,106,79,0.08);border-radius:6px;font-size:0.85rem">✓ ${d.flashcards_count} flashcards added to your deck!</div>`;
         }
 
         if (d.quiz && d.quiz.exercises && d.quiz.exercises.length > 0) {
-            html += `<div style="margin:0.75rem 0"><div style="font-weight:600;margin-bottom:0.5rem">📝 Content Quiz</div>`;
+            html += `<div style="margin:0.75rem 0"><div style="font-weight:600;margin-bottom:0.5rem">${alloIcon('doc')} Content Quiz</div>`;
             d.quiz.exercises.forEach((ex, i) => {
                 const id = 'ci-' + Math.random().toString(36).substr(2, 8);
                 // Store exercise data for grading (replaces broken inline <script> injection).
@@ -2789,7 +2789,7 @@ window.submitContentIngest = async function() {
         html += '</div>';
         getToolContent().innerHTML = html;
     } catch(e) {
-        getToolContent().innerHTML = '<div class="tool-header"><h2>📄 French Content Tool</h2></div><p style="color:var(--incorrect);text-align:center;padding:2rem">Error processing content. Try again.</p>';
+        getToolContent().innerHTML = '<div class="tool-header"><h2>' + alloIcon('file', 'tool-icon') + ' French Content Tool</h2></div><p style="color:var(--incorrect);text-align:center;padding:2rem">Error processing content. Try again.</p>';
     }
 };
 
@@ -2797,20 +2797,20 @@ window.submitContentIngest = async function() {
 // Adaptive Difficulty Analysis
 // ============================================================
 window.showAdaptiveAnalysis = async function() {
-    showToolView('📊 Learning Analysis', spinnerHTML('Analyzing your performance...', false));
+    showToolView('Learning Analysis', spinnerHTML('Analyzing your performance...', false), { icon: 'chart' });
     try {
         const r = await apiFetch('/api/adaptive/analysis');
         const d = await r.json();
         
         const { analysis, adjustments } = d;
         
-        let html = '<div class="tool-header"><h2>📊 Your Learning Profile</h2></div><div class="adaptive-analysis">';
+        let html = '<div class="tool-header"><h2>' + alloIcon('chart', 'tool-icon') + ' Your Learning Profile</h2></div><div class="adaptive-analysis">';
         
         html += `<div style="margin:0.75rem 0;padding:0.75rem;background:rgba(0,0,0,0.02);border-radius:8px">`;
         html += `<div class="flashcard-stats">`;
         html += `<div class="flashcard-stat"><div class="flashcard-stat-value">${analysis.total_exercises}</div><div class="flashcard-stat-label">Exercises Done</div></div>`;
         html += `<div class="flashcard-stat"><div class="flashcard-stat-value">${analysis.overall_accuracy}%</div><div class="flashcard-stat-label">Accuracy</div></div>`;
-        html += `<div class="flashcard-stat"><div class="flashcard-stat-value">${analysis.recent_trend === 'improving' ? '📈' : analysis.recent_trend === 'declining' ? '📉' : '➡️'}</div><div class="flashcard-stat-label">Trend</div></div>`;
+        html += `<div class="flashcard-stat"><div class="flashcard-stat-value">${analysis.recent_trend === 'improving' ? alloIcon('chart') : analysis.recent_trend === 'declining' ? alloIcon('chart') : '➡'}</div><div class="flashcard-stat-label">Trend</div></div>`;
         html += '</div></div>';
         
         if (analysis.weak_types.length > 0) {
@@ -2836,7 +2836,7 @@ window.showAdaptiveAnalysis = async function() {
         }
         
         if (analysis.recommendations.length > 0) {
-            html += '<div style="margin:0.75rem 0"><div style="font-weight:600;margin-bottom:0.5rem">💡 Recommendations</div>';
+            html += '<div style="margin:0.75rem 0"><div style="font-weight:600;margin-bottom:0.5rem">' + alloIcon('bulb') + ' Recommendations</div>';
             analysis.recommendations.forEach(rec => {
                 html += `<div style="padding:0.5rem;background:rgba(45,106,79,0.08);border-radius:6px;font-size:0.85rem;margin-bottom:0.375rem">${rec}</div>`;
             });
@@ -2844,14 +2844,14 @@ window.showAdaptiveAnalysis = async function() {
         }
         
         html += '<div style="margin:0.75rem 0;padding:0.5rem;background:rgba(0,0,0,0.02);border-radius:6px;font-size:0.8rem">';
-        html += `<div>🎯 Practice exercises: ${adjustments.practice_count} per concept</div>`;
-        html += `<div>🌐 Language ratio: ${Math.round(adjustments.french_ratio * 100)}% French / ${Math.round((1 - adjustments.french_ratio) * 100)}% English</div>`;
-        html += `<div>📈 Complexity: ${adjustments.complexity}</div></div>`;
+        html += `<div>${alloIcon('target')} Practice exercises: ${adjustments.practice_count} per concept</div>`;
+        html += `<div>${alloIcon('globe')} Language ratio: ${Math.round(adjustments.french_ratio * 100)}% French / ${Math.round((1 - adjustments.french_ratio) * 100)}% English</div>`;
+        html += `<div>${alloIcon('chart')} Complexity: ${adjustments.complexity}</div></div>`;
         
         html += '</div>';
         getToolContent().innerHTML = html;
     } catch(e) {
-        getToolContent().innerHTML = '<div class="tool-header"><h2>📊 Learning Analysis</h2></div><p style="color:var(--incorrect);text-align:center;padding:2rem">Error loading analysis.</p>';
+        getToolContent().innerHTML = '<div class="tool-header"><h2>' + alloIcon('chart', 'tool-icon') + ' Learning Analysis</h2></div><p style="color:var(--incorrect);text-align:center;padding:2rem">Error loading analysis.</p>';
     }
 };
 
@@ -2861,7 +2861,7 @@ window.showAdaptiveAnalysis = async function() {
 window.correctMyWriting = async function(text) {
     if (!text.trim()) return;
     
-    showToolView('✍️ Writing Correction', spinnerHTML('Correcting your French writing...', true));
+    showToolView('Writing Correction', spinnerHTML('Correcting your French writing...', true), { icon: 'write' });
     try {
         const r = await apiFetch('/api/writing/correct', {
             method: 'POST',
@@ -2870,7 +2870,7 @@ window.correctMyWriting = async function(text) {
         });
         const d = await r.json();
         
-        let html = '<div class="tool-header"><h2>✍️ Writing Correction</h2></div>';
+        let html = '<div class="tool-header"><h2>' + alloIcon('write', 'tool-icon') + ' Writing Correction</h2></div>';
         
         if (d.formatted) {
             html += d.formatted;
@@ -2885,7 +2885,7 @@ window.correctMyWriting = async function(text) {
         
         getToolContent().innerHTML = html;
     } catch(e) {
-        getToolContent().innerHTML = '<div class="tool-header"><h2>✍️ Writing Correction</h2></div><p style="color:var(--incorrect);text-align:center;padding:2rem">Error correcting writing. Try again.</p>';
+        getToolContent().innerHTML = '<div class="tool-header"><h2>' + alloIcon('write', 'tool-icon') + ' Writing Correction</h2></div><p style="color:var(--incorrect);text-align:center;padding:2rem">Error correcting writing. Try again.</p>';
     }
 };
 
@@ -2905,7 +2905,7 @@ function stopExamWritingSectionTimer() {
 window.startMockTest = async function(testType) {
     stopExamWritingSectionTimer();
     if (examTaskState.timer) clearInterval(examTaskState.timer);
-    showToolView(`📝 ${testType} Exam`, spinnerHTML('Loading exam...', false));
+    showToolView(`${testType} Exam`, spinnerHTML('Loading exam...', false), { icon: 'doc' });
     try {
         const r = await apiFetch(`/api/exam/sets/${encodeURIComponent(testType)}`);
         if (!r.ok) throw new Error('Could not load test format');
@@ -2915,13 +2915,13 @@ window.startMockTest = async function(testType) {
         html += `<div class="exam-header" style="border-left:4px solid ${escapeHtml(exam.color)};padding-left:1rem;margin-bottom:1rem">`;
         html += `<div style="font-size:1.1rem;font-weight:700;color:${escapeHtml(exam.color)}">${escapeHtml(exam.fullName)}</div>`;
         html += `<div style="font-size:0.85rem;color:var(--muted-foreground)">${escapeHtml(exam.description)}</div>`;
-        html += `<div style="font-size:0.8rem;margin-top:0.25rem">📋 ${escapeHtml(exam.administeredBy)} | 🎯 ${escapeHtml(exam.usedFor)}</div>`;
+        html += `<div style="font-size:0.8rem;margin-top:0.25rem">${alloIcon('clipboard')} ${escapeHtml(exam.administeredBy)} | ${alloIcon('target')} ${escapeHtml(exam.usedFor)}</div>`;
         html += `<div class="exam-practice-notice">${escapeHtml(exam.practiceNotice || 'Original, unofficial practice. This is not an official test or a score prediction.')}`;
         if (exam.formatSourceUrl) html += ` <a href="${escapeHtml(exam.formatSourceUrl)}" target="_blank" rel="noopener noreferrer">Official provider format</a>`;
         html += '</div></div>';
 
         html += '<div class="exam-format-card">';
-        html += '<div class="exam-format-heading">📋 Official Exam Format</div>';
+        html += '<div class="exam-format-heading">' + alloIcon('clipboard') + ' Official Exam Format</div>';
         html += '<div class="exam-format-subtitle">Format and timings are references; check the provider for current requirements.</div>';
         for (const [sid, section] of Object.entries(exam.sections || {})) {
             const countText = section.questionCount != null
@@ -2966,7 +2966,7 @@ window.startMockTest = async function(testType) {
                     if (practice.prompt) html += `<p>${escapeHtml(practice.prompt)}</p>`;
                     html += '<p class="exam-prep-instruction">Try the prompt before opening the transcript, sample reasoning, or outline.</p>';
                     if (practice.audioText) {
-                        html += `<button class="btn-speak exam-prep-audio" data-action="speak" data-text="${escapeHtml(practice.audioText)}">🔊 Play generated practice audio</button>`;
+                        html += `<button class="btn-speak exam-prep-audio" data-action="speak" data-text="${escapeHtml(practice.audioText)}">${alloIcon('speaker')} Play generated practice audio</button>`;
                         html += `<details><summary>Reveal audio transcript</summary><p>${escapeHtml(practice.audioText)}</p></details>`;
                     }
                     if (practice.answer || practice.reasoning) {
@@ -3002,7 +3002,7 @@ window.startMockTest = async function(testType) {
             if (sets.length) {
                 html += '<div class="exam-set-buttons">';
                 for (const set of sets) {
-                    const label = set.fullLengthSimulation ? '🎯 Full-length rehearsal' : (set.isAI ? '🤖 AI' : `Set ${set.setNum}`);
+                    const label = set.fullLengthSimulation ? 'Full-length rehearsal' : (set.isAI ? '🤖 AI' : `Set ${set.setNum}`);
                     const cls = set.fullLengthSimulation ? 'exam-set-btn exam-full-length-btn' : (set.isAI ? 'exam-set-btn ai' : 'exam-set-btn');
                     const durationLabel = set.timeLimitMinutes != null ? ` · ${set.timeLimitMinutes} min` : '';
                     html += `<button class="${cls}" data-action="start-exam-section" data-type="${escapeHtml(testType)}" data-section="${escapeHtml(sid)}" data-set="${escapeHtml(set.setNum)}" style="border-color:${escapeHtml(exam.color)}">${escapeHtml(label)}<br><small>${escapeHtml(set.questionCount)} questions${escapeHtml(durationLabel)}</small></button>`;
@@ -3049,9 +3049,9 @@ window.startMockTest = async function(testType) {
             html += '</div>';
         }
 
-        getToolContent().innerHTML = `<div class="tool-header"><h2>📝 ${escapeHtml(exam.fullName)}</h2></div>` + html;
+        getToolContent().innerHTML = `<div class="tool-header"><h2>${alloIcon('doc', 'tool-icon')} ${escapeHtml(exam.fullName)}</h2></div>` + html;
     } catch(e) {
-        getToolContent().innerHTML = `<div class="tool-header"><h2>📝 ${escapeHtml(testType)} Exam</h2></div><p style="color:var(--incorrect);text-align:center;padding:2rem">Error loading exam. Try again.</p>`;
+        getToolContent().innerHTML = `<div class="tool-header"><h2>${alloIcon('doc', 'tool-icon')} ${escapeHtml(testType)} Exam</h2></div><p style="color:var(--incorrect);text-align:center;padding:2rem">Error loading exam. Try again.</p>`;
     }
 };
 
@@ -3312,7 +3312,7 @@ window.startExamSection = async function(testType, sectionId, setNum) {
         const data = await r.json();
         
         if (!data.questions || data.questions.length === 0) {
-            getToolContent().innerHTML = `<div class="tool-header"><h2>📝 Exam</h2></div><p style="color:var(--muted-foreground);text-align:center;padding:2rem">${data.message || 'No questions available for this set.'}</p>`;
+            getToolContent().innerHTML = `<div class="tool-header"><h2>${alloIcon('doc', 'tool-icon')} Exam</h2></div><p style="color:var(--muted-foreground);text-align:center;padding:2rem">${data.message || 'No questions available for this set.'}</p>`;
             return;
         }
         
@@ -3334,7 +3334,7 @@ window.startExamSection = async function(testType, sectionId, setNum) {
         renderExamQuestion(0);
         startExamTimer();
     } catch(e) {
-        getToolContent().innerHTML = '<div class="tool-header"><h2>📝 Exam</h2></div><p style="color:var(--incorrect);text-align:center;padding:2rem">Error loading questions.</p>';
+        getToolContent().innerHTML = '<div class="tool-header"><h2>' + alloIcon('doc', 'tool-icon') + ' Exam</h2></div><p style="color:var(--incorrect);text-align:center;padding:2rem">Error loading questions.</p>';
     }
 };
 
@@ -3359,7 +3359,7 @@ function renderExamQuestion(idx) {
     // Header with timer and progress
     html += `<div class="exam-toolbar">`;
     html += `<div style="display:flex;align-items:center;gap:0.75rem">`;
-    html += `<div class="test-timer" id="examTimer">⏱️ ${formatTime(examState.timeLeft)}</div>`;
+    html += `<div class="test-timer" id="examTimer">${alloIcon('timer')} ${formatTime(examState.timeLeft)}</div>`;
     if (!examState.fullLengthSimulation) html += `<button class="exam-nav-btn" id="examPauseBtn" data-action="toggle-exam-pause" title="Pause/resume test">${examState.paused ? '▶️ Resume' : '⏸️ Pause'}</button>`;
     html += `</div>`;
     html += `<div style="font-size:0.85rem;color:var(--muted-foreground)">Question ${idx+1} of ${total}</div>`;
@@ -3381,8 +3381,8 @@ function renderExamQuestion(idx) {
     if (q.audioText) {
         const alreadyPlayed = examState.singlePlayAudio && examState.playedAudioIds?.has(q.id);
         const audioLabel = alreadyPlayed
-            ? '🔊 Generated practice audio already played'
-            : (examState.singlePlayAudio ? '🔊 Play generated practice audio once' : '🔊 Play generated practice audio');
+            ? alloIcon('speaker') + ' Generated practice audio already played'
+            : (examState.singlePlayAudio ? alloIcon('speaker') + ' Play generated practice audio once' : alloIcon('speaker') + ' Play generated practice audio');
         html += `<button class="btn-speak" data-action="play-exam-audio" data-qid="${escapeHtml(q.id)}" data-single-play="${examState.singlePlayAudio}" data-text="${escapeHtml(q.audioText)}"${alreadyPlayed ? ' disabled' : ''}>${audioLabel}</button>`;
     }
     html += `<p class="test-question-prompt">${escapeHtml(q.prompt || '')}</p>`;
@@ -3409,7 +3409,7 @@ function renderExamQuestion(idx) {
     if (container) {
         container.outerHTML = html;
     } else {
-        getToolContent().innerHTML = `<div class="tool-header"><h2>📝 Exam</h2></div>` + html;
+        getToolContent().innerHTML = `<div class="tool-header"><h2>${alloIcon('doc', 'tool-icon')} Exam</h2></div>` + html;
     }
 }
 
@@ -3429,7 +3429,7 @@ function startExamTimer() {
         if (elapsed <= 0) return;
         examState.timeLeft = Math.max(0, examState.timeLeft - elapsed);
         const timerEl = document.getElementById('examTimer');
-        if (timerEl) timerEl.textContent = '⏱️ ' + formatTime(examState.timeLeft);
+        if (timerEl) timerEl.innerHTML = alloIcon('timer', 'inline-ico') + ' ' + formatTime(examState.timeLeft);
         if (examState.timeLeft <= 0) {
             clearInterval(examState.timer);
             submitExam();
@@ -3522,12 +3522,12 @@ async function submitExam() {
         
         renderExamResults(result);
     } catch(e) {
-        getToolContent().innerHTML = '<div class="tool-header"><h2>📝 Exam Results</h2></div><p style="color:var(--incorrect);text-align:center;padding:2rem">Error submitting test.</p>';
+        getToolContent().innerHTML = '<div class="tool-header"><h2>' + alloIcon('doc', 'tool-icon') + ' Exam Results</h2></div><p style="color:var(--incorrect);text-align:center;padding:2rem">Error submitting test.</p>';
     }
 }
 
 function renderExamResults(result) {
-    let html = `<div class="tool-header"><h2>📝 Exam Results</h2></div>`;
+    let html = `<div class="tool-header"><h2>${alloIcon('doc', 'tool-icon')} Exam Results</h2></div>`;
     
     html += `<div class="test-results-header">`;
     html += `<div class="test-score-ring">`;
@@ -3536,15 +3536,15 @@ function renderExamResults(result) {
     html += '</div>';
     html += `<div class="test-score-details">`;
     if (result.fullLengthSimulation) html += '<div class="exam-practice-notice">Full-length timing rehearsal using items also available in short drills; this is not a fresh mock.</div>';
-    html += `<div style="font-size:1.1rem;font-weight:600">✅ ${result.correct}/${result.total} correct</div>`;
-    html += `<div>⏱️ Time: ${formatTime(result.durationSec)}</div>`;
+    html += `<div style="font-size:1.1rem;font-weight:600">✓ ${result.correct}/${result.total} correct</div>`;
+    html += `<div>${alloIcon('timer')} Time: ${formatTime(result.durationSec)}</div>`;
     html += `<div class="exam-practice-notice">${escapeHtml(result.scoreNote || 'Practice-item accuracy only; not an official exam score or level estimate.')}</div>`;
     html += '</div></div>';
     
-    html += '<div style="margin-top:1rem"><div style="font-weight:600;margin-bottom:0.5rem">📝 Question Review</div>';
+    html += '<div style="margin-top:1rem"><div style="font-weight:600;margin-bottom:0.5rem">' + alloIcon('doc') + ' Question Review</div>';
     result.details.forEach((d, i) => {
         html += `<div class="test-review-item ${d.correct ? 'correct' : 'incorrect'}">`;
-        html += `<div class="test-review-num">${i+1} ${d.correct ? '✅' : '❌'}</div>`;
+        html += `<div class="test-review-num">${i+1} ${d.correct ? '✓' : '❌'}</div>`;
         html += `<div style="flex:1"><div style="font-size:0.85rem">${escapeHtml(d.prompt || 'Question ' + (i+1))}</div>`;
         if (!d.correct && d.explanation) {
             html += `<div style="font-size:0.8rem;color:var(--correct);margin-top:0.25rem">${escapeHtml(d.explanation)}</div>`;
@@ -3572,7 +3572,7 @@ const SPEAKING_PROMPTS = [
 window.showRewards = async function() {
     showSectionLoader('Pip is counting your stars…');
     try {
-        showToolView('🏅 Rewards & streaks', spinnerHTML('Loading your rewards...', false));
+        showToolView('Rewards & streaks', spinnerHTML('Loading your rewards...', false), { icon: 'medal' });
         const [r, referralResponse] = await Promise.all([
             apiFetch('/api/rewards/summary'),
             apiFetch('/api/referrals/me').catch(() => null),
@@ -3606,7 +3606,7 @@ window.showRewards = async function() {
         }
         getToolContent().innerHTML = html;
     } catch (e) {
-        getToolContent().innerHTML = '<div class="tool-header"><h2>🏅 Rewards</h2></div><p>Could not load rewards. Please try again.</p>';
+        getToolContent().innerHTML = '<div class="tool-header"><h2>' + alloIcon('medal', 'tool-icon') + ' Rewards</h2></div><p>Could not load rewards. Please try again.</p>';
     } finally {
         setTimeout(hideSectionLoader, 180);
     }
@@ -3614,12 +3614,12 @@ window.showRewards = async function() {
 
 window.startSpeakingPractice = function() {
     const supported = Boolean(window.SpeechRecognition || window.webkitSpeechRecognition);
-    showToolView('🎙️ Speaking practice', `
+    showToolView('Speaking practice', `
         <div class="speaking-card">
             <div class="exam-practice-notice">Browser speech recognition may send your audio to your browser vendor. You can always type instead. Nothing is recorded or stored by Allo.</div>
             <p>Choose a prompt, tap <strong>Speak</strong>, and say your answer in French. Read or edit the transcript before sending it to your tutor.</p>
             <div class="speaking-prompts">${SPEAKING_PROMPTS.map((p, i) => `<button class="speaking-prompt" data-action="speaking-prompt" data-text="${escapeHtml(p)}">${String(i + 1).padStart(2, '0')} · ${escapeHtml(p)}</button>`).join('')}</div>
-            <button class="btn-primary" data-action="speaking-listen" ${supported ? '' : 'disabled title="Speech recognition is not supported in this browser"'}>🎙️ Speak your answer</button>
+            <button class="btn-primary" data-action="speaking-listen" ${supported ? '' : 'disabled title="Speech recognition is not supported in this browser"'}>' + alloIcon('mic') + ' Speak your answer</button>
             <label class="speaking-label" for="speakingText">Your answer (edit before sending)</label>
             <textarea id="speakingText" class="speaking-textarea" rows="4" aria-label="Your spoken answer as text" placeholder="Your words appear here…"></textarea>
             <button class="btn-primary" data-action="speaking-send">Send to tutor →</button>
@@ -3637,12 +3637,12 @@ window.startSpeakingListen = function(button) {
         speakingRecognition.lang = 'fr-FR';
         speakingRecognition.continuous = false;
         speakingRecognition.interimResults = true;
-        speakingRecognition.onstart = () => { button.textContent = '🎙️ Listening… tap to stop'; };
+        speakingRecognition.onstart = () => { button.innerHTML = alloIcon('mic', 'inline-ico') + ' Listening… tap to stop'; };
         speakingRecognition.onresult = (event) => {
             if (field) field.value = Array.from(event.results).map(r => r[0].transcript).join('');
         };
         const finish = () => {
-            button.textContent = '🎙️ Speak your answer';
+            button.innerHTML = alloIcon('mic', 'inline-ico') + ' Speak your answer';
             speakingRecognition = null;
         };
         speakingRecognition.onend = finish;
@@ -3682,7 +3682,7 @@ window.sendSpeakingAnswer = async function() {
 window.showExamFormats = async function() {
     showSectionLoader('Pip is checking the exam formats…');
     try {
-        showToolView('📚 Exam formats & levels', spinnerHTML('Loading exam formats...', false));
+        showToolView('Exam formats & levels', spinnerHTML('Loading exam formats...', false), { icon: 'book' });
         const r = await apiFetch('/api/exam/formats');
         const data = await r.json();
         let html = '<div class="exam-formats">';
@@ -3712,22 +3712,22 @@ window.showExamFormats = async function() {
         html += '</div>';
         getToolContent().innerHTML = html;
     } catch (e) {
-        getToolContent().innerHTML = '<div class="tool-header"><h2>📚 Exam formats</h2></div><p>Could not load exam formats. Please try again.</p>';
+        getToolContent().innerHTML = '<div class="tool-header"><h2>' + alloIcon('book', 'tool-icon') + ' Exam formats</h2></div><p>Could not load exam formats. Please try again.</p>';
     } finally {
         setTimeout(hideSectionLoader, 180);
     }
 };
 
 window.showTestStats = async function() {
-    showToolView('📊 Test History', spinnerHTML('Loading test history...', false));
+    showToolView('Test History', spinnerHTML('Loading test history...', false), { icon: 'chart' });
     try {
         const [tefStats, tcfStats] = await Promise.all([
             apiFetch('/api/exam/stats/TEF').then(r => r.json()),
             apiFetch('/api/exam/stats/TCF').then(r => r.json()),
         ]);
         
-        let html = '<div class="tool-header"><h2>📊 Test History</h2></div><div class="test-stats">';
-        html += '<div class="quiz-title">📊 Practice Accuracy</div>';
+        let html = '<div class="tool-header"><h2>' + alloIcon('chart', 'tool-icon') + ' Test History</h2></div><div class="test-stats">';
+        html += '<div class="quiz-title">' + alloIcon('chart') + ' Practice Accuracy</div>';
         html += '<div class="exam-practice-notice">Percentages summarize only the Allo practice items completed. They are not official TEF/TCF scores or CEFR/NCLC level estimates.</div>';
         
         for (const [type, stats] of [['TEF', tefStats], ['TCF', tcfStats]]) {
@@ -3748,7 +3748,7 @@ window.showTestStats = async function() {
         html += '</div>';
         getToolContent().innerHTML = html;
     } catch(e) {
-        getToolContent().innerHTML = '<div class="tool-header"><h2>📊 Test History</h2></div><p style="color:var(--incorrect);text-align:center;padding:2rem">Error loading test stats.</p>';
+        getToolContent().innerHTML = '<div class="tool-header"><h2>' + alloIcon('chart', 'tool-icon') + ' Test History</h2></div><p style="color:var(--incorrect);text-align:center;padding:2rem">Error loading test stats.</p>';
     }
 };
 
@@ -3873,7 +3873,7 @@ generateShareLink?.addEventListener('click', async () => {
         const data = await r.json();
         shareLinkInput.value = `${window.location.origin}${data.url}`;
         shareLinkContainer.style.display = 'flex';
-        addMessage(`🔗 Share link created! Anyone with this link can view this conversation.`, 'assistant');
+        addMessage(`Share link created! Anyone with this link can view this conversation.`, 'assistant');
         await loadSharedList();
     } catch (e) {
         console.error('Error creating share link:', e);
@@ -3974,7 +3974,7 @@ async function fetchExport(format) {
             exportPreviewText.value = JSON.stringify(data, null, 2);
         }
         exportPreview.style.display = 'block';
-        addMessage(`📥 Export ready as ${format}. You can preview and download below.`, 'assistant');
+        addMessage(`Export ready as ${format}. You can preview and download below.`, 'assistant');
     } catch (e) {
         console.error('Error exporting:', e);
         addMessage('Error exporting conversation.', 'assistant');
@@ -3997,5 +3997,5 @@ downloadExport?.addEventListener('click', () => {
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
     
-    addMessage('📥 Download started!', 'assistant');
+    addMessage('Download started!', 'assistant');
 });

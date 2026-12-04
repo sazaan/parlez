@@ -116,6 +116,19 @@ body::after {
 .sidebar-nav-link.sub .nav-icon { width: 18px; height: 18px; }
 .pill-icon, .h3-icon, .btn-icon { width: 15px; height: 15px; flex: none; vertical-align: -2px; }
 
+/* Allo icon set sizing (icons.js) */
+.tool-icon { width: 22px; height: 22px; vertical-align: -4px; margin-right: 8px; }
+.card-icon { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; }
+.card-icon svg { width: 100%; height: 100%; }
+.path-node-icon svg { width: 21px; height: 21px; }
+.unit-badge svg { width: 22px; height: 22px; }
+.word-emoji svg { width: 30px; height: 30px; }
+.unlock-lock svg { width: 3rem; height: 3rem; }
+.inline-ico { width: 1em; height: 1em; vertical-align: -0.15em; margin-right: 0.3em; }
+.lesson-vocab-speak svg, .dialogue-line button svg { width: 1.1em; height: 1.1em; }
+.btn-icon-wrap { display: inline-flex; width: 15px; height: 15px; margin-right: 4px; vertical-align: -2px; }
+.btn-icon-wrap svg { width: 100%; height: 100%; }
+
 .practice-hub { display: grid; gap: 18px; max-width: 860px; }
 .practice-hub-head h3 { font-family: var(--font-display); font-size: 1.3rem; margin-top: 4px; }
 .practice-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }

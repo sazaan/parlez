@@ -131,7 +131,7 @@
             levelEl.innerHTML = levels.map((l, index) => {
                 const previousIds = index === 0 ? [] : (levelMeta[levels[index - 1].level]?.lessonIds || []);
                 const unlocked = index === 0 || (previousIds.length > 0 && previousIds.every(id => passed.has(id)));
-                return `<option value="${h(l.level)}" ${unlocked ? '' : 'disabled'}>${h(l.level)} · ${h(l.name || l.title || '')}${unlocked ? '' : ' 🔒'}</option>`;
+                return `<option value="${h(l.level)}" ${unlocked ? '' : 'disabled'}>${h(l.level)} · ${h(l.name || l.title || '')}${unlocked ? '' : ''}</option>`;
             }).join('');
             const preferred = currentLevel || 'A1';
             if ([...levelEl.options].some(o => o.value === preferred && !o.disabled)) levelEl.value = preferred;
@@ -195,12 +195,12 @@
                 <div class="goal-ring" style="--pct:${goalPct}%"><span>${goalPct}%</span></div>
                 <div class="goal-copy"><strong>${learnGoal.todayXp} / ${learnGoal.dailyGoal} XP today</strong>
                     <div class="goal-meter"><i style="width:${goalPct}%"></i></div>
-                    <span>🔥 ${learnGoal.streak} day streak${learnGoal.freezes ? ` · ❄️ ${learnGoal.freezes} freeze ready` : ''}</span></div>
+                    <span>${alloIcon('flame')} ${learnGoal.streak} day streak${learnGoal.freezes ? ` · ${alloIcon('snow')} ${learnGoal.freezes} freeze ready` : ''}</span></div>
             </section>
             <div class="learn-quick-grid">
-                <button class="learn-quick-card" data-action="learn-go-practice"><span>🔁</span><strong>Mixed review</strong><small>Smart practice</small></button>
-                <button class="learn-quick-card" data-action="learn-placement"><span>🔎</span><strong>Level check</strong><small>Informal estimate</small></button>
-                <button class="learn-quick-card" data-action="show-word-of-day"><span>📅</span><strong>Word of the day</strong><small>One useful word</small></button>
+                <button class="learn-quick-card" data-action="learn-go-practice"><span class="card-icon">${alloIcon('repeat')}</span><strong>Mixed review</strong><small>Smart practice</small></button>
+                <button class="learn-quick-card" data-action="learn-placement"><span class="card-icon">${alloIcon('search')}</span><strong>Level check</strong><small>Informal estimate</small></button>
+                <button class="learn-quick-card" data-action="show-word-of-day"><span class="card-icon">${alloIcon('calendar')}</span><strong>Word of the day</strong><small>One useful word</small></button>
             </div>
             <div id="wordOfDaySlot"></div>
             <div class="learn-section-head"><h3>Your path</h3><span>${done.size} / ${allLessons.length} stages</span></div>`;
@@ -219,7 +219,7 @@
             const lessons = unit.lessons || [];
             const unitDone = lessons.filter(l => done.has(l.id)).length;
             const unitPct = lessons.length ? Math.round((unitDone / lessons.length) * 100) : 0;
-            html += `<section class="path-unit"><div class="path-unit-head"><span class="unit-badge">📖</span><div><h3>${h(unit.title)}</h3><small>${h(unit.titleFr || '')}</small></div><span class="unit-count">${unitDone}/${lessons.length}</span></div>`;
+            html += `<section class="path-unit"><div class="path-unit-head"><span class="unit-badge">${alloIcon('book')}</span><div><h3>${h(unit.title)}</h3><small>${h(unit.titleFr || '')}</small></div><span class="unit-count">${unitDone}/${lessons.length}</span></div>`;
             html += `<div class="unit-meter"><i style="width:${unitPct}%"></i></div>`;
             html += `<p class="session-text">${h(unit.description || '')}</p>`;
             html += '<div class="path-node-list">';
@@ -231,9 +231,9 @@
                 const current = unlocked && firstUndone && !complete;
                 const stars = Math.max(0, Math.min(3, progress?.lesson_results?.[lesson.id]?.stars || 0));
                 if (current) firstUndone = false;
-                const icon = unlocked ? (lesson.skillTags?.includes('speaking') ? '🎙️' :
-                    lesson.skillTags?.includes('listening') ? '🎧' :
-                    lesson.skillTags?.includes('exam') ? '🎯' : '📖') : '🔒';
+                const icon = unlocked ? (lesson.skillTags?.includes('speaking') ? alloIcon('mic') :
+                    lesson.skillTags?.includes('listening') ? alloIcon('headphones') :
+                    lesson.skillTags?.includes('exam') ? alloIcon('target') : alloIcon('book')) : alloIcon('lock');
                 html += `<button class="path-node ${complete ? 'done' : ''} ${current ? 'current' : ''} ${unlocked ? '' : 'locked'}" data-action="learn-start" data-level="${h(data.level)}" data-id="${h(lesson.id)}" ${unlocked ? '' : 'disabled aria-disabled="true"'}>
                     <span class="path-node-icon" aria-hidden="true">${icon}</span>
                     <span><strong>${h(lesson.title)}</strong><small>Stage ${globalIndex + 1}/${allLessons.length} · ${h(lesson.estimatedMinutes || 10)} min${stars ? ` · ${'★'.repeat(stars)}` : ''}</small></span>
@@ -244,12 +244,12 @@
         }
         html += `<section class="path-unit"><div class="path-unit-head"><h3>Speaking missions</h3><small>Falou-style · listen, say, review</small></div>
             <p class="session-text">Short conversations with Pip. Your words are transcribed in the browser; audio is not stored by Allo.</p>
-            <div class="path-node-list"><button class="path-node" data-action="learn-speaking"><span class="path-node-icon">🎙️</span><span><strong>Start a speaking mission</strong><small>Pick a prompt, speak, then review with Pip</small></span><span class="path-node-status">Practice</span></button></div></section>`;
+            <div class="path-node-list"><button class="path-node" data-action="learn-speaking"><span class="path-node-icon">${alloIcon('mic')}</span><span><strong>Start a speaking mission</strong><small>Pick a prompt, speak, then review with Pip</small></span><span class="path-node-status">Practice</span></button></div></section>`;
         html += `<section class="path-unit exam-missions"><div class="path-unit-head"><h3>Exam missions</h3><small>TEF / TCF Canada · original practice</small></div>
             <p class="session-text">Timed, format-based practice. Results are practice accuracy — not official scores, CEFR/NCLC levels, or immigration evidence.</p>
             <div class="path-node-list">
-                <button class="path-node" data-action="learn-exam" data-type="TEF"><span class="path-node-icon">🎯</span><span><strong>TEF Canada mission</strong><small>Reading · listening · writing · speaking practice</small></span><span class="path-node-status">Practice</span></button>
-                <button class="path-node" data-action="learn-exam" data-type="TCF"><span class="path-node-icon">🎯</span><span><strong>TCF Canada mission</strong><small>Reading · listening · writing · speaking practice</small></span><span class="path-node-status">Practice</span></button>
+                <button class="path-node" data-action="learn-exam" data-type="TEF"><span class="path-node-icon">' + alloIcon('target') + '</span><span><strong>TEF Canada mission</strong><small>Reading · listening · writing · speaking practice</small></span><span class="path-node-status">Practice</span></button>
+                <button class="path-node" data-action="learn-exam" data-type="TCF"><span class="path-node-icon">' + alloIcon('target') + '</span><span><strong>TCF Canada mission</strong><small>Reading · listening · writing · speaking practice</small></span><span class="path-node-status">Practice</span></button>
             </div></section>`;
         html += '</div>';
         pathEl.innerHTML = html;
@@ -264,7 +264,7 @@
             const word = data.word || data;
             if (!word || (!word.fr && !word.word)) return;
             slot.innerHTML = `<section class="word-card"><span class="eyebrow">Word of the day</span>
-                <div class="word-card-main"><span class="word-emoji">📖</span><div><strong>${h(word.fr || word.word || '')}</strong>
+                <div class="word-card-main"><span class="word-emoji">' + alloIcon('book') + '</span><div><strong>${h(word.fr || word.word || '')}</strong>
                 <span>${h(word.en || word.translation || '')}</span></div>
                 ${word.ipa ? `<small>${h(word.ipa)}</small>` : ''}</div>
                 ${word.example ? `<p class="session-text">“${h(word.example)}”</p>` : ''}</section>`;
@@ -363,7 +363,7 @@
                 <ul class="session-list">${examples}</ul>`,
                 '<button data-action="learn-next">Got it →</button>');
         } else if (step.kind === 'dialogue') {
-            const lines = step.lines.map(l => `<div class="dialogue-line"><button data-action="speak" data-text="${h(l.fr)}" aria-label="Listen">🔊</button><span><strong>${h(l.name || l.speaker || 'A')}</strong><br>${h(l.fr)}<br><small>${h(l.en)}</small></span></div>`).join('');
+            const lines = step.lines.map(l => `<div class="dialogue-line"><button data-action="speak" data-text="${h(l.fr)}" aria-label="Listen">${alloIcon('speaker')}</button><span><strong>${h(l.name || l.speaker || 'A')}</strong><br>${h(l.fr)}<br><small>${h(l.en)}</small></span></div>`).join('');
             shell(`<p class="session-kicker">Conversation</p><h2 class="session-title">Listen and read</h2>${lines}`,
                 '<button data-action="learn-next">Continue →</button>');
         } else if (step.kind === 'exercise') {
@@ -466,8 +466,8 @@
             <p class="session-text"><strong>${h(prompt)}</strong></p>
             <p class="session-text">Listen first, then say your answer. Your browser transcribes it; Allo stores only the text you choose to save. This is not pronunciation scoring.</p>
             <div class="speaking-controls">
-                <button data-action="speak" data-text="${h(prompt)}">🔊 Listen to the prompt</button>
-                <button data-action="speaking-listen" id="speakingMic">🎙️ Speak your answer</button>
+                <button data-action="speak" data-text="${h(prompt)}">' + alloIcon('speaker') + ' Listen to the prompt</button>
+                <button data-action="speaking-listen" id="speakingMic">' + alloIcon('mic') + ' Speak your answer</button>
             </div>
             <label class="speaking-label" for="speakingAnswerLearn">Transcript (edit it before sending)</label>
             <textarea id="speakingAnswerLearn" class="speaking-textarea" rows="4" aria-label="Your answer as text">${h(speakingMission.transcript)}</textarea>
@@ -485,11 +485,11 @@
             const recognition = new SR();
             speakingMission.recognition = recognition;
             recognition.lang = 'fr-FR'; recognition.continuous = false; recognition.interimResults = true;
-            recognition.onstart = () => { button.textContent = '🎙️ Listening… tap to stop'; };
+            recognition.onstart = () => { button.innerHTML = alloIcon('mic', 'inline-ico') + ' Listening… tap to stop'; };
             recognition.onresult = (event) => {
                 if (field) field.value = Array.from(event.results).map(r => r[0].transcript).join('');
             };
-            const finish = () => { button.textContent = '🎙️ Speak your answer'; speakingMission.recognition = null; };
+            const finish = () => { button.innerHTML = alloIcon('mic', 'inline-ico') + ' Speak your answer'; speakingMission.recognition = null; };
             recognition.onend = finish;
             recognition.onerror = (event) => {
                 finish();
@@ -740,7 +740,7 @@
             <p class="session-text">Self-review: ${(check?.rubric || ['Task fulfilment', 'Clarity', 'Language', 'Register', 'Development']).map((r, i) => `<label class="rubric-item"><input type="checkbox" data-rubric="${i}"> ${h(r)}</label>`).join('')}</p>
             <div id="taskFeedback" class="speaking-reply" aria-live="polite" hidden></div>`;
         showSession();
-        shell(html, '<button data-action="exam-task-check">Check length</button><button data-action="exam-task-feedback">Ask Pip for feedback ✨</button><button data-action="exam-task-save">Save attempt</button><button class="ghost" data-action="learn-quit">Back</button>');
+        shell(html, '<button data-action="exam-task-check">Check length</button><button data-action="exam-task-feedback">Ask Pip for feedback ' + alloIcon('sparkle') + '</button><button data-action="exam-task-save">Save attempt</button><button class="ghost" data-action="learn-quit">Back</button>');
         const field = document.getElementById('taskResponse');
         if (field) field.addEventListener('input', () => {
             const count = document.getElementById('taskWordCount');
@@ -1007,7 +1007,7 @@
         overlay.setAttribute('role', 'dialog');
         overlay.setAttribute('aria-modal', 'true');
         overlay.innerHTML = `<div class="unlock-card">
-            <div class="unlock-lock" aria-hidden="true">🔓</div>
+            <div class="unlock-lock" aria-hidden="true">' + alloIcon('unlock') + '</div>
             <img src="/static/mascot.svg" alt="" class="unlock-mascot">
             <p class="session-kicker">Checkpoint passed</p>
             <h2 class="session-title">${target.type === 'chapter' ? 'New chapter unlocked!' : 'New lesson unlocked!'}</h2>
@@ -1041,7 +1041,7 @@
             <div><strong>${session.mistakes.length}</strong><span>To review</span></div></div>
             <p class="session-text">${session.mistakes.length ? 'Mistakes in this session: ' + h(session.mistakes.slice(0, 3).join(', ')) : 'No mistakes — excellent work.'}</p>
             <p class="session-text">Practice accuracy is not an official score or a CEFR/NCLC level.</p>`,
-            '<button data-action="learn-coach">Coach card ✨</button><button data-action="learn-share">Share progress</button><button data-action="learn-quit">Back to path</button>');
+            '<button data-action="learn-coach">Coach card ' + alloIcon('sparkle') + '</button><button data-action="learn-share">Share progress</button><button data-action="learn-quit">Back to path</button>');
         const mascot = sessionEl.querySelector('.session-mascot');
         if (mascot) {
             mascot.classList.add('mascot-celebrate');

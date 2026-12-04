@@ -7,6 +7,25 @@ EMOJI_SWEEP = ["🛤", "🏋", "🎙", "💬", "🏅", "📊", "🔎", "📝", "
                "📥", "🌐", "✨", "🎉"]
 
 
+def test_js_files_have_no_color_emoji_outside_allowlist():
+    # faces deferred to Phase 2 (Task 14)
+    allowed = "✓✗★☆✦→←↺▶⏸➡↗×⚡❌🤩🤖😠😊"
+    for path in ("static/app.js", "static/learn.js"):
+        src = open(path, encoding="utf-8").read()
+        for e in EMOJI_SWEEP:
+            if e in allowed:
+                continue
+            assert e not in src, f"{e!r} still in {path}"
+
+
+def test_showtoolview_titles_are_plain_text_with_icon_option():
+    js = open("static/app.js", encoding="utf-8").read()
+    assert "options.icon" in js
+    # no emoji remains glued into title literals (spot-check the two bug sites)
+    assert "showToolView('Rewards & streaks'" in js
+    assert "showToolView(`📝" not in js and "showToolView('📝" not in js
+
+
 def test_static_nav_has_no_color_emoji():
     html = open("static/index.html", encoding="utf-8").read()
     for e in EMOJI_SWEEP:
