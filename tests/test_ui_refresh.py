@@ -7,6 +7,31 @@ EMOJI_SWEEP = ["🛤", "🏋", "🎙", "💬", "🏅", "📊", "🔎", "📝", "
                "📥", "🌐", "✨", "🎉"]
 
 
+import re
+
+
+def test_no_browser_default_easings_in_app_css():
+    for css in ("static/styles.css", "static/app-theme.css",
+                "static/allo-polish.css", "static/learn.css"):
+        src = open(css, encoding="utf-8").read()
+        assert not re.search(r"(?<![-\w])ease-in-out(?![-\w])", src), css
+        # bare `ease` keyword, not part of --ease / var(--ease / ease-in-out
+        assert not re.search(r"(?<![-\w])ease(?![-\w])", src), css
+        assert not re.search(r"(?<![-\w])ease-(?:in|out)(?![-\w])", src), css
+        # bare `linear`, allowed only on visibility-delay lines
+        for m in re.finditer(r"(?<![-\w])linear(?![-\w])", src):
+            line = src[src.rfind("\n", 0, m.start()) + 1:src.find("\n", m.end())]
+            assert "visibility" in line or "0s" in line, f"{css}: {line.strip()}"
+
+
+def test_ease_tokens_defined():
+    src = open("static/styles.css", encoding="utf-8").read()
+    for token in ("--ease: cubic-bezier(0.22, 1, 0.36, 1)",
+                  "--ease-in-out: cubic-bezier(0.45, 0, 0.55, 1)",
+                  "--ease-in: cubic-bezier(0.55, 0, 1, 0.45)"):
+        assert token in src
+
+
 def test_manrope_only():
     app_html = open("static/index.html", encoding="utf-8").read()
     assert "family=Manrope" in app_html
