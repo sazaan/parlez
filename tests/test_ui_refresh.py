@@ -83,6 +83,19 @@ def test_icons_module_present_and_registered():
     assert "'/static/icons.js'" in open("static/sw.js", encoding="utf-8").read()
 
 
+def test_admin_on_brand():
+    css = open("static/admin.css", encoding="utf-8").read()
+    assert "#7C2D3F" in css and "#5E2130" in css      # wine present
+    assert "#225b46" not in css.lower()               # old green gone
+    assert "rgba(34,91,70" not in css                 # old green shadows gone
+    assert "#2c7a56" in css                           # semantic status-good kept
+    # structure untouched
+    html = open("static/admin.html", encoding="utf-8").read()
+    for s in ("data-section=\"ai\"", "data-section=\"security\"",
+              "Protected admin session", "Admin sign in"):
+        assert s in html
+
+
 def test_practice_grid_has_no_duplicate_nav_cards():
     js = open("static/app.js", encoding="utf-8").read()
     assert '<button class="practice-card" data-action="show-adaptive-analysis">' not in js
