@@ -18,9 +18,9 @@
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Allo — Learn French with a personal AI tutor">
     <meta name="twitter:description" content="A1–B2 French practice pathways, adaptive tutoring and TEF/TCF-style question sets. Course labels are not certification.">
-    <link rel="stylesheet" href="/static/landing.css?v=2">
-    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%237C2D3F'/%3E%3Ctext x='50' y='70' font-size='60' font-family='Georgia,serif' fill='%23E8C88A' text-anchor='middle' font-style='italic'%3EP%3C/text%3E%3C/svg%3E">
+    <link rel="stylesheet" href="/static/landing.css?v=3">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="icon" href="/static/logo.svg" type="image/svg+xml">
 </head>
 <body>
 
@@ -29,15 +29,14 @@
     <nav class="navbar" id="navbar">
         <div class="nav-inner">
             <a class="brand" href="/" aria-label="Allo home">
-                <span class="brand-mark" aria-hidden="true">P</span>
+                <img class="brand-logo" src="/static/logo.svg" alt="" width="30" height="30">
                 <span class="brand-name">Allo</span>
             </a>
 
             <div class="nav-links" id="navLinks">
-                <a href="#how">How it works</a>
-                <a href="#course-path">Courses</a>
                 <a href="#features">Features</a>
-                <a href="#about">About</a>
+                <a href="#course-path">Courses</a>
+                <a href="#pricing">Pricing</a>
                 <div class="nav-links-actions">
                     <a href="/login" class="btn btn-quiet">Log in</a>
                     <a href="/signup" class="btn btn-solid">Start free</a>
@@ -58,320 +57,143 @@
     <main id="main">
 
     <header class="hero">
-        <div class="hero-wash" aria-hidden="true"></div>
-
         <div class="container hero-grid">
             <div class="hero-copy">
-                <p class="eyebrow reveal">
-                    <span class="eyebrow-dot" aria-hidden="true"></span>
-                    A1–B2 practice paths · learn at your pace
+                <h1 class="hero-title enter" style="--d:0">Speak French with confidence.</h1>
+
+                <p class="hero-lede enter" style="--d:1">
+                    Allo gives you A1–B2 practice paths, an AI tutor for every question,
+                    and review sessions that bring words back right before you forget them.
                 </p>
 
-                <h1 class="hero-title reveal">
-                    <span class="title-line">Speak French</span>
-                    <span class="title-line">with <em>confidence.</em></span>
-                </h1>
-
-                <p class="hero-lede reveal">
-                    Follow a clear A1–B2 path, ask your tutor anything about French, and practise
-                    real conversations, writing and TEF/TCF-style tasks — with spaced review that
-                    brings back what you learned when it matters.
-                </p>
-
-                <div class="hero-actions reveal">
+                <div class="hero-actions enter" style="--d:2">
                     <a href="/signup" class="btn btn-solid btn-lg">Start learning free</a>
-                    <a href="#how" class="btn btn-outline btn-lg">See how it works</a>
+                    <a href="#features" class="btn btn-outline btn-lg">See what&rsquo;s inside</a>
                 </div>
 
-                <p class="hero-note reveal">
-                    Free to start
-                    <span aria-hidden="true">·</span>
-                    No credit card required
-                </p>
+                <p class="hero-note enter" style="--d:3">Free to start. No credit card.</p>
             </div>
 
-            <div class="hero-visual" aria-hidden="true">
-                <img class="hero-mascot" src="/static/mascot.svg" alt="" aria-hidden="true">
-                <span class="hero-greet" aria-hidden="true">Allo! 👋</span>
-                <div class="app-window">
-                    <div class="app-window-bar">
-                        <span class="win-dot"></span><span class="win-dot"></span><span class="win-dot"></span>
-                        <span class="win-title">allo.app · your study space</span>
+            <div class="hero-visual enter" style="--d:2">
+                <div class="hero-stage">
+                    <div class="mascot-wrap">
+                        <img class="hero-mascot" src="/static/mascot.svg" alt="Pip, the Allo parrot" width="240" height="260">
+                        <span class="hero-greet" aria-hidden="true">Allo!</span>
                     </div>
-                    <div class="mosaic">
-
-                    <article class="tile tile-lesson">
-                        <header class="tile-top">
-                            <span class="pill pill-wine">A1 · sample unit</span>
-                            <span class="tile-min">25 min</span>
-                        </header>
-                        <h3 class="tile-title">Les salutations</h3>
-                        <p class="tile-sub">Greetings &amp; introductions</p>
-                        <div class="progress"><span style="width:62%"></span></div>
-                        <p class="tile-meta">Illustrative lesson preview</p>
-                    </article>
-
-                    <article class="tile tile-vocab">
-                        <span class="pill pill-gold">Flashcard</span>
-                        <p class="vocab-fr">le marché</p>
-                        <p class="vocab-en">the market</p>
-                        <span class="vocab-audio">
-                            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg>
-                            Écouter
-                        </span>
-                    </article>
-
-                    <article class="tile tile-chat">
-                        <div class="bubble bubble-user">Comment dit-on « hello » ?</div>
-                        <div class="bubble bubble-ai">
-                            On dit <strong>« Bonjour »</strong>. Le soir, on utilise plutôt
-                            <em>« Bonsoir »</em>.
+                    <div class="tutor-window" aria-hidden="true">
+                        <div class="win-bar"><span class="win-title">Allo tutor</span></div>
+                        <div class="chat">
+                            <p class="msg msg-user">Pourquoi « je suis allée » et pas « allé » ?</p>
+                            <p class="msg msg-bot">Avec <em>être</em>, the participle agrees with the subject. You&rsquo;re female, so it&rsquo;s <strong>allée</strong>.</p>
                         </div>
-                    </article>
-
-                    <article class="tile tile-exam">
-                        <span class="pill pill-sage">Sample · TEF-style</span>
-                        <p class="exam-name">Compréhension orale</p>
-                        <div class="exam-row">
-                            <span class="exam-score">32<span>/40</span></span>
-                            <span class="exam-trend">Sample only</span>
+                        <div class="win-foot">
+                            <span class="progress"><span style="width:62%"></span></span>
+                            <span class="win-level">A1</span>
+                            <span class="win-foot-label">Les salutations</span>
                         </div>
-                        <div class="bars" aria-hidden="true">
-                            <span style="height:38%"></span><span style="height:52%"></span>
-                            <span style="height:44%"></span><span style="height:68%"></span>
-                            <span style="height:80%"></span>
-                        </div>
-                        <p class="exam-note">Not an official score</p>
-                    </article>
-
-                    <article class="tile tile-streak">
-                        <svg class="streak-flame" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12.3 2.5c.7 3.2-.4 4.6-2 6.2-1.4 1.3-2.7 2.6-2.7 5.1a4.4 4.4 0 0 0 8.8 0c0-1.3-.5-2.4-1.2-3.4-.1 2-1.1 2.8-1.9 3.2.3-4.8-1.3-8.2-1-11.1Z" fill="#C0934A" stroke="#8A6520" stroke-width="1.1" stroke-linejoin="round"/><path d="M11.9 13.7c.8 1.1.4 2.2-.4 3" stroke="#fff3d8" stroke-width="1.2" stroke-linecap="round"/></svg>
-                        <p class="streak-num">12</p>
-                        <p class="streak-label">sample streak</p>
-                    </article>
-
-                    <article class="tile tile-writing">
-                        <span class="pill pill-wine">Correction</span>
-                        <p class="write-line"><del>Je suis allé au marché hier.</del></p>
-                        <p class="write-line write-fix">Je <mark>suis allée</mark> au marché hier.</p>
-                        <p class="write-note">Accord du participe passé with <em>être</em>.</p>
-                    </article>
-
                     </div>
                 </div>
             </div>
         </div>
     </header>
 
-    <section class="trust-bar" aria-label="What to expect">
-        <div class="container trust-grid">
-            <div class="trust-item"><span class="trust-mark" aria-hidden="true">01</span><div><strong>Original A1–B2 pathways</strong><span>Written for real study, not a vocabulary game</span></div></div>
-            <div class="trust-item"><span class="trust-mark" aria-hidden="true">02</span><div><strong>Honest about levels</strong><span>Practice labels, never a CEFR or NCLC certificate</span></div></div>
-            <div class="trust-item"><span class="trust-mark" aria-hidden="true">03</span><div><strong>Free to start</strong><span>No card, no promise of an exam score</span></div></div>
-        </div>
-    </section>
-
-    <section class="strip" aria-hidden="true">
-        <div class="strip-track">
-            <span>A1–B2 practice paths</span><span class="dot" aria-hidden="true">•</span>
-            <span>TEF-style questions</span><span class="dot" aria-hidden="true">•</span>
-            <span>TCF-style questions</span><span class="dot" aria-hidden="true">•</span>
-            <span>Spaced repetition</span><span class="dot" aria-hidden="true">•</span>
-            <span>Writing correction</span><span class="dot" aria-hidden="true">•</span>
-            <span>Adaptive practice</span><span class="dot" aria-hidden="true">•</span>
-            <span>A1–B2 practice paths</span><span class="dot" aria-hidden="true">•</span>
-            <span>TEF-style questions</span><span class="dot" aria-hidden="true">•</span>
-            <span>TCF-style questions</span><span class="dot" aria-hidden="true">•</span>
-            <span>Spaced repetition</span><span class="dot" aria-hidden="true">•</span>
-            <span>Writing correction</span><span class="dot" aria-hidden="true">•</span>
-            <span>Adaptive practice</span><span class="dot" aria-hidden="true">•</span>
-        </div>
-    </section>
-
-    <section class="section how" id="how">
-        <div class="container">
-            <div class="section-head reveal">
-                <span class="section-label">How it works</span>
-                <h2 class="section-title">A routine you can actually keep</h2>
-                <p class="section-lede">
-                    Three steps, repeated daily. Allo keeps track of the rest.
-                </p>
-            </div>
-
-            <ol class="steps">
-                <li class="step reveal">
-                    <span class="step-num">01</span>
-                    <h3>Talk like you mean it</h3>
-                    <p>Practise real dialogue in café, workplace or interview scenarios. Ask anything, in English or French.</p>
-                </li>
-                <li class="step reveal">
-                    <span class="step-num">02</span>
-                    <h3>Choose a focused course</h3>
-                    <p>Browse original A1–B2 practice paths in a dedicated Courses view. Expand a unit, choose Learn or Practice, and your selected level stays synced with Settings and the sidebar.</p>
-                </li>
-                <li class="step reveal">
-                    <span class="step-num">03</span>
-                    <h3>Explore exam-style formats</h3>
-                    <p>Try timed TEF/TCF-style questions to guide revision. Practice results are not official scores or proof of exam readiness.</p>
-                </li>
-            </ol>
-        </div>
-    </section>
-
     <section class="section features" id="features">
         <div class="container">
-            <div class="section-head reveal">
-                <span class="section-label">Why Allo</span>
-                <h2 class="section-title">A thoughtful toolkit for learning French</h2>
-                <p class="section-lede">
-                    Course pathways, conversation, review and feedback in one calm learning workspace.
-                </p>
+            <div class="section-head">
+                <h2>What&rsquo;s inside</h2>
+                <p>From first greetings to exam-style practice, in one workspace.</p>
             </div>
 
-            <div class="bento">
-                <article class="f-card f-card-lg reveal">
-                    <span class="f-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.8a8 8 0 0 1-11.7 7.1L4.2 20.4l1.5-4.9A8 8 0 1 1 21 11.8Z"/></svg></span>
-                    <h3>A tutor for the tricky bits</h3>
-                    <p>
-                        Ask why a sentence is wrong, how a tense really works, or to slow down.
-                        Allo adapts its explanations to your level and remembers the conversation.
-                    </p>
-                    <div class="mini-chat" aria-hidden="true">
-                        <span class="mini-user">Pourquoi « je suis allée » ?</span>
-                        <span class="mini-ai">Avec <em>être</em>, le participe s'accorde avec le sujet. Tu es une femme → « allée ».</span>
-                    </div>
-                </article>
-
-                <article class="f-card f-card-wide reveal">
-                    <span class="f-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6a3 3 0 0 1 3-3h12v14H7a3 3 0 0 0-3 3V6Z"/><path d="M4 20a3 3 0 0 1 3-3h12v3H7"/><path d="M9 8h6"/></svg></span>
-                    <h3>A focused course library</h3>
-                    <p>Explore practice pathways labeled A1–B2. Open Courses in its own section, expand one unit at a time, and choose Learn or Practice. Choosing a course saves your learner level and keeps Settings and the sidebar in sync.</p>
-                </article>
-
-                <article class="f-card reveal">
-                    <span class="f-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="14" height="14" rx="2.5"/><path d="M8 4.5h9A2.5 2.5 0 0 1 19.5 7v8"/><path d="M8 14h4"/></svg></span>
-                    <h3>Smart flashcards</h3>
-                    <p>Spaced repetition that schedules reviews right before you'd forget.</p>
-                </article>
-
-                <article class="f-card reveal">
-                    <span class="f-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3.5h5"/><path d="M10.5 3.5v5.2L6.6 16a2.6 2.6 0 0 0 2.2 4h6.4a2.6 2.6 0 0 0 2.2-4l-3.9-7.3V3.5"/><path d="M8.2 14.5h7.6"/></svg></span>
-                    <h3>TEF &amp; TCF-style practice</h3>
-                    <p>Timed question sets inspired by exam formats, with feedback to guide your next revision.</p>
-                </article>
-
-                <article class="f-card reveal">
-                    <span class="f-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 20.5h15"/><path d="M7 20V12"/><path d="M12 20V4.5"/><path d="M17 20v-5.5"/></svg></span>
-                    <h3>Progress you can see</h3>
-                    <p>XP, accuracy and a weak-area analysis that tells you what to study next.</p>
-                </article>
-
-                <article class="f-card f-card-half reveal">
-                    <span class="f-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 14.5v-2.8a7.5 7.5 0 0 1 15 0v2.8"/><rect x="3" y="13.5" width="4" height="6.5" rx="1.8"/><rect x="17" y="13.5" width="4" height="6.5" rx="1.8"/></svg></span>
-                    <h3>Listen and repeat</h3>
-                    <p>Hear French pronunciation as you read, and practise speaking out loud.</p>
-                </article>
-
-                <article class="f-card f-card-half reveal">
-                    <span class="f-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20.5l1-4.6L15.6 5.1a2.15 2.15 0 0 1 3.1 3L8.6 19.5 4 20.5Z"/><path d="m14.2 6.6 3.4 3.4"/></svg></span>
+            <ul class="feature-list">
+                <li>
+                    <h3>Courses</h3>
+                    <p>Original A1–B2 practice paths, one unit at a time, Learn or Practice.</p>
+                </li>
+                <li>
+                    <h3>AI tutor</h3>
+                    <p>Ask why a sentence works or how a tense behaves, any hour, in English or French.</p>
+                </li>
+                <li>
+                    <h3>Flashcards</h3>
+                    <p>Spaced review schedules each word for the moment you would forget it.</p>
+                </li>
+                <li>
                     <h3>Writing correction</h3>
-                    <p>Write freely and get inline corrections with the reason behind each change.</p>
-                </article>
-            </div>
+                    <p>Inline fixes with the reason behind every change, not just the answer.</p>
+                </li>
+                <li>
+                    <h3>Exam practice</h3>
+                    <p>Timed TEF/TCF-style question sets that guide your next revision.</p>
+                </li>
+                <li>
+                    <h3>Progress</h3>
+                    <p>XP, streaks and a weak-area breakdown that tells you what to study next.</p>
+                </li>
+            </ul>
         </div>
     </section>
 
     <section class="section about" id="about">
         <div class="container about-grid">
-            <div class="about-copy reveal">
-                <span class="section-label">About Allo</span>
-                <h2 class="section-title">Your personal path to French fluency</h2>
+            <div class="about-copy">
+                <h2>Your personal path to French fluency</h2>
                 <p>
-                    Allo is an AI-powered French tutor that adapts to your level, learns from your
-                    mistakes, and keeps you motivated with streaks, XP and personalized practice.
-                    Whether you're building vocabulary, starting with French foundations, or exploring
-                    TEF/TCF-style question practice, Allo meets you where you are.
+                    Allo is an AI-powered French tutor that adapts to your level, learns from
+                    your mistakes, and keeps you moving with streaks and XP. Browse A1–B2
+                    practice paths in Courses — choosing a course saves your learner level and keeps Settings and the sidebar in sync.
                 </p>
-                <p>
-                    Browse original French practice pathways labeled A1 through B2. Choose a course
-                    level and Allo keeps it in sync across the course library, Settings and sidebar.
-                </p>
-                <aside class="course-attestation-note" role="note">
-                    <strong>About course levels</strong>
-                    <span>These are practice labels, not CEFR or NCLC certification and not validated estimates of proficiency. A2–B2 are published without a reviewer attestation; no reviewer name or qualification is recorded for this release.</span>
-                </aside>
-                <a href="/signup" class="arrow-link">
-                    Create your free account
-                    <span aria-hidden="true">→</span>
-                </a>
+                <a href="/signup" class="text-link">Create your free account</a>
             </div>
 
-            <div class="about-side reveal">
-                <div class="journey course-path-anchor" id="course-path">
-                    <span class="journey-label">Practice pathways · A1–B2 available</span>
-                    <ol class="journey-list">
-                        <li><span class="j-level">A1</span><span class="j-desc">Practice course</span></li>
-                        <li><span class="j-level">A2</span><span class="j-desc">Practice course</span></li>
-                        <li><span class="j-level">B1</span><span class="j-desc">Practice course</span></li>
-                        <li><span class="j-level">B2</span><span class="j-desc">Practice course</span></li>
-                        <li class="j-target"><span class="j-level">TEF / TCF</span><span class="j-desc">Style question practice</span></li>
-                    </ol>
-                </div>
-
-                <div class="stat-grid">
-                    <div class="stat">
-                        <span class="stat-value">24/7</span>
-                        <span class="stat-label">AI tutor access</span>
-                    </div>
-                    <div class="stat">
-                        <span class="stat-value">4</span>
-                        <span class="stat-label">practice course levels</span>
-                    </div>
-                </div>
+            <div class="levels course-path-anchor" id="course-path">
+                <p class="levels-label">Practice pathways</p>
+                <ul class="levels-row">
+                    <li>A1</li>
+                    <li>A2</li>
+                    <li>B1</li>
+                    <li>B2</li>
+                </ul>
+                <p class="levels-note">TEF/TCF-style question practice included. Course labels are practice pathways, not certification.</p>
             </div>
         </div>
     </section>
 
     <section class="section pricing" id="pricing">
         <div class="container">
-            <div class="section-head reveal">
-                <span class="section-label">Pricing</span>
-                <h2 class="section-title">Start free. Pay only if it helps.</h2>
-                <p class="section-lede">No card required today. Paid plans are being built with the community — nothing is charged without your explicit choice.</p>
+            <div class="section-head">
+                <h2>Start free. Pay only if it helps.</h2>
             </div>
+
             <div class="price-grid">
-                <article class="price-card reveal">
-                    <span class="price-kicker">Available now</span>
+                <article class="price-card">
                     <h3>Free</h3>
-                    <p class="price-value">NPR 0<span>/forever</span></p>
+                    <p class="price-value">NPR 0 <span>forever</span></p>
                     <ul>
                         <li>A1–B2 practice pathways</li>
                         <li>AI tutor conversations</li>
-                        <li>Flashcards with spaced review</li>
-                        <li>Writing correction &amp; TEF/TCF-style practice</li>
+                        <li>Flashcards, writing correction and TEF/TCF-style practice</li>
                     </ul>
                     <a href="/signup" class="btn btn-solid btn-block">Create free account</a>
                 </article>
-                <article class="price-card price-card-featured reveal">
-                    <span class="price-kicker">Planned</span>
+                <article class="price-card">
                     <h3>Allo Plus</h3>
-                    <p class="price-value">Coming later<span> · announced in-app</span></p>
+                    <p class="price-value">Coming later</p>
                     <ul>
                         <li>More speaking practice and conversation scenarios</li>
                         <li>Higher AI study allowance</li>
-                        <li>Support for the free platform</li>
                         <li>Nepal-first payment options</li>
                     </ul>
                     <a href="/checkout" class="btn btn-outline btn-block">See checkout (sandbox)</a>
                 </article>
             </div>
+            <p class="price-fine">Nothing is charged without your explicit choice.</p>
         </div>
     </section>
 
     <section class="cta">
-        <div class="container cta-inner reveal">
-            <h2 class="cta-title">Your French journey starts with bonjour.</h2>
-            <p class="cta-lede">Create an account, choose an A1–B2 practice path, and start learning at your pace.</p>
+        <div class="container cta-inner">
+            <h2>Your French starts with bonjour.</h2>
+            <p>Pick a path, meet Pip, and say allo.</p>
             <a href="/signup" class="btn btn-gold btn-lg">Create free account</a>
         </div>
     </section>
@@ -381,7 +203,7 @@
     <footer class="footer">
         <div class="container footer-inner">
             <div class="footer-brand">
-                <span class="brand-mark brand-mark-sm" aria-hidden="true">P</span>
+                <img class="brand-logo brand-logo-sm" src="/static/logo.svg" alt="" width="26" height="26">
                 <div>
                     <p class="footer-name">Allo</p>
                     <p class="footer-copy">© 2026 Allo. All rights reserved.</p>
@@ -399,7 +221,7 @@
         </div>
         <div class="container">
             <p class="footer-fine footer-fine-short">
-                Independent learning tool · practice labels are not certification · practice results are not official scores.
+                Independent learning tool. Practice labels are not certification. Practice results are not official scores.
             </p>
             <details class="footer-details">
                 <summary>Course levels, exam practice &amp; legal details</summary>
@@ -413,6 +235,6 @@
         </div>
     </footer>
 
-    <script src="/static/landing.js?v=2"></script>
+    <script src="/static/landing.js?v=3"></script>
 </body>
 </html>

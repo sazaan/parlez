@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Allo">
+  <title>Allo</title>
+  <!-- Speech bubble: the French phone greeting, drawn as a path so it scales
+       and reverses cleanly. -->
+  <rect x="4" y="4" width="56" height="44" rx="10" fill="#7C2D3F"/>
+  <path d="M18 44 14 60 30 44 Z" fill="#7C2D3F"/>
+  <!-- Geometric A, stroked so it holds at 16 px. -->
+  <path d="M23 39 32 14 41 39 M25.7 31.5 H38.3"
+        fill="none" stroke="#E9CD97" stroke-width="5"
+        stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

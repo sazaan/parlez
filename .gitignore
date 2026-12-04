@@ -56,3 +56,6 @@ data/backups/
 
 # Kimchi workspace docs (plans, specs, verification notes) — local only
 .kimchi/
+
+# Impeccable design-review screenshots — local only
+.impeccable/

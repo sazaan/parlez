@@ -1,14 +1,11 @@
 // ============================================================
 // Allo — landing page behaviour
 // Progressive enhancement: the page is fully readable without JS.
+// Motion is load-in only (CSS); nothing fades in on scroll.
 // ============================================================
 
 (() => {
     'use strict';
-
-    // Add the animation class only from this CSP-approved external script.
-    // If JS is unavailable or blocked, reveal content remains visible.
-    document.documentElement.classList.add('js');
 
     const prefersReducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches ?? false;
 
@@ -68,45 +65,12 @@
         });
     });
 
-    // ---------------- Navbar elevation on scroll ----------------
+    // ---------------- Navbar hairline on scroll ----------------
 
     const navbar = document.getElementById('navbar');
     if (navbar) {
         const syncNavbar = () => navbar.classList.toggle('is-stuck', window.scrollY > 8);
         syncNavbar();
         window.addEventListener('scroll', syncNavbar, { passive: true });
-    }
-
-    // ---------------- Reading progress ----------------
-
-    const progressBar = document.createElement('div');
-    progressBar.className = 'scroll-progress';
-    progressBar.setAttribute('aria-hidden', 'true');
-    document.body.appendChild(progressBar);
-    const syncProgress = () => {
-        const scrollable = document.documentElement.scrollHeight - window.innerHeight;
-        const percent = scrollable > 0 ? Math.min(100, (window.scrollY / scrollable) * 100) : 0;
-        progressBar.style.width = percent.toFixed(1) + '%';
-    };
-    syncProgress();
-    window.addEventListener('scroll', syncProgress, { passive: true });
-    window.addEventListener('resize', syncProgress, { passive: true });
-
-    // ---------------- Scroll reveal ----------------
-
-    const revealTargets = document.querySelectorAll('.reveal');
-
-    if (prefersReducedMotion || !('IntersectionObserver' in window)) {
-        revealTargets.forEach((el) => el.classList.add('is-visible'));
-    } else {
-        const observer = new IntersectionObserver((entries) => {
-            entries.forEach((entry) => {
-                if (!entry.isIntersecting) return;
-                entry.target.classList.add('is-visible');
-                observer.unobserve(entry.target);
-            });
-        }, { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });
-
-        revealTargets.forEach((el) => observer.observe(el));
     }
 })();

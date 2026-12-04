@@ -1185,7 +1185,7 @@ function addMessage(content, role) {
     if (role === 'assistant') {
         const av = document.createElement('div');
         av.className = 'message-avatar';
-        av.textContent = 'P';
+        av.textContent = 'A';
         message.appendChild(av);
     }
 
@@ -1231,7 +1231,7 @@ function addTypingIndicator(msg = 'Thinking...') {
     const indicator = document.createElement('div');
     indicator.className = 'typing-indicator';
     indicator.id = 'typingIndicator';
-    indicator.innerHTML = `<div class="message-avatar" style="background:var(--primary);color:white">P</div><div class="typing-dots"><div class="progress-status"><span class="progress-text">${msg}</span><div class="progress-bar"><div class="progress-fill progress-indeterminate"></div></div></div></div>`;
+    indicator.innerHTML = `<div class="message-avatar" style="background:var(--primary);color:white">A</div><div class="typing-dots"><div class="progress-status"><span class="progress-text">${msg}</span><div class="progress-bar"><div class="progress-fill progress-indeterminate"></div></div></div></div>`;
     messagesContainer.appendChild(indicator);
     messagesContainer.scrollTop = messagesContainer.scrollHeight;
 }
@@ -1250,7 +1250,7 @@ function addStreamingMessage() {
     message.className = 'message assistant';
     const av = document.createElement('div');
     av.className = 'message-avatar';
-    av.textContent = 'P';
+    av.textContent = 'A';
     const contentDiv = document.createElement('div');
     contentDiv.className = 'message-content';
     const bubble = document.createElement('div');

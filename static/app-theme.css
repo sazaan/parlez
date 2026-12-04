@@ -40,12 +40,8 @@ button { -webkit-tap-highlight-color: transparent; }
     box-shadow: 0 28px 75px -42px rgba(29, 24, 21, 0.42);
 }
 .auth-logo { margin-bottom: 1.7rem; }
-.auth-logo .logo-p {
+.auth-logo .logo-mark {
     width: 42px; height: 42px;
-    border-radius: 13px;
-    color: var(--secondary-light);
-    font-family: var(--font-display);
-    box-shadow: none;
 }
 .auth-logo .logo-text {
     color: var(--foreground);
@@ -100,11 +96,8 @@ button { -webkit-tap-highlight-color: transparent; }
     border-bottom: none;
 }
 .sidebar-header .logo { margin-bottom: 1rem; }
-.sidebar-header .logo-p {
+.sidebar-header .logo-mark {
     width: 34px; height: 34px;
-    border-radius: 11px;
-    color: var(--secondary-light);
-    font-family: var(--font-display);
 }
 .sidebar-header .logo-text {
     color: var(--foreground);

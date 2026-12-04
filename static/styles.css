@@ -149,17 +149,8 @@ body {
     margin-bottom: 2rem;
 }
 
-.auth-logo .logo-p {
+.auth-logo .logo-mark {
     width: 44px; height: 44px;
-    background: var(--primary);
-    color: var(--secondary);
-    border-radius: 12px;
-    display: flex; align-items: center; justify-content: center;
-    font-family: var(--font-display);
-    font-style: italic;
-    font-weight: 600;
-    font-size: 1.5rem;
-    box-shadow: 0 4px 12px rgba(124, 45, 63, 0.25);
 }
 
 .auth-logo .logo-text {
@@ -324,16 +315,8 @@ body {
     margin-bottom: 0.75rem;
 }
 
-.logo-p {
+.logo-mark {
     width: 32px; height: 32px;
-    background: var(--primary);
-    color: var(--secondary);
-    border-radius: 8px;
-    display: flex; align-items: center; justify-content: center;
-    font-family: var(--font-display);
-    font-style: italic;
-    font-weight: 600;
-    font-size: 1.1rem;
 }
 
 .logo-text {

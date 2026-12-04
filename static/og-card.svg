@@ -5,19 +5,19 @@
       <stop offset="0.58" stop-color="#5E2130"/>
       <stop offset="1" stop-color="#7C2D3F"/>
     </linearGradient>
-    <linearGradient id="glow" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#E9CD97" stop-opacity="0.32"/>
-      <stop offset="1" stop-color="#E9CD97" stop-opacity="0"/>
-    </linearGradient>
   </defs>
   <rect width="1200" height="630" fill="url(#bg)"/>
-  <circle cx="1000" cy="120" r="360" fill="url(#glow)"/>
-  <rect x="76" y="76" width="72" height="72" rx="18" fill="#E9CD97"/>
-  <text x="112" y="127" font-family="Georgia,serif" font-size="50" font-style="italic" fill="#5E2130" text-anchor="middle">P</text>
-  <text x="172" y="128" font-family="Georgia,serif" font-size="46" font-weight="600" fill="#FBF8F3">Allo</text>
-  <text x="78" y="286" font-family="Georgia,serif" font-size="76" font-weight="600" fill="#FBF8F3">Speak French</text>
-  <text x="78" y="376" font-family="Georgia,serif" font-size="76" font-style="italic" fill="#E9CD97">with confidence.</text>
-  <text x="80" y="452" font-family="Arial,sans-serif" font-size="27" fill="#E8DCD0">A1–B2 practice paths · AI tutor · TEF/TCF-style practice</text>
+  <g transform="translate(76,76) scale(1.125)">
+    <path d="M14 4 H50 A10 10 0 0 1 60 14 V38 A10 10 0 0 1 50 48 H24 L14 60 L16 48 H14 A10 10 0 0 1 4 38 V14 A10 10 0 0 1 14 4 Z"
+          fill="#7C2D3F" stroke="#E9CD97" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M23 39 32 14 41 39 M25.7 31.5 H38.3"
+          fill="none" stroke="#E9CD97" stroke-width="5"
+          stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <text x="176" y="130" font-family="Helvetica,Arial,sans-serif" font-size="48" font-weight="700" letter-spacing="-1" fill="#FBF8F3">Allo</text>
+  <text x="78" y="290" font-family="Helvetica,Arial,sans-serif" font-size="74" font-weight="700" letter-spacing="-2" fill="#FBF8F3">Speak French</text>
+  <text x="78" y="378" font-family="Helvetica,Arial,sans-serif" font-size="74" font-weight="700" letter-spacing="-2" fill="#E9CD97">with confidence.</text>
+  <text x="80" y="452" font-family="Arial,sans-serif" font-size="27" fill="#E8DCD0">A1–B2 practice paths, AI tutor, TEF/TCF-style practice</text>
   <rect x="80" y="510" width="300" height="4" rx="2" fill="#E9CD97" opacity="0.65"/>
-  <text x="80" y="566" font-family="Arial,sans-serif" font-size="20" fill="#C9B7AA">Free to start · Practice labels are not certification</text>
+  <text x="80" y="566" font-family="Arial,sans-serif" font-size="20" fill="#C9B7AA">Free to start. Practice labels are not certification.</text>
 </svg>

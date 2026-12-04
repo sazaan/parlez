@@ -4,7 +4,7 @@ const SHELL = [
   '/app', '/login', '/signup',
   '/static/styles.css', '/static/app-theme.css', '/static/learn.css',
   '/static/allo-polish.css', '/static/app.js', '/static/learn.js',
-  '/static/viewport.js', '/static/mascot.svg', '/static/manifest.webmanifest'
+  '/static/viewport.js', '/static/mascot.svg', '/static/logo.svg', '/static/manifest.webmanifest'
 ];
 
 self.addEventListener('install', (event) => {
