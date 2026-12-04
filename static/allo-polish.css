@@ -109,10 +109,12 @@ body::after {
   box-shadow: inset 3px 0 0 var(--wine);
 }
 .sidebar-nav-label { display: inline-flex; align-items: center; gap: 9px; }
-.nav-emoji { font-size: 1.05rem; width: 22px; text-align: center; }
+.nav-icon { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; flex: none; }
+.nav-icon svg { width: 100%; height: 100%; }
 .sidebar-nav-arrow { width: 14px; height: 14px; opacity: .45; }
 .sidebar-nav-link.sub { padding: 7px 10px 7px 14px; font-size: .82rem; font-weight: 650; }
-.sidebar-nav-link.sub .nav-emoji { font-size: .95rem; width: 18px; }
+.sidebar-nav-link.sub .nav-icon { width: 18px; height: 18px; }
+.pill-icon, .h3-icon, .btn-icon { width: 15px; height: 15px; flex: none; vertical-align: -2px; }
 
 .practice-hub { display: grid; gap: 18px; max-width: 860px; }
 .practice-hub-head h3 { font-family: var(--font-display); font-size: 1.3rem; margin-top: 4px; }
@@ -294,7 +296,8 @@ body::after {
     background: transparent; border: 0; color: var(--muted); font-size: .68rem; font-weight: 750;
     cursor: pointer; position: relative; min-height: 56px;
   }
-  .app-bottom-nav .nav-glyph { font-size: 1.35rem; line-height: 1; transition: transform .2s ease; }
+  .app-bottom-nav .nav-glyph { display: inline-flex; width: 24px; height: 24px; line-height: 1; transition: transform .2s ease; }
+  .app-bottom-nav .nav-glyph svg { width: 100%; height: 100%; }
   .app-bottom-nav button.active { color: var(--wine); }
   .app-bottom-nav button.active .nav-glyph { transform: translateY(-3px) scale(1.16); }
   .app-bottom-nav button.active::before {

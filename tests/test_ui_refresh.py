@@ -7,6 +7,14 @@ EMOJI_SWEEP = ["🛤", "🏋", "🎙", "💬", "🏅", "📊", "🔎", "📝", "
                "📥", "🌐", "✨", "🎉"]
 
 
+def test_static_nav_has_no_color_emoji():
+    html = open("static/index.html", encoding="utf-8").read()
+    for e in EMOJI_SWEEP:
+        assert e not in html, f"color emoji {e!r} still in index.html"
+    assert "nav-emoji" not in html
+    assert 'class="nav-icon"' in html
+
+
 def test_icons_module_present_and_registered():
     js = open("static/icons.js", encoding="utf-8").read()
     assert "window.AlloIcons" in js and "window.alloIcon" in js
