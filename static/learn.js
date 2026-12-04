@@ -244,8 +244,8 @@
         html += `<section class="path-unit exam-missions"><div class="path-unit-head"><h3>Exam missions</h3><small>TEF / TCF Canada · original practice</small></div>
             <p class="session-text">Timed, format-based practice. Results are practice accuracy — not official scores, CEFR/NCLC levels, or immigration evidence.</p>
             <div class="path-node-list">
-                <button class="path-node" data-action="learn-exam" data-type="TEF"><span class="path-node-icon">' + alloIcon('target') + '</span><span><strong>TEF Canada mission</strong><small>Reading · listening · writing · speaking practice</small></span><span class="path-node-status">Practice</span></button>
-                <button class="path-node" data-action="learn-exam" data-type="TCF"><span class="path-node-icon">' + alloIcon('target') + '</span><span><strong>TCF Canada mission</strong><small>Reading · listening · writing · speaking practice</small></span><span class="path-node-status">Practice</span></button>
+                <button class="path-node" data-action="learn-exam" data-type="TEF"><span class="path-node-icon">${alloIcon('target')}</span><span><strong>TEF Canada mission</strong><small>Reading · listening · writing · speaking practice</small></span><span class="path-node-status">Practice</span></button>
+                <button class="path-node" data-action="learn-exam" data-type="TCF"><span class="path-node-icon">${alloIcon('target')}</span><span><strong>TCF Canada mission</strong><small>Reading · listening · writing · speaking practice</small></span><span class="path-node-status">Practice</span></button>
             </div></section>`;
         html += '</div>';
         pathEl.innerHTML = html;
@@ -260,7 +260,7 @@
             const word = data.word || data;
             if (!word || (!word.fr && !word.word)) return;
             slot.innerHTML = `<section class="word-card"><span class="eyebrow">Word of the day</span>
-                <div class="word-card-main"><span class="word-emoji">' + alloIcon('book') + '</span><div><strong>${h(word.fr || word.word || '')}</strong>
+                <div class="word-card-main"><span class="word-emoji">${alloIcon('book')}</span><div><strong>${h(word.fr || word.word || '')}</strong>
                 <span>${h(word.en || word.translation || '')}</span></div>
                 ${word.ipa ? `<small>${h(word.ipa)}</small>` : ''}</div>
                 ${word.example ? `<p class="session-text">“${h(word.example)}”</p>` : ''}</section>`;
@@ -462,8 +462,8 @@
             <p class="session-text"><strong>${h(prompt)}</strong></p>
             <p class="session-text">Listen first, then say your answer. Your browser transcribes it; Allo stores only the text you choose to save. This is not pronunciation scoring.</p>
             <div class="speaking-controls">
-                <button data-action="speak" data-text="${h(prompt)}">' + alloIcon('speaker') + ' Listen to the prompt</button>
-                <button data-action="speaking-listen" id="speakingMic">' + alloIcon('mic') + ' Speak your answer</button>
+                <button data-action="speak" data-text="${h(prompt)}">${alloIcon('speaker')} Listen to the prompt</button>
+                <button data-action="speaking-listen" id="speakingMic">${alloIcon('mic')} Speak your answer</button>
             </div>
             <label class="speaking-label" for="speakingAnswerLearn">Transcript (edit it before sending)</label>
             <textarea id="speakingAnswerLearn" class="speaking-textarea" rows="4" aria-label="Your answer as text">${h(speakingMission.transcript)}</textarea>
@@ -1003,7 +1003,7 @@
         overlay.setAttribute('role', 'dialog');
         overlay.setAttribute('aria-modal', 'true');
         overlay.innerHTML = `<div class="unlock-card">
-            <div class="unlock-lock" aria-hidden="true">' + alloIcon('unlock') + '</div>
+            <div class="unlock-lock" aria-hidden="true">${alloIcon('unlock')}</div>
             <img src="/static/mascot.svg" alt="" class="unlock-mascot">
             <p class="session-kicker">Checkpoint passed</p>
             <h2 class="session-title">${target.type === 'chapter' ? 'New chapter unlocked!' : 'New lesson unlocked!'}</h2>

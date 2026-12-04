@@ -10,6 +10,17 @@ EMOJI_SWEEP = ["🛤", "🏋", "🎙", "💬", "🏅", "📊", "🔎", "📝", "
 import re
 
 
+def test_no_literal_icon_concat_artifacts():
+    # The icon sweep must produce real JS, never visible "' + alloIcon(...) + '" text.
+    js = open("static/learn.js", encoding="utf-8").read()
+    for frag in ("' + alloIcon('book') + '", "' + alloIcon('target') + '",
+                 "' + alloIcon('speaker') + '", "' + alloIcon('mic') + '",
+                 "' + alloIcon('unlock') + '"):
+        assert frag not in js, frag
+    # only the two genuine shell() string concatenations remain
+    assert js.count("' + alloIcon(") == 2
+
+
 def test_no_browser_default_easings_in_app_css():
     for css in ("static/styles.css", "static/app-theme.css",
                 "static/allo-polish.css", "static/learn.css"):
