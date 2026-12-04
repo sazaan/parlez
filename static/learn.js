@@ -175,37 +175,39 @@
         const name = ((currentUser && currentUser.name) || '').trim();
         const goalPct = Math.min(100, Math.round((learnGoal.todayXp / Math.max(1, learnGoal.dailyGoal)) * 100));
         let html = `<div class="learn-home">
-            <div class="learn-greeting"><span class="eyebrow">✦ ${greeting}${name ? `, ${h(name)}` : ''}</span>
-                <h2>${greeting}${name ? `, ${h(name)}` : ''}.</h2>
-                <p>${done.size ? 'Your streak is alive. A few minutes of French today?' : 'Your first lesson is waiting. One small step at a time.'}</p></div>
+            <div class="learn-greeting">
+                <div class="learn-greeting-text"><span class="eyebrow">✦ ${greeting}${name ? `, ${h(name)}` : ''}</span>
+                    <h2>${greeting}${name ? `, ${h(name)}` : ''}.</h2>
+                    <p>${done.size ? 'Your streak is alive. A few minutes of French today?' : 'Your first lesson is waiting. One small step at a time.'}</p></div>
+                <div class="learn-greeting-pip-wrap"><img class="learn-greeting-pip" src="/static/mascot.svg" alt="" aria-hidden="true"><span class="learn-greeting-bubble">Allo!</span></div>
+            </div>
             ${nextLesson ? `<section class="learn-hero">
                 <div><span class="eyebrow">${nextUnit ? `${h(nextUnit.title)} · ${h(data.level)}` : h(data.level)}</span>
                     <h3>${h(nextLesson.title)}</h3><p>${h(nextLesson.description || nextLesson.titleFr || '')}</p>
                     <div class="learn-hero-actions">
-                        <button class="btn btn-saffron" data-action="learn-start" data-level="${h(data.level)}" data-id="${h(nextLesson.id)}">▶ Continue</button>
+                        <button class="btn btn-primary" data-action="learn-start" data-level="${h(data.level)}" data-id="${h(nextLesson.id)}">Continue</button>
                         <button class="btn btn-ghost" data-action="learn-go-practice">Mixed review</button>
                     </div></div>
-                <img class="learn-hero-mascot" src="/static/mascot.svg" alt="" aria-hidden="true">
             </section>` : ''}
-            <section class="goal-strip">
+            <section class="goal-strip daily-goal">
                 <div class="goal-ring" style="--pct:${goalPct}%"><span>${goalPct}%</span></div>
                 <div class="goal-copy"><strong>${learnGoal.todayXp} / ${learnGoal.dailyGoal} XP today</strong>
                     <div class="goal-meter"><i style="width:${goalPct}%"></i></div>
                     <span>${alloIcon('flame')} ${learnGoal.streak} day streak${learnGoal.freezes ? ` · ${alloIcon('snow')} ${learnGoal.freezes} freeze ready` : ''}</span></div>
             </section>
-            <div class="learn-quick-grid">
+            <div class="learn-section-head"><h3>Your path</h3><span>${done.size} / ${allLessons.length} stages</span></div>`;
+        const extras = `<div class="learn-quick-grid">
                 <button class="learn-quick-card" data-action="learn-go-practice"><span class="card-icon">${alloIcon('repeat')}</span><strong>Mixed review</strong><small>Smart practice</small></button>
                 <button class="learn-quick-card" data-action="learn-placement"><span class="card-icon">${alloIcon('search')}</span><strong>Level check</strong><small>Informal estimate</small></button>
                 <button class="learn-quick-card" data-action="show-word-of-day"><span class="card-icon">${alloIcon('calendar')}</span><strong>Word of the day</strong><small>One useful word</small></button>
             </div>
-            <div id="wordOfDaySlot"></div>
-            <div class="learn-section-head"><h3>Your path</h3><span>${done.size} / ${allLessons.length} stages</span></div>`;
+            <div id="wordOfDaySlot"></div>`;
         const resume = readSession();
         if (resume && resume.lessonId) {
             html += `<div class="path-banner"><span>Continue where you left off: <strong>${h(resume.title || 'your lesson')}</strong></span><button data-action="learn-resume">Resume</button></div>`;
         }
         if (!data.units || !data.units.length) {
-            html += '<p class="path-empty">No published units for this level yet.</p>';
+            html += '<p class="path-empty">No published units for this level yet.</p>' + extras + '</div>';
             pathEl.innerHTML = html;
             return;
         }
@@ -247,7 +249,7 @@
                 <button class="path-node" data-action="learn-exam" data-type="TEF"><span class="path-node-icon">${alloIcon('target')}</span><span><strong>TEF Canada mission</strong><small>Reading · listening · writing · speaking practice</small></span><span class="path-node-status">Practice</span></button>
                 <button class="path-node" data-action="learn-exam" data-type="TCF"><span class="path-node-icon">${alloIcon('target')}</span><span><strong>TCF Canada mission</strong><small>Reading · listening · writing · speaking practice</small></span><span class="path-node-status">Practice</span></button>
             </div></section>`;
-        html += '</div>';
+        html += extras + '</div>';
         pathEl.innerHTML = html;
         appendWordOfDay();
     }

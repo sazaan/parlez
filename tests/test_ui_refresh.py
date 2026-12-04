@@ -10,6 +10,28 @@ EMOJI_SWEEP = ["🛤", "🏋", "🎙", "💬", "🏅", "📊", "🔎", "📝", "
 import re
 
 
+def test_learn_home_path_spine_and_pip_greeting():
+    js = open("static/learn.js", encoding="utf-8").read()
+    # exactly one daily-goal element (the existing XP bar) — no duplicate goal rows
+    assert js.count('class="goal-strip') == 1
+    assert 'class="goal-strip daily-goal"' in js
+    # Pip greets on load-in from the time-of-day greeting
+    assert 'learn-greeting-pip' in js
+    assert re.search(r'class="learn-greeting-pip"[^>]*src="/static/mascot\.svg"', js)
+    assert 'learn-greeting-bubble' in js
+    assert "'Bon après-midi'" in js
+    # one primary action in the hero; everything else is secondary
+    hero = js.split('class="learn-hero"')[1].split('</section>')[0]
+    assert hero.count('btn-primary') == 1
+    assert 'btn btn-primary" data-action="learn-start"' in hero
+    assert 'btn btn-ghost" data-action="learn-go-practice"' in hero
+    # path is the spine: its heading is in the first block, shortcuts are appended after it
+    assert 'Your path' in js.split('const extras')[0]
+    assert "html += extras + '</div>'" in js
+    # no scroll-triggered reveals anywhere in the learn shell
+    assert 'IntersectionObserver' not in js and 'scroll-reveal' not in js
+
+
 def test_no_literal_icon_concat_artifacts():
     # The icon sweep must produce real JS, never visible "' + alloIcon(...) + '" text.
     js = open("static/learn.js", encoding="utf-8").read()
