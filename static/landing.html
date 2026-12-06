@@ -1,13 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <noscript><style>.rv { opacity: 1 !important; transform: none !important; }</style></noscript>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Allo — Learn French with a personal AI tutor</title>
     <meta name="description" content="Explore French practice pathways labeled A1–B2, with a focused course library, adaptive AI conversations, vocabulary review, writing feedback and TEF/TCF-style questions.">
     <meta name="theme-color" content="#7C2D3F">
     <link rel="canonical" href="/">
+    <link rel="preconnect" href="https://db.onlinewebfonts.com">
     <meta property="og:type" content="website">
     <meta property="og:title" content="Allo — Learn French with a personal AI tutor">
     <meta property="og:description" content="Explore original French practice pathways labeled A1–B2, adaptive tutoring, vocabulary review and TEF/TCF-style question practice.">
@@ -17,121 +17,16 @@
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Allo — Learn French with a personal AI tutor">
     <meta name="twitter:description" content="A1–B2 French practice pathways, adaptive tutoring and TEF/TCF-style question sets. Course labels are not certification.">
-    <link rel="stylesheet" href="/static/landing.css?v=7">
+    <link href="https://db.onlinewebfonts.com/c/5ac3fe7c6abd2f62067f266d89671492?family=HelveticaNowDisplay-Medium" rel="stylesheet">
+    <link href="https://db.onlinewebfonts.com/c/1aa3377e489837a26d019bba501e779d?family=HelveticaNowDisplayW01-Rg" rel="stylesheet">
     <link rel="icon" href="/static/logo.svg" type="image/svg+xml">
+  <script type="module" crossorigin src="/static/landing.js?v=8"></script>
+  <link rel="stylesheet" crossorigin href="/static/landing.css?v=8">
 </head>
 <body>
-    <canvas id="pipCanvas" aria-hidden="true"></canvas>
-
     <a class="skip-link" href="#main">Skip to content</a>
-
-    <div class="top-bar" id="topBar">
-        <span><b>New:</b> Allo V1 Is Here — The Home for French Practice <a href="#features">↗</a></span>
-        <button type="button" id="topBarClose" aria-label="Dismiss announcement">×</button>
-    </div>
-
-    <div class="grid-guides" aria-hidden="true"><i></i><i></i><i></i></div>
-
-    <div class="rail" aria-hidden="true">
-        <div class="rail-dots"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-        <div class="rail-label" id="railLabel"><span class="dial">◔</span> INTRO</div>
-        <span class="rail-menu">≡ MENU</span>
-    </div>
-
-    <nav class="navbar" id="navbar">
-        <div class="nav-inner">
-            <a class="brand" href="/" aria-label="Allo home">
-                <img class="brand-logo" src="/static/logo.svg" alt="" width="30" height="30">
-                <span class="brand-name">Allo</span>
-            </a>
-
-            <div class="nav-links" id="navLinks">
-                <a href="#features">Features</a>
-                <a href="#course-path">Courses</a>
-                <a href="#pricing">Pricing</a>
-                <div class="nav-links-actions">
-                    <a href="/login" class="btn btn-quiet">Log in</a>
-                    <a href="/signup" class="btn btn-solid">Start free</a>
-                </div>
-            </div>
-
-            <span class="nav-pad">Nova Pad ↗</span>
-
-            <div class="nav-actions">
-                <a href="/login" class="btn btn-quiet">Log in</a>
-                <a href="/signup" class="btn btn-solid launch-btn">•• LAUNCH ALLO</a>
-            </div>
-
-            <button class="nav-toggle" id="navToggle" aria-label="Toggle menu" aria-expanded="false" aria-controls="navLinks">
-                <span></span><span></span>
-            </button>
-        </div>
-    </nav>
-
+    <div id="root"></div>
     <main id="main">
-
-    <section class="scene-section intro" id="intro">
-        <div class="prompt-box rv" style="--i:.1">
-            <span class="prompt-tab" aria-hidden="true">“</span>
-            <div class="prompt-frame"><span id="typedPrompt">Create a French study plan for A1 beginners.</span><span class="caret" aria-hidden="true"></span></div>
-            <i class="corner tl" aria-hidden="true"></i><i class="corner tr" aria-hidden="true"></i>
-            <i class="corner bl" aria-hidden="true"></i><i class="corner br" aria-hidden="true"></i>
-            <p class="prompt-next" id="nextPrompt">Explain the passé composé in simple terms.</p>
-        </div>
-        <div class="intro-rule rv" style="--i:.2"></div>
-        <ul class="intro-features rv" style="--i:.3">
-            <li>Speaking</li><li>Vocabulary</li><li>Writing</li><li class="dim">Exam practice</li>
-        </ul>
-        <div class="intro-copy rv" style="--i:.4">
-            <p class="eyebrow">Unleash the power of</p>
-            <h1 class="headline" aria-label="Speak French with confidence."><span class="headline-line line-a">Speak French</span><span class="headline-line line-b">with confidence.</span></h1>
-            <p class="intro-sub">Your personal expert in all French learning topics.</p>
-            <p class="intro-note">Free to start. No credit card.</p>
-        </div>
-        <a class="scroll-cue" href="#product">Scroll <span aria-hidden="true">↓</span></a>
-        <div class="bottom-rule"></div>
-    </section>
-
-    <section class="scene-section product" id="product">
-        <div class="tab-strip" id="tabStrip" aria-label="Product capabilities">
-            <button type="button" class="tab active" aria-pressed="true"><span class="tab-num">01</span><span>AI tutor</span></button>
-            <button type="button" class="tab" aria-pressed="false"><span class="tab-num">02</span><span>Flashcards</span></button>
-            <button type="button" class="tab" aria-pressed="false"><span class="tab-num">03</span><span>Writing correction</span></button>
-            <button type="button" class="tab" aria-pressed="false"><span class="tab-num">04</span><span>Speaking practice</span></button>
-            <button type="button" class="tab" aria-pressed="false"><span class="tab-num">05</span><span>A1 to B2 paths</span></button>
-            <button type="button" class="tab" aria-pressed="false"><span class="tab-num">06</span><span>Exam practice</span></button>
-            <button type="button" class="tab" aria-pressed="false"><span class="tab-num">07</span><span>Progress and streaks</span></button>
-            <button type="button" class="tab" aria-pressed="false"><span class="tab-num">08</span><span>Conversation scenarios</span></button>
-            <button type="button" class="tab" aria-pressed="false"><span class="tab-num">09</span><span>Vocabulary review</span></button>
-            <button type="button" class="tab" aria-pressed="false"><span class="tab-num">10</span><span>Placement check</span></button>
-        </div>
-        <div class="product-copy rv" style="--i:.2">
-            <p class="dots" aria-hidden="true">··</p>
-            <h2 class="product-headline"><span class="boxed">Your Gateway</span><span>To French</span></h2>
-        </div>
-    </section>
-
-    <section class="scene-section reviews" id="reviews">
-        <div class="review-strip rv" style="--i:.1">
-            <span class="review-brand">TSTMNL</span>
-            <span class="review-num">[01]</span>
-            <svg class="review-avatar" viewBox="0 0 56 56" aria-hidden="true">
-                <rect width="56" height="56" fill="#efece6"/>
-                <g stroke="#141414" stroke-width="1" opacity=".28"><path d="M0 14h56M0 28h56M0 42h56M14 0v56M42 0v56"/></g>
-                <circle cx="28" cy="22" r="9" fill="#7C2D3F"/><path d="M12 54c2-13 8-19 16-19s14 6 16 19z" fill="#7C2D3F"/>
-            </svg>
-            <span class="review-dot" aria-hidden="true">•</span>
-            <span class="review-name" data-review="name">Pip</span>
-            <span class="review-role" data-review="role">Your French tutor</span>
-        </div>
-        <div class="review-body rv" style="--i:.2">
-            <blockquote id="quote" data-review="quote">“Bonjour. I will help you speak, not just memorise.”</blockquote>
-            <a class="try-link" href="/signup">Try for yourself (Click Here)</a>
-        </div>
-        <div class="review-arrows"><button type="button" id="reviewPrev" aria-label="Previous note">←</button><button type="button" id="reviewNext" aria-label="Next note">→</button></div>
-        <div class="review-ghost" id="reviewGhost" aria-hidden="true">“One small step at a time.”</div>
-    </section>
-
     <section class="section features" id="features">
         <div class="container">
             <div class="section-head">
@@ -172,6 +67,7 @@
         <div class="container about-grid">
             <div class="about-copy">
                 <h2>Your personal path to French fluency</h2>
+                <p class="speak-line">Speak French with confidence.</p>
                 <p>
                     Allo is an AI-powered French tutor that adapts to your level, learns from
                     your mistakes, and keeps you moving with streaks and XP. Browse A1–B2
@@ -235,6 +131,7 @@
 
     </main>
 
+    </main>
     <footer class="footer">
         <div class="container footer-inner">
             <div class="footer-brand">
@@ -270,8 +167,5 @@
             </details>
         </div>
     </footer>
-
-    <script type="module" src="/static/pip-3d.js?v=1"></script>
-    <script src="/static/landing.js?v=7"></script>
 </body>
 </html>
