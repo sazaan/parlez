@@ -2,9 +2,26 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Fonts from onlinewebfonts.com (CC BY 4.0): http://www.onlinewebfonts.com/fonts */
+@font-face {
+  font-family: 'HelveticaNowDisplay-Medium';
+  src: url('/static/vendor/fonts/helvetica-now-display-medium.woff2') format('woff2');
+  font-display: swap; font-weight: 400 700;
+}
+@font-face {
+  font-family: 'HelveticaNowDisplayW01-Rg';
+  src: url('/static/vendor/fonts/helvetica-now-display-regular.woff2') format('woff2');
+  font-display: swap; font-weight: 400;
+}
+@font-face {
+  font-family: 'Manrope';
+  src: url('/static/vendor/fonts/manrope.woff2') format('woff2');
+  font-display: swap; font-weight: 400 700;
+}
+
 :root {
-  --font-heading: 'HelveticaNowDisplay-Medium', 'Helvetica Neue', Arial, sans-serif;
-  --font-body: 'HelveticaNowDisplayW01-Rg', 'Helvetica Neue', Arial, sans-serif;
+  --font-heading: 'HelveticaNowDisplay-Medium', 'Manrope', 'Helvetica Neue', Arial, sans-serif;
+  --font-body: 'HelveticaNowDisplayW01-Rg', 'Manrope', 'Helvetica Neue', Arial, sans-serif;
 }
 
 body {
@@ -33,6 +50,9 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .float, .blink { animation: none !important; }
+  nav button span, .hero [class*="transition-all"] {
+    transition: none !important; transform: none !important; animation: none !important;
+  }
 }
 
 /* Lower landing sections — same Allo palette as the hero. */
@@ -53,6 +73,9 @@ nav.nav-solid {
   border-bottom: 1px solid rgba(29,24,21,.1);
 }
 nav.nav-solid a, nav.nav-solid span { color: var(--ink) !important; }
+nav.nav-solid button span { background-color: var(--ink); }
+.hero-fallback section.hero { background: var(--wine-deep); }
+.hero-fallback nav:not(.nav-solid) { background: var(--wine-deep); }
 .container { width: min(1120px, 92%); margin: 0 auto; }
 .section { padding: clamp(64px, 10vw, 112px) 0; }
 .section-head { margin-bottom: 40px; }

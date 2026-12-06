@@ -4,7 +4,14 @@ import { useTypewriter } from './useTypewriter';
 const VIDEO_SRC = 'https://YOUR-HOST/coco-parrot-scrub.mp4';
 const SENSITIVITY = 0.8;
 const EMAIL = 'hello@allo.example';
-const LINKS = ['Lessons', 'Practice', 'Community', 'Pricing'];
+const LINKS = [
+  { label: 'Lessons', href: '#course-path' },
+  { label: 'Practice', href: '#features' },
+  { label: 'Community', href: '#about' },
+  { label: 'Pricing', href: '#pricing' }
+];
+
+const reduceMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches ?? false;
 
 const TYPE_TEXT = 'Glad you flew in. A little French each day goes a long way. So, shall we begin?';
 
@@ -19,12 +26,25 @@ function CopyIcon() {
 
 function Navbar({ open, setOpen }: { open: boolean; setOpen: (value: boolean) => void }) {
   const [scrolled, setScrolled] = useState(false);
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  const firstLinkRef = useRef<HTMLAnchorElement>(null);
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > window.innerHeight * 0.7);
     window.addEventListener('scroll', onScroll, { passive: true });
     onScroll();
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
+  useEffect(() => {
+    if (open) firstLinkRef.current?.focus();
+    else toggleRef.current?.focus();
+  }, [open]);
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && open) setOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open, setOpen]);
   return (
     <>
       <nav className={`fixed inset-x-0 top-0 z-10 flex items-center justify-between px-5 py-4 text-white sm:px-8 sm:py-5 ${scrolled ? 'nav-solid' : ''}`}>
@@ -34,9 +54,9 @@ function Navbar({ open, setOpen }: { open: boolean; setOpen: (value: boolean) =>
         </a>
 
         <div className="hidden items-center text-[23px] md:flex">
-          {LINKS.map((label, index) => (
-            <span key={label}>
-              <a href={`#${label.toLowerCase()}`} className="transition-opacity hover:opacity-60">{label}</a>
+          {LINKS.map((link, index) => (
+            <span key={link.label}>
+              <a href={link.href} className="transition-opacity hover:opacity-60">{link.label}</a>
               {index < LINKS.length - 1 && <span className="mx-2">,</span>}
             </span>
           ))}
@@ -48,8 +68,10 @@ function Navbar({ open, setOpen }: { open: boolean; setOpen: (value: boolean) =>
 
         <button
           type="button"
+          ref={toggleRef}
           aria-label="Toggle menu"
           aria-expanded={open}
+          aria-controls="mobile-menu"
           onClick={() => setOpen(!open)}
           className="flex flex-col gap-[5px] md:hidden"
         >
@@ -60,11 +82,20 @@ function Navbar({ open, setOpen }: { open: boolean; setOpen: (value: boolean) =>
       </nav>
 
       <div
+        id="mobile-menu"
+        {...(open ? {} : ({ inert: '' } as Record<string, string>))}
+        style={{ visibility: open ? 'visible' : 'hidden' }}
         className={`fixed inset-0 z-[9] flex flex-col items-start justify-center gap-8 bg-black/90 px-8 backdrop-blur-md transition-opacity duration-300 md:hidden ${open ? 'pointer-events-auto opacity-100' : 'pointer-events-none opacity-0'}`}
         aria-hidden={!open}
       >
-        {LINKS.map((label) => (
-          <a key={label} href={`#${label.toLowerCase()}`} onClick={() => setOpen(false)} className="text-[32px] font-medium text-white">{label}</a>
+        {LINKS.map((link, index) => (
+          <a
+            key={link.label}
+            ref={index === 0 ? firstLinkRef : undefined}
+            href={link.href}
+            onClick={() => setOpen(false)}
+            className="text-[32px] font-medium text-white"
+          >{link.label}</a>
         ))}
         <a href="/signup" onClick={() => setOpen(false)} className="text-[32px] font-medium text-white underline underline-offset-2">Start learning</a>
       </div>
@@ -75,6 +106,7 @@ function Navbar({ open, setOpen }: { open: boolean; setOpen: (value: boolean) =>
 function SpeechBubble() {
   const [visible, setVisible] = useState(false);
   useEffect(() => {
+    if (reduceMotion()) { setVisible(true); return; }
     const timer = window.setTimeout(() => setVisible(true), 1000);
     return () => window.clearTimeout(timer);
   }, []);
@@ -92,6 +124,7 @@ function SpeechBubble() {
 function ActionPills() {
   const [visible, setVisible] = useState(false);
   useEffect(() => {
+    if (reduceMotion()) { setVisible(true); return; }
     const timer = window.setTimeout(() => setVisible(true), 400);
     return () => window.clearTimeout(timer);
   }, []);
@@ -139,9 +172,24 @@ export default function App() {
   const targetTime = useRef(0);
   const previousX = useRef<number | null>(null);
   const seeking = useRef(false);
+  const seekWatchdog = useRef<number | undefined>(undefined);
   const [videoFailed, setVideoFailed] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const { displayed, done } = useTypewriter(TYPE_TEXT);
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('hero-fallback', videoFailed);
+    return () => document.documentElement.classList.remove('hero-fallback');
+  }, [videoFailed]);
+
+  const queueSeek = (video: HTMLVideoElement) => {
+    if (Math.abs(video.currentTime - targetTime.current) > 0.01) {
+      seeking.current = true;
+      video.currentTime = targetTime.current;
+      window.clearTimeout(seekWatchdog.current);
+      seekWatchdog.current = window.setTimeout(() => { seeking.current = false; }, 600);
+    }
+  };
 
   useEffect(() => {
     const onMove = (event: MouseEvent) => {
@@ -155,10 +203,7 @@ export default function App() {
       previousX.current = event.clientX;
       targetTime.current = Math.max(0, Math.min(video.duration,
         targetTime.current + (delta / window.innerWidth) * SENSITIVITY * video.duration));
-      if (!seeking.current) {
-        seeking.current = true;
-        video.currentTime = targetTime.current;
-      }
+      if (!seeking.current) queueSeek(video);
     };
     window.addEventListener('mousemove', onMove);
     return () => window.removeEventListener('mousemove', onMove);
@@ -168,17 +213,15 @@ export default function App() {
     const video = videoRef.current;
     if (!video) return;
     seeking.current = false;
-    if (Math.abs(video.currentTime - targetTime.current) > 0.01) {
-      seeking.current = true;
-      video.currentTime = targetTime.current;
-    }
+    window.clearTimeout(seekWatchdog.current);
+    queueSeek(video);
   };
 
   return (
     <>
       <Navbar open={menuOpen} setOpen={setMenuOpen} />
 
-      <section className="relative flex h-screen flex-col overflow-hidden px-5 pb-12 pt-24 sm:px-8 md:justify-center md:pb-0 md:px-10">
+      <section className="hero relative flex h-screen flex-col overflow-hidden px-5 pb-12 pt-24 sm:px-8 md:justify-center md:pb-0 md:px-10">
         {!videoFailed ? (
           <video
             ref={videoRef}

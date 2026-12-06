@@ -57,3 +57,44 @@ def test_video_hero_cache_bump():
     assert "/static/landing.js?v=8" in html
     assert "const CACHE = 'allo-v8'" in Path("static/sw.js").read_text(encoding="utf-8")
     assert not Path("tests/test_nova_landing.py").exists()
+
+
+def test_fallback_contrast_and_nav_links():
+    app = Path("frontend/src/App.tsx").read_text(encoding="utf-8")
+    css = Path("frontend/src/index.css").read_text(encoding="utf-8")
+    assert "hero-fallback" in app
+    assert ".hero-fallback section.hero { background: var(--wine-deep); }" in css
+    assert "nav.nav-solid button span" in css
+    for dead in ("#lessons", "#practice", "#community"):
+        assert dead not in app, dead
+    for live in ("#course-path", "#features", "#about", "#pricing"):
+        assert live in app, live
+
+
+def test_fonts_and_reduced_motion():
+    css = Path("frontend/src/index.css").read_text(encoding="utf-8")
+    assert css.count("@font-face") >= 3
+    for family in ("HelveticaNowDisplay-Medium", "HelveticaNowDisplayW01-Rg", "Manrope"):
+        assert family in css, family
+    for font in ("helvetica-now-display-medium.woff2", "helvetica-now-display-regular.woff2", "manrope.woff2"):
+        assert (Path("static/vendor/fonts") / font).exists(), font
+    reduced = css.split("@media (prefers-reduced-motion: reduce)")[1]
+    assert "transition: none !important" in reduced
+    app = Path("frontend/src/App.tsx").read_text(encoding="utf-8")
+    assert "prefers-reduced-motion" in app
+
+
+def test_overlay_and_seek_queue():
+    app = Path("frontend/src/App.tsx").read_text(encoding="utf-8")
+    for token in ("inert", "aria-controls", "Escape", "seekWatchdog",
+                  "Math.abs(video.currentTime - targetTime.current) > 0.01"):
+        assert token in app, token
+
+
+def test_built_output_and_browser_checks():
+    js = Path("static/landing.js").read_text(encoding="utf-8")
+    css = Path("static/landing.css").read_text(encoding="utf-8")
+    assert "Allo, meet Pip," in js
+    assert "hello@allo.example" in js
+    assert "#7c2d3f" in css.lower() or "124,45,63" in css
+    assert Path("tests/test_hero_browser.cjs").exists()

@@ -1,0 +1,60 @@
+// Browser checks for the Allo video-scrub hero. Run with:
+// NODE_PATH=/tmp/opencode/node_modules node tests/test_hero_browser.cjs
+// (playwright-core is installed outside this repo's node_modules)
+const { chromium } = require('playwright-core');
+const assert = require('node:assert/strict');
+
+const EXE = process.env.HOME + '/.cache/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-linux64/chrome-headless-shell';
+const URL = process.env.HERO_URL || 'http://127.0.0.1:8765/';
+
+(async () => {
+  const browser = await chromium.launch({ executablePath: EXE, args: ['--no-sandbox'] });
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  const errors = [];
+  page.on('pageerror', e => errors.push(String(e)));
+  await page.goto(URL, { waitUntil: 'domcontentloaded' });
+  await page.waitForTimeout(1500);
+
+  const fallback = await page.evaluate(() => {
+    const hero = document.querySelector('section.hero');
+    const p = hero.querySelector('p:not(.blurred-intro)');
+    return {
+      bg: getComputedStyle(hero).backgroundColor,
+      color: getComputedStyle(p).color,
+      fallback: !!document.querySelector('img[src="/static/mascot.svg"]')
+    };
+  });
+  assert.equal(fallback.fallback, true, 'placeholder video should fall back to static Pip');
+  assert.equal(fallback.bg, 'rgb(94, 33, 48)', 'fallback hero needs a dark base');
+  assert.equal(fallback.color, 'rgb(255, 255, 255)', 'hero copy stays white on the dark base');
+
+  const anchorsResolve = await page.evaluate(() =>
+    [...document.querySelectorAll('nav a[href^="#"]')].every(a => !!document.querySelector(a.getAttribute('href'))));
+  assert.equal(anchorsResolve, true, 'all nav anchors must resolve');
+
+  await page.mouse.move(1200, 400);
+  await page.mouse.move(300, 400);
+  await page.waitForTimeout(150);
+  assert.deepEqual(errors, [], 'mouse scrub must not throw with a failed video');
+
+  const overlayClosed = await page.evaluate(() => ({
+    inert: document.getElementById('mobile-menu').hasAttribute('inert'),
+    visibility: getComputedStyle(document.getElementById('mobile-menu')).visibility
+  }));
+  assert.equal(overlayClosed.inert, true);
+  assert.equal(overlayClosed.visibility, 'hidden');
+
+  const rm = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
+  const rmPage = await rm.newPage();
+  await rmPage.goto(URL, { waitUntil: 'domcontentloaded' });
+  await rmPage.waitForTimeout(150);
+  const reduced = await rmPage.evaluate(() => ({
+    text: document.body.innerText.includes('So, shall we begin?'),
+    bar: getComputedStyle(document.querySelector('nav button span')).transitionDuration
+  }));
+  assert.equal(reduced.text, true, 'reduced motion shows the full line');
+  assert.equal(reduced.bar, '0s', 'reduced motion disables hamburger transition');
+
+  console.log('hero browser checks passed');
+  await browser.close();
+})().catch(e => { console.error(e); process.exit(1); });
