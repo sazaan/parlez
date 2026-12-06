@@ -87,6 +87,19 @@
 
     <a class="skip-link" href="#main">Skip to content</a>
 
+    <div class="top-bar" id="topBar">
+        <span><b>New:</b> Allo V1 Is Here — The Home for French Practice <a href="#features">↗</a></span>
+        <button type="button" id="topBarClose" aria-label="Dismiss announcement">×</button>
+    </div>
+
+    <div class="grid-guides" aria-hidden="true"><i></i><i></i><i></i></div>
+
+    <div class="rail" aria-hidden="true">
+        <div class="rail-dots"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="rail-label" id="railLabel"><span class="dial">◔</span> INTRO</div>
+        <span class="rail-menu">≡ MENU</span>
+    </div>
+
     <nav class="navbar" id="navbar">
         <div class="nav-inner">
             <a class="brand" href="/" aria-label="Allo home">
@@ -104,9 +117,11 @@
                 </div>
             </div>
 
+            <span class="nav-pad">Nova Pad ↗</span>
+
             <div class="nav-actions">
                 <a href="/login" class="btn btn-quiet">Log in</a>
-                <a href="/signup" class="btn btn-solid">Start free</a>
+                <a href="/signup" class="btn btn-solid launch-btn">•• LAUNCH ALLO</a>
             </div>
 
             <button class="nav-toggle" id="navToggle" aria-label="Toggle menu" aria-expanded="false" aria-controls="navLinks">
@@ -117,44 +132,67 @@
 
     <main id="main">
 
-    <header class="frame" id="frame">
-        <div id="scene">
-            <svg class="spr" id="cloudA" viewBox="0 0 300 80" aria-hidden="true"><use href="#art-cloud"/></svg>
-            <svg class="w" id="wBack" aria-hidden="true"></svg>
-
-            <div class="t1" id="t1">
-                <p class="eb">Bonjour</p>
-                <h1 id="h1">Speak French with confidence.</h1>
-                <a class="pill" href="/signup">Start learning free</a>
-            </div>
-
-            <svg class="spr" id="boat" viewBox="0 0 420 300" aria-hidden="true"><use href="#art-boat"/></svg>
-            <svg class="w" id="wFront" aria-hidden="true"></svg>
-
-            <svg class="spr" id="island" viewBox="0 0 560 360" aria-hidden="true"><use href="#art-island"/></svg>
-            <svg class="spr" id="pip" viewBox="0 0 158 256" aria-hidden="true"><use href="#art-pip"/></svg>
-            <svg class="spr" id="books" viewBox="0 0 220 180" aria-hidden="true"><use href="#art-books"/></svg>
-            <svg class="spr" id="frondsL" viewBox="0 0 420 220" aria-hidden="true"><use href="#art-fronds-l"/></svg>
-            <svg class="spr" id="frondsR" viewBox="0 0 420 220" aria-hidden="true"><use href="#art-fronds-r"/></svg>
-
-            <div class="t2" id="t2">
-                <h2 id="h2">Your French starts with bonjour.</h2>
-                <p id="p2">Pick a path, meet Pip, and say allo.</p>
-                <span class="btnw" id="btn2">
-                    <i class="tick a" aria-hidden="true"></i>
-                    <i class="tick b" aria-hidden="true"></i>
-                    <i class="tick c" aria-hidden="true"></i>
-                    <a class="pill" href="/signup">Create free account</a>
-                </span>
-            </div>
+    <section class="scene-section intro" id="intro">
+        <div class="prompt-box rv" style="--i:.1">
+            <span class="prompt-tab" aria-hidden="true">“</span>
+            <div class="prompt-frame"><span id="typedPrompt">Create a French study plan for A1 beginners.</span><span class="caret" aria-hidden="true"></span></div>
+            <i class="corner tl" aria-hidden="true"></i><i class="corner tr" aria-hidden="true"></i>
+            <i class="corner bl" aria-hidden="true"></i><i class="corner br" aria-hidden="true"></i>
+            <p class="prompt-next" id="nextPrompt">Explain the passé composé in simple terms.</p>
         </div>
+        <div class="intro-rule rv" style="--i:.2"></div>
+        <ul class="intro-features rv" style="--i:.3">
+            <li>Speaking</li><li>Vocabulary</li><li>Writing</li><li class="dim">Exam practice</li>
+        </ul>
+        <div class="intro-copy rv" style="--i:.4">
+            <p class="eyebrow">Unleash the power of</p>
+            <h1 class="headline" aria-label="Speak French with confidence."><span class="headline-line line-a">Speak French</span><span class="headline-line line-b">with confidence.</span></h1>
+            <p class="intro-sub">Your personal expert in all French learning topics.</p>
+            <p class="intro-note">Free to start. No credit card.</p>
+        </div>
+        <a class="scroll-cue" href="#product">Scroll <span aria-hidden="true">↓</span></a>
+        <div class="bottom-rule"></div>
+    </section>
 
-        <button class="pill go-cue" type="button" data-go="1">Meet Pip</button>
-        <canvas id="shade" width="64" height="36" aria-hidden="true"></canvas>
-    </header>
+    <section class="scene-section product" id="product">
+        <div class="tab-strip" id="tabStrip" role="tablist" aria-label="Product capabilities">
+            <button type="button" class="tab active" role="tab" aria-selected="true"><span class="tab-num">01</span><span>AI tutor</span></button>
+            <button type="button" class="tab" role="tab" aria-selected="false"><span class="tab-num">02</span><span>Flashcards</span></button>
+            <button type="button" class="tab" role="tab" aria-selected="false"><span class="tab-num">03</span><span>Writing correction</span></button>
+            <button type="button" class="tab" role="tab" aria-selected="false"><span class="tab-num">04</span><span>Speaking practice</span></button>
+            <button type="button" class="tab" role="tab" aria-selected="false"><span class="tab-num">05</span><span>A1 to B2 paths</span></button>
+            <button type="button" class="tab" role="tab" aria-selected="false"><span class="tab-num">06</span><span>Exam practice</span></button>
+            <button type="button" class="tab" role="tab" aria-selected="false"><span class="tab-num">07</span><span>Progress and streaks</span></button>
+            <button type="button" class="tab" role="tab" aria-selected="false"><span class="tab-num">08</span><span>Conversation scenarios</span></button>
+            <button type="button" class="tab" role="tab" aria-selected="false"><span class="tab-num">09</span><span>Vocabulary review</span></button>
+            <button type="button" class="tab" role="tab" aria-selected="false"><span class="tab-num">10</span><span>Placement check</span></button>
+        </div>
+        <div class="product-copy rv" style="--i:.2">
+            <p class="dots" aria-hidden="true">··</p>
+            <h2 class="product-headline"><span class="boxed">Your Gateway</span><span>To French</span></h2>
+        </div>
+    </section>
 
-    <div id="ping" aria-hidden="true"></div>
-    <div id="cur" aria-hidden="true"></div>
+    <section class="scene-section reviews" id="reviews">
+        <div class="review-strip rv" style="--i:.1">
+            <span class="review-brand">TSTMNL</span>
+            <span class="review-num">[01]</span>
+            <svg class="review-avatar" viewBox="0 0 56 56" aria-hidden="true">
+                <rect width="56" height="56" fill="#efece6"/>
+                <g stroke="#141414" stroke-width="1" opacity=".28"><path d="M0 14h56M0 28h56M0 42h56M14 0v56M42 0v56"/></g>
+                <circle cx="28" cy="22" r="9" fill="#7C2D3F"/><path d="M12 54c2-13 8-19 16-19s14 6 16 19z" fill="#7C2D3F"/>
+            </svg>
+            <span class="review-dot" aria-hidden="true">•</span>
+            <span class="review-name" data-review="name">Pip</span>
+            <span class="review-role" data-review="role">Your French tutor</span>
+        </div>
+        <div class="review-body rv" style="--i:.2">
+            <blockquote id="quote" data-review="quote">“Bonjour. I will help you speak, not just memorise.”</blockquote>
+            <a class="try-link" href="/signup">Try for yourself (Click Here)</a>
+        </div>
+        <div class="review-arrows"><button type="button" id="reviewPrev" aria-label="Previous note">←</button><button type="button" id="reviewNext" aria-label="Next note">→</button></div>
+        <div class="review-ghost" id="reviewGhost" aria-hidden="true">“One small step at a time.”</div>
+    </section>
 
     <section class="section features" id="features">
         <div class="container">
@@ -274,6 +312,7 @@
                 <a href="#about">About</a>
                 <a href="/learn/french-for-canada">Free study guide</a>
                 <a href="/legal">Terms &amp; privacy</a>
+                <a href="/legal">Terms of Service</a>
                 <a href="/login">Log in</a>
                 <a href="/signup">Get started</a>
             </nav>

@@ -42,3 +42,21 @@ def test_reduced_motion_in_3d():
     js = Path("static/pip-3d.js").read_text(encoding="utf-8")
     assert "prefers-reduced-motion" in js
     assert "reduced" in js
+
+
+def test_page_structure():
+    html = Path("static/landing.html").read_text(encoding="utf-8")
+    for needle in ('id="intro"', 'id="product"', 'id="reviews"', ' rv"',
+                   'id="topBar"', 'id="railLabel"', 'id="tabStrip"',
+                   'id="quote"', 'id="pipCanvas"', 'id="features"',
+                   'id="course-path"', 'id="pricing"', 'id="about"',
+                   'data-review="name"', 'data-review="role"', 'data-review="quote"'):
+        assert needle in html, needle
+    for kept in ("Speak French with confidence.", "Your personal path to French fluency",
+                 "AI-powered French tutor", "Free to start. No credit card.", "Terms of Service"):
+        assert kept in html, kept
+    css = Path("static/landing.css").read_text(encoding="utf-8")
+    for token in ("--col: 17%", "#efece6", "conic-gradient", "rgba(239,236,230,.88)"):
+        assert token in css, token
+    for banned in ("Schibsted", "Inter", "Open Sans", "unpkg", "fonts.googleapis.com"):
+        assert banned not in css and banned not in html, banned
