@@ -63,3 +63,29 @@ def test_cache_bump():
     assert "/static/landing.css?v=6" in html
     assert "/static/landing.js?v=6" in html
     assert "const CACHE = 'allo-v6'" in Path("static/sw.js").read_text(encoding="utf-8")
+
+
+def test_wave_fill_and_geometry():
+    css = Path("static/landing.css").read_text(encoding="utf-8")
+    wave_rule = css.split("svg.w path {")[1].split("}")[0]
+    assert "fill: none" not in wave_rule  # CSS must not override the per-frame fill
+    js = Path("static/landing.js").read_text(encoding="utf-8")
+    assert "path.style.fill" in js
+    assert "svg.style.left" in js and "svg.style.top" in js  # align wave coords to sprites
+
+
+def test_pip_is_sized_from_art_aspect():
+    js = Path("static/landing.js").read_text(encoding="utf-8")
+    assert "const PIP_W = 220" in js
+    assert "pipH" in js and "islandH" in js
+
+
+def test_hidden_ctas_leave_tab_order():
+    js = Path("static/landing.js").read_text(encoding="utf-8")
+    assert "t1.style.visibility" in js and "t2.style.visibility" in js
+
+
+def test_reduced_intro_and_logo_fade():
+    js = Path("static/landing.js").read_text(encoding="utf-8")
+    assert "intro = reduced ? 1" in js
+    assert "logo.style.opacity" in js

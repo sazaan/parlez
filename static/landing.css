@@ -787,7 +787,7 @@ ol, ul { list-style: none; }
 }
 #scene > * { position: absolute; }
 svg.w { left: 0; top: 0; overflow: visible; pointer-events: none; }
-svg.w path { fill: none; stroke: var(--ink); stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
+svg.w path { stroke: var(--ink); stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
 .spr { mix-blend-mode: multiply; overflow: visible; pointer-events: none; will-change: transform; }
 
 .t1 { left: 150px; top: 292px; width: 640px; }

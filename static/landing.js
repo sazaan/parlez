@@ -93,6 +93,7 @@
     const boat = el('boat'), island = el('island'), pip = el('pip');
     const books = el('books'), frondsL = el('frondsL'), frondsR = el('frondsR');
     const shade = el('shade'), ping = el('ping'), cur = el('cur');
+    const logo = document.querySelector('.navbar .brand') || document.querySelector('.brand');
     const SVG_NS = 'http://www.w3.org/2000/svg';
 
     const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches ?? false;
@@ -132,6 +133,7 @@
         boat: [420, 300], island: [560, 360], pip: [158, 256],
         books: [220, 180], frondsL: [420, 220], frondsR: [420, 220]
     };
+    const PIP_W = 220;
 
     const mix = (a, b, k) => a + (b - a) * k;
     const clamp = (v) => Math.max(0, Math.min(1, v));
@@ -176,6 +178,8 @@
             svg.setAttribute('viewBox', `${-DX - 20} ${-DY - 40} ${DW + 40} ${DH + 80}`);
             svg.setAttribute('width', DW + 40);
             svg.setAttribute('height', DH + 80);
+            svg.style.left = (-DX - 20) + 'px';
+            svg.style.top = (-DY - 40) + 'px';
         }
         paths.length = 0;
         for (const [svg, layers] of [[wBack, BACK], [wFront, FRONT]]) {
@@ -269,7 +273,7 @@
 
         for (const [path, layer] of paths) {
             path.setAttribute('d', waveD(layer, t, p));
-            path.setAttribute('fill', layer.fill || 'none');
+            path.style.fill = layer.fill || 'none';
         }
 
         const c = L.ship;
@@ -288,18 +292,23 @@
             setTransform(cloudA, left, L === LAY.port ? 110 : 150, 0);
         }
 
-        const intro = out(seg(now, t0 + 200, t0 + 1100));
+        let intro = reduced ? 1 : out(seg(now, t0 + 200, t0 + 1100));
         if (t1) {
             t1.style.opacity = String(intro * (1 - seg(p, .62, .7)));
             setTransform(t1, 0, (1 - intro) * 26 - p * 40, 0);
             t1.style.pointerEvents = p > .1 ? 'none' : '';
+            t1.style.visibility = p > .7 ? 'hidden' : 'visible';
         }
+        if (logo) logo.style.opacity = String(1 - seg(p, .12, .3));
 
         const e = io(seg(p, .04, .92));
         sizeSprite(island, 'island', L.palm.w);
         setTransform(island, L.palm.x + mix(-L.palm.w - 80, 0, e), L.palm.y + mix(-170, 0, e), Math.sin(t * .8) * .7);
-        sizeSprite(pip, 'pip', L.capt.w);
-        setTransform(pip, L.capt.x + mix(-L.capt.w - 160, 0, e), L.capt.y, Math.sin(t * 1.1) * .5 * p);
+        const islandH = L.palm.w * 360 / 560;
+        const pipH = PIP_W * 256 / 158;
+        sizeSprite(pip, 'pip', PIP_W);
+        setTransform(pip, L.palm.x + L.palm.w * .55 + mix(-L.capt.w - 160, 0, e),
+            L.palm.y + islandH - pipH + mix(-170, 0, e), Math.sin(t * 1.1) * .5 * p);
         sizeSprite(books, 'books', L.chest.w);
         setTransform(books, L.chest.x + mix(-L.chest.w - 720, 0, e), L.chest.y + mix(120, 0, e), 0);
 
@@ -318,7 +327,10 @@
             btn2.style.opacity = String(bk);
             btn2.style.transform = `scale(${mix(.7, 1, back(bk))})`;
         }
-        if (t2) t2.style.pointerEvents = p > .9 ? '' : 'none';
+        if (t2) {
+            t2.style.pointerEvents = p > .9 ? '' : 'none';
+            t2.style.visibility = p > .9 ? 'visible' : 'hidden';
+        }
 
         if (shade && !reduced) {
             shade.style.transform = `translate(${Math.sin(t * .35) * 2.2}%, ${Math.cos(t * .27) * 1.6}%) rotate(${Math.sin(t * .22) * .8}deg)`;
