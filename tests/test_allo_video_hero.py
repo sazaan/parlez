@@ -65,6 +65,12 @@ def test_fallback_contrast_and_nav_links():
     assert "hero-fallback" in app
     assert ".hero-fallback section.hero { background: var(--cream); color: var(--ink); }" in css
     assert "background: currentColor" in css  # hamburger bars adapt to nav state
+    nav_rule = css.split(".hero-nav {")[1].split("}")[0]
+    assert "left: 0; right: 0" in nav_rule  # real CSS, not the invalid inset-x
+    links_rule = css.split(".hero-nav-links {")[1].split("}")[0]
+    assert "margin: 0 auto" in links_rule  # links centred in the nav
+    assert ".hero-fallback .hero-h1 { color: var(--wine); }" in css  # brand palette in the hero
+    assert ".hero-bubble-sender" in css and ".hero-bubble-dots" in css  # chat message look
     assert '<span className="mx-2">,' not in app  # no comma separators in nav
     assert "\u2766" not in app  # no fleuron glyph
     assert "/static/logo.svg" in app  # brand mark instead

@@ -28,11 +28,29 @@ const URL = process.env.HERO_URL || 'http://127.0.0.1:8765/';
   });
   assert.equal(fallback.fallback, true, 'placeholder video should fall back to static Pip');
   assert.equal(fallback.bg, 'rgb(253, 251, 247)', 'fallback hero uses the cream paper base');
-  assert.equal(fallback.color, 'rgb(29, 24, 21)', 'headline uses ink on the light base');
+  assert.equal(fallback.color, 'rgb(124, 45, 63)', 'headline carries the Allo wine brand color');
   assert.ok(fallback.pipHeight <= 0.47, 'Pip must not dominate the hero');
 
   const navText = await page.evaluate(() => document.querySelector('.hero-nav-links')?.textContent ?? '');
   assert.ok(!navText.includes(','), 'nav links must not be comma separated');
+
+  const navGeometry = await page.evaluate(() => {
+    const nav = document.querySelector('nav.hero-nav');
+    const brand = document.querySelector('.hero-brand').getBoundingClientRect();
+    const links = document.querySelector('.hero-nav-links').getBoundingClientRect();
+    const cta = document.querySelector('.hero-nav-cta').getBoundingClientRect();
+    return {
+      navWidth: nav.getBoundingClientRect().width,
+      viewport: window.innerWidth,
+      gapBrandToLinks: links.left - brand.right,
+      gapLinksToCta: cta.left - links.right,
+      linksCenterOffset: Math.abs((links.left + links.right) / 2 - window.innerWidth / 2)
+    };
+  });
+  assert.equal(navGeometry.navWidth, navGeometry.viewport, 'nav must span the full viewport');
+  assert.ok(navGeometry.gapBrandToLinks >= 16, 'brand and links must not overlap');
+  assert.ok(navGeometry.gapLinksToCta >= 16, 'links and CTA must not overlap');
+  assert.ok(navGeometry.linksCenterOffset <= 60, 'links sit centred in the nav');
 
   const anchorsResolve = await page.evaluate(() =>
     [...document.querySelectorAll('nav a[href^="#"]')].every(a => !!document.querySelector(a.getAttribute('href'))));

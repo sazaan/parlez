@@ -105,18 +105,21 @@ function Navbar({ open, setOpen }: { open: boolean; setOpen: (value: boolean) =>
 
 function SpeechBubble() {
   const [visible, setVisible] = useState(false);
+  const [typing, setTyping] = useState(true);
   useEffect(() => {
-    if (reduceMotion()) { setVisible(true); return; }
-    const timer = window.setTimeout(() => setVisible(true), 1000);
-    return () => window.clearTimeout(timer);
+    if (reduceMotion()) { setVisible(true); setTyping(false); return; }
+    const showTimer = window.setTimeout(() => setVisible(true), 1000);
+    const typeTimer = window.setTimeout(() => setTyping(false), 1800);
+    return () => { window.clearTimeout(showTimer); window.clearTimeout(typeTimer); };
   }, []);
   return (
-    <div
-      className={`hero-bubble ${visible ? 'hero-bubble-in' : ''}`}
-      style={{ fontFamily: 'var(--font-body)' }}
-      aria-hidden="true"
-    >
-      <span>Allo!</span>
+    <div className={`hero-bubble ${visible ? 'hero-bubble-in' : ''}`} aria-hidden="true">
+      <span className="hero-bubble-sender">Pip</span>
+      {typing ? (
+        <span className="hero-bubble-dots"><i /><i /><i /></span>
+      ) : (
+        <span className="hero-bubble-text" style={{ fontFamily: 'var(--font-body)' }}>Allo!</span>
+      )}
       <i className="hero-bubble-tail" />
     </div>
   );

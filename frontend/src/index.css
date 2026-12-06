@@ -46,7 +46,7 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .float, .blink { animation: none !important; }
+  .float, .blink, .hero-bubble-dots i { animation: none !important; }
   .hero-burger span, .hero [class*="transition-all"], .mobile-menu a {
     transition: none !important; transform: none !important; animation: none !important;
   }
@@ -70,8 +70,8 @@ main#main { position: relative; z-index: 1; background: var(--cream); }
 
 /* Nav — translucent, content scrolls under it. */
 .hero-nav {
-  position: fixed; inset-x: 0; top: 0; z-index: 10;
-  display: flex; align-items: center; justify-content: space-between;
+  position: fixed; left: 0; right: 0; top: 0; z-index: 10;
+  display: flex; align-items: center; gap: clamp(16px, 3vw, 40px);
   height: 64px; padding: 0 clamp(16px, 4vw, 40px);
   color: #fff; background: rgba(29, 24, 21, 0.22);
   backdrop-filter: blur(14px) saturate(160%);
@@ -79,7 +79,7 @@ main#main { position: relative; z-index: 1; background: var(--cream); }
 }
 .hero-brand { display: flex; align-items: center; gap: 10px; font-size: 21px; font-weight: 500; color: inherit; }
 .hero-brand img { display: block; }
-.hero-nav-links { display: none; gap: clamp(20px, 2.6vw, 36px); font-size: 16px; color: inherit; }
+.hero-nav-links { display: none; margin: 0 auto; gap: clamp(20px, 2.6vw, 36px); font-size: 16px; color: inherit; }
 .hero-nav-links a { opacity: .85; transition: opacity 200ms var(--ease-out); }
 .hero-nav-links a:hover { opacity: 1; }
 .hero-nav-links a:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; border-radius: 4px; }
@@ -90,7 +90,7 @@ main#main { position: relative; z-index: 1; background: var(--cream); }
 }
 .hero-nav-cta:hover { background: var(--gold-soft); }
 .hero-nav-cta:active { transform: scale(0.97); }
-.hero-burger { display: flex; flex-direction: column; gap: 5px; padding: 8px; margin: -8px; }
+.hero-burger { display: flex; flex-direction: column; gap: 5px; padding: 8px; margin: -8px; margin-left: auto; }
 .hero-burger span { width: 24px; height: 2px; background: currentColor; transition: transform 300ms var(--ease-out), opacity 200ms var(--ease-out); }
 .hero-burger .burger-open-top { transform: translateY(7px) rotate(45deg); }
 .hero-burger .burger-open-mid { opacity: 0; }
@@ -139,17 +139,29 @@ section.hero { background: var(--wine-deep); color: #fff; }
 
 .hero-bubble {
   position: absolute; right: 5%; top: 18%; z-index: 10;
-  display: inline-flex; align-items: center;
-  padding: 8px 18px; border-radius: 16px 16px 16px 4px;
-  background: #fff; color: var(--ink); font-size: 20px;
+  display: flex; flex-direction: column; align-items: flex-start;
+  padding: 10px 16px; border-radius: 18px 18px 4px 18px;
+  background: #fff; color: var(--ink);
   opacity: 0; transform: scale(0.9);
   transition: opacity 400ms var(--ease-out), transform 400ms var(--ease-out);
   pointer-events: none; user-select: none;
+  box-shadow: 0 12px 32px -16px rgba(29, 24, 21, 0.35);
 }
 .hero-bubble-in { opacity: 1; transform: scale(1); animation: float 3s ease-in-out infinite; }
+.hero-bubble-sender { font-size: 12px; font-weight: 600; color: var(--wine); margin-bottom: 2px; }
+.hero-bubble-text { font-size: 20px; line-height: 1.2; }
+.hero-bubble-dots { display: inline-flex; gap: 5px; padding: 6px 2px; }
+.hero-bubble-dots i {
+  width: 7px; height: 7px; border-radius: 50%; background: var(--ink-muted);
+  animation: bubble-dot 1s var(--ease-out) infinite;
+}
+.hero-bubble-dots i:nth-child(2) { animation-delay: 0.15s; }
+.hero-bubble-dots i:nth-child(3) { animation-delay: 0.3s; }
+@keyframes bubble-dot { 0%, 60%, 100% { transform: translateY(0); opacity: .5; } 30% { transform: translateY(-4px); opacity: 1; } }
 .hero-bubble-tail {
-  position: absolute; left: 14px; bottom: -5px;
+  position: absolute; right: -5px; bottom: 14px;
   width: 12px; height: 12px; background: #fff; transform: rotate(45deg);
+  border-radius: 2px;
 }
 
 .hero-kicker { font-size: clamp(16px, 2.2vw, 19px); line-height: 1.45; color: var(--gold-soft); }
@@ -160,6 +172,7 @@ section.hero { background: var(--wine-deep); color: #fff; }
   font-size: clamp(34px, 5vw, 60px);
   line-height: 1.08; letter-spacing: -0.02em; font-weight: 500;
 }
+.hero-fallback .hero-h1 { color: var(--wine); }
 .hero-type { font-size: clamp(16px, 2.2vw, 19px); line-height: 1.5; min-height: 52px; opacity: .92; }
 
 .hero-actions {
