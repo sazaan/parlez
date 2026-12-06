@@ -984,8 +984,9 @@ body { font-family: 'Manrope', sans-serif; }
 .prompt-tab {
     display: grid; place-items: center; width: 42px; height: 42px; margin-bottom: 12px;
     border: 1px solid var(--ink); font: 700 34px/1 Georgia, serif;
+    background: rgba(239,236,230,.88);
 }
-.prompt-frame { position: relative; min-height: 96px; padding: 14px 16px; border: 1px solid var(--ink); }
+.prompt-frame { position: relative; min-height: 96px; padding: 14px 16px; border: 1px solid var(--ink); background: rgba(239,236,230,.88); }
 .caret { display: inline-block; width: 6px; height: 11px; margin-left: 2px; background: var(--ink); animation: caret-blink .9s steps(1) infinite; vertical-align: -1px; }
 @keyframes caret-blink { 50% { opacity: 0; } }
 .corner { position: absolute; width: 7px; height: 7px; border-color: var(--ink); border-style: solid; }
@@ -1007,6 +1008,7 @@ body { font-family: 'Manrope', sans-serif; }
 .headline-line {
     display: inline-block; width: fit-content; padding: 2px 18px 6px;
     border: 2px solid transparent; border-image: var(--brand-gradient) 1;
+    background: rgba(239,236,230,.88);
 }
 .headline-line.line-a { clip-path: polygon(0 0, 100% 0, 100% calc(100% - 24px), calc(100% - 24px) 100%, 0 100%); }
 .intro-sub { position: absolute; left: calc(62% + 18px - var(--col)); bottom: -2px; width: 30%; font-size: 14.5px; }
@@ -1053,14 +1055,18 @@ body { font-family: 'Manrope', sans-serif; }
 .rv.in { opacity: 1; transform: none; }
 
 @media (max-width: 900px) {
-    .grid-guides, .nav-links, .nav-pad, .rail, .intro-features, .review-ghost { display: none !important; }
+    .grid-guides, .nav-links, .nav-pad, .rail, .intro-features, .review-ghost, .nav-toggle { display: none !important; }
     .nav-inner { grid-template-columns: 1fr auto; padding: 0 16px; }
+    .top-bar { font-size: 9px; padding: 0 8px; white-space: nowrap; overflow: hidden; }
+    .top-bar button { padding: 0 4px; }
     .prompt-box { left: 16px; right: 16px; top: 18%; width: auto; }
     .intro-rule, .bottom-rule { display: none; }
     .intro-copy, .product-copy, .review-body, .review-strip { left: 16px; right: 16px; }
-    .intro-sub { left: 16px; width: auto; }
+    .intro-sub { position: static; left: auto; bottom: auto; width: auto; margin-top: 16px; }
+    .headline { font-size: clamp(32px, 9vw, 44px); }
+    .prompt-frame, .prompt-tab { background: rgba(239,236,230,.96); }
     .scroll-cue { right: 16px; }
-    .headline-line, .eyebrow, .intro-sub, .product-headline .boxed, .review-body blockquote, .try-link {
+    .eyebrow, .intro-sub, .intro-note, .product-headline .boxed, .review-body blockquote, .try-link {
         background: rgba(239,236,230,.88);
     }
     .review-ghost { display: none; }

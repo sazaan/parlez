@@ -60,3 +60,16 @@ def test_page_structure():
         assert token in css, token
     for banned in ("Schibsted", "Inter", "Open Sans", "unpkg", "fonts.googleapis.com"):
         assert banned not in css and banned not in html, banned
+
+
+def test_interactive_controls():
+    js = Path("static/landing.js").read_text(encoding="utf-8")
+    for token in ("topBar", "tabStrip", "railLabel", "IntersectionObserver",
+                  "querySelectorAll('[data-review=", "aria-selected", "visibility"):
+        assert token in js, token
+
+
+def test_reduced_motion_behavior():
+    js = Path("static/landing.js").read_text(encoding="utf-8")
+    assert "prefers-reduced-motion" in js
+    assert "typePrompt" in js and "autoAdvance" in js
