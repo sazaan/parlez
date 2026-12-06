@@ -24,6 +24,68 @@
 </head>
 <body>
 
+    <!-- Two-scene hero art: one inline symbol bank, no external image requests. -->
+    <svg class="hero-art-defs" aria-hidden="true" focusable="false" width="0" height="0">
+      <symbol id="art-boat" viewBox="0 0 420 300">
+        <path d="M35 185h350l-55 70H90z" fill="#FBF8F3" stroke="#191512" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M35 185 210 118l175 67M210 118v137" fill="none" stroke="#191512" stroke-width="3.5" stroke-linejoin="round"/>
+        <path d="M198 64c10-14 24-22 40-24-8 14-20 24-34 28z" fill="#C0934A"/>
+        <path d="M186 66c-2-12 4-22 14-28 2 12-2 22-8 28z" fill="#E9CD97"/>
+        <path d="M200 128c-22 8-34 26-36 52h74c-2-26-16-44-38-52z" fill="#7C2D3F" stroke="#191512" stroke-width="3"/>
+        <circle cx="200" cy="96" r="34" fill="#7C2D3F" stroke="#191512" stroke-width="3"/>
+        <ellipse cx="196" cy="96" rx="12" ry="13" fill="#FBF8F3"/>
+        <circle cx="194" cy="97" r="5" fill="#191512"/>
+        <path d="M170 100c-12 2-18 8-16 14 2 6 10 8 16 4z" fill="#C0934A" stroke="#191512" stroke-width="2"/>
+        <path d="M172 124c18 8 42 8 58 0l4 10c-20 12-48 12-66 0z" fill="#6E8574"/>
+      </symbol>
+      <symbol id="art-island" viewBox="0 0 560 360">
+        <path d="M28 306q252-104 504 0v44H28z" fill="#FBF8F3" stroke="#191512" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M92 306v-84m0 84h84" fill="none" stroke="#191512" stroke-width="4" stroke-linecap="round"/>
+        <path d="M80 222h112l-14 22H94z" fill="#E9CD97" stroke="#191512" stroke-width="3"/>
+        <path d="M122 296h126v18H122z" fill="#7C2D3F" stroke="#191512" stroke-width="3"/>
+        <path d="M132 278h108v18H132z" fill="#6E8574" stroke="#191512" stroke-width="3"/>
+        <path d="M142 260h88v18h-88z" fill="#C0934A" stroke="#191512" stroke-width="3"/>
+        <path d="M360 306q10-56 52-56t52 56" fill="#FBF8F3" stroke="#191512" stroke-width="3.5"/>
+        <path d="M412 250q-40-30-56-4 26-4 56 12 30-16 56-12-16-26-56 4z" fill="#6E8574" stroke="#191512" stroke-width="3"/>
+        <circle cx="412" cy="250" r="20" fill="#E9CD97" stroke="#191512" stroke-width="3"/>
+      </symbol>
+      <symbol id="art-pip" viewBox="0 0 158 256">
+        <path d="M144 182c18 18 40 42 58 62-10 6-32-8-52-30-8-10-12-22-11-30z" fill="#5E2130"/>
+        <path d="M152 192c16 16 34 34 46 48-8 4-26-8-42-26-7-9-10-17-10-22z" fill="#7C2D3F"/>
+        <path d="M106 208v16m-9 0h17m-8 0c-5 0-9 3-11 7" fill="none" stroke="#C0934A" stroke-width="5.5" stroke-linecap="round"/>
+        <path d="M140 210v14m-8 0h15" fill="none" stroke="#C0934A" stroke-width="5.5" stroke-linecap="round"/>
+        <ellipse cx="126" cy="162" rx="44" ry="58" fill="#7C2D3F"/>
+        <circle cx="110" cy="80" r="40" fill="#7C2D3F"/>
+        <ellipse cx="110" cy="176" rx="25" ry="34" fill="#FBF8F3"/>
+        <path d="M82 116c14 16 58 26 74 12l4 16c-18 14-64 6-82-12z" fill="#6E8574"/>
+        <path d="M113 150c3-14 13-30 29-42 8-4 16-4 21 0 5 12 5 28-1 40-8 10-24 14-36 10-8-2-13-4-13-8z" fill="#A04155"/>
+        <path d="M124 48c14-12 28-20 44-22-8 14-22 24-34 28z" fill="#C0934A"/>
+        <path d="M114 46c8-18 22-34 38-42-2 18-10 36-22 48z" fill="#E9CD97"/>
+        <ellipse cx="116" cy="76" rx="12" ry="13" fill="#FFFDFA"/>
+        <circle cx="114" cy="78" r="6.5" fill="#191512"/>
+        <circle cx="116" cy="75" r="2.2" fill="#FFFDFA"/>
+        <path d="M85 75C73 75 63 79 57 86c-1 6-1 12 0 19 2 6 6 10 12 9-4-7-2-14 2-18 5-2 10-3 14-3z" fill="#E9CD97" stroke="#191512" stroke-width="2.5"/>
+        <path d="M85 94c-5 0-10 1-14 3" fill="none" stroke="#8A6520" stroke-width="2.5" stroke-linecap="round"/>
+      </symbol>
+      <symbol id="art-books" viewBox="0 0 220 180">
+        <path d="M18 150h184v18H18z" fill="#7C2D3F" stroke="#191512" stroke-width="3.5"/>
+        <path d="M30 128h164v22H30z" fill="#E9CD97" stroke="#191512" stroke-width="3.5"/>
+        <path d="M22 106h172v22H22z" fill="#6E8574" stroke="#191512" stroke-width="3.5"/>
+        <path d="M38 84h150v22H38z" fill="#C0934A" stroke="#191512" stroke-width="3.5"/>
+        <path d="M46 94h58m30 0h30M30 116h60m30 0h40M38 138h64m28 0h40" fill="none" stroke="#FBF8F3" stroke-width="2.5" stroke-linecap="round"/>
+      </symbol>
+      <symbol id="art-fronds-l" viewBox="0 0 420 220">
+        <path d="M10 216q90-70 176-82" fill="none" stroke="#191512" stroke-width="5" stroke-linecap="round"/>
+        <path d="M96 166q-30-52-84-64 28 40 84 64zm22-14q-6-64 30-104 2 62-30 104zm28 0q30-58 84-74-34 52-84 74zm-62 30q-44-16-82 4 46 14 82-4z" fill="#6E8574" stroke="#191512" stroke-width="3.5" stroke-linejoin="round"/>
+        <path d="M186 134q14-46 54-62-14 44-54 62z" fill="#C0934A" stroke="#191512" stroke-width="3"/>
+      </symbol>
+      <symbol id="art-fronds-r" viewBox="0 0 420 220">
+        <path d="M410 216Q320 146 234 134" fill="none" stroke="#191512" stroke-width="5" stroke-linecap="round"/>
+        <path d="M324 184q30-52 84-64-28 40-84 64zm-22-14q6-64-30-104-2 62 30 104zm-28 0q-30-58-84-74 34 52 84 74zm62 30q44-16 82 4-46 14-82-4z" fill="#6E8574" stroke="#191512" stroke-width="3.5" stroke-linejoin="round"/>
+        <path d="M234 134q-14-46-54-62 14 44 54 62z" fill="#C0934A" stroke="#191512" stroke-width="3"/>
+      </symbol>
+    </svg>
+
     <a class="skip-link" href="#main">Skip to content</a>
 
     <nav class="navbar" id="navbar">

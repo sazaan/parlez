@@ -238,3 +238,15 @@ git commit -m "feat: Allo two-scene hero — generated art, live waves, island r
 ```
 
 Show the owner the screenshot set and test results; do not push until asked.
+
+---
+
+## Amendment 2026-12-06 — art fallback
+
+Image generation failed twice with `Invalid credential` (the opencode auth file was unchanged). Owner chose the fallback already named in the design doc. Changes to the tasks above:
+
+- **Task 1** no longer generates three image files. It adds an inline `<svg class="hero-art-defs">` symbol bank to `static/landing.html` with symbols `art-boat`, `art-island`, `art-pip`, `art-books`, `art-fronds-l`, `art-fronds-r`, drawn in Pip's palette with ink outlines on a flat cream ground. `test_generated_assets` becomes `test_inline_hero_art`, asserting those symbol ids and the palette colors exist and that no `/static/hero-` image references remain.
+- **Task 2** wraps each symbol in a positioned `<g>` with ids `boat`, `island`, `pip`, `books`, `frondsL`, `frondsR` using `<use href="#art-…">`, and styles those groups instead of background-image sprites. The `mix-blend-mode: multiply` rule still applies to the group wrappers.
+- **Task 4** drops the three generated-asset `?v=1` assertions; only `landing.css?v=6`, `landing.js?v=6`, and `sw.js` CACHE `allo-v6` are bumped.
+
+All motion values, copy, trigger behavior, and verification requirements are unchanged.
