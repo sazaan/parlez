@@ -7,8 +7,14 @@
     <meta name="description" content="Explore French practice pathways labeled A1–B2, with a focused course library, adaptive AI conversations, vocabulary review, writing feedback and TEF/TCF-style questions.">
     <meta name="theme-color" content="#7C2D3F">
     <link rel="canonical" href="/">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <script type="importmap">
+    {
+      "imports": {
+        "three": "/static/vendor/three/three.module.js",
+        "three/addons/": "/static/vendor/three/addons/"
+      }
+    }
+    </script>
     <meta property="og:type" content="website">
     <meta property="og:title" content="Allo — Learn French with a personal AI tutor">
     <meta property="og:description" content="Explore original French practice pathways labeled A1–B2, adaptive tutoring, vocabulary review and TEF/TCF-style question practice.">
@@ -19,10 +25,10 @@
     <meta name="twitter:title" content="Allo — Learn French with a personal AI tutor">
     <meta name="twitter:description" content="A1–B2 French practice pathways, adaptive tutoring and TEF/TCF-style question sets. Course labels are not certification.">
     <link rel="stylesheet" href="/static/landing.css?v=6">
-    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="icon" href="/static/logo.svg" type="image/svg+xml">
 </head>
 <body>
+    <canvas id="pipCanvas" aria-hidden="true"></canvas>
 
     <!-- Two-scene hero art: one inline symbol bank, no external image requests. -->
     <svg class="hero-art-defs" aria-hidden="true" focusable="false" width="0" height="0">
