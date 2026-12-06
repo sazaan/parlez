@@ -29,15 +29,31 @@ def test_hero_copy_and_interactions():
     for token in ("Allo!", "Allo, meet Pip,", "Allo's very own French-speaking parrot",
                   "Glad you flew in. A little French each day goes a long way. So, shall we begin?",
                   "Start my first lesson", "Test my French level", "Practice with Pip",
-                  "See how it works", "Say bonjour:", "hello@allo.example",
-                  "navigator.clipboard.writeText"):
+                  "See how it works"):
         assert token in app, token
+    assert "hello@allo.example" not in app  # email pill removed by the owner
+    assert "Say bonjour:" not in app
     hook = Path("frontend/src/useTypewriter.ts").read_text(encoding="utf-8")
     assert "speed = 38" in hook and "startDelay = 600" in hook
     css = Path("frontend/src/index.css").read_text(encoding="utf-8")
     for token in ("--font-heading", "--font-body", "@keyframes float", "@keyframes blink",
                   ".hero-kicker", ".hero-pip", ".hero-h1"):
         assert token in css, token
+
+
+def test_dual_language():
+    app = Path("frontend/src/App.tsx").read_text(encoding="utf-8")
+    assert "localStorage.getItem('allo-lang')" in app
+    assert "document.documentElement.lang = lang" in app
+    assert "querySelectorAll" in app and "[data-fr]" in app
+    assert "Parlez français avec confiance." in app  # French hero headline exists
+    assert "Commencer" in app  # French CTA exists
+    html = Path("frontend/index.html").read_text(encoding="utf-8")
+    assert 'data-fr="' in html  # static sections carry French swaps
+    assert "Votre chemin personnel vers la fluidité en français" in html
+    assert "Speak French with confidence." in html  # English stays the served default
+    for banned in ("hello@allo.example", "Say bonjour:"):
+        assert banned not in html and banned not in app, banned
 
 
 def test_lower_sections_restyled():
@@ -68,7 +84,7 @@ def test_fallback_contrast_and_nav_links():
     nav_rule = css.split(".hero-nav {")[1].split("}")[0]
     assert "left: 0; right: 0" in nav_rule  # real CSS, not the invalid inset-x
     links_rule = css.split(".hero-nav-links {")[1].split("}")[0]
-    assert "margin: 0 auto" in links_rule  # links centred in the nav
+    assert "left: 50%" in links_rule and "translateX(-50%)" in links_rule  # links truly centred
     assert ".hero-fallback .hero-h1 { color: var(--wine); }" in css  # brand palette in the hero
     assert ".hero-bubble-sender" in css and ".hero-bubble-dots" in css  # chat message look
     assert '<span className="mx-2">,' not in app  # no comma separators in nav
@@ -105,9 +121,9 @@ def test_built_output_and_browser_checks():
     js = Path("static/landing.js").read_text(encoding="utf-8")
     css = Path("static/landing.css").read_text(encoding="utf-8")
     assert "Allo, meet Pip," in js
-    assert "hello@allo.example" in js
     assert "#7c2d3f" in css.lower() or "124,45,63" in css
     assert Path("tests/test_hero_browser.cjs").exists()
+    assert "hello@allo.example" not in js
 
 
 def test_footer_redesign():

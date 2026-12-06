@@ -3,28 +3,56 @@ import { useTypewriter } from './useTypewriter';
 
 const VIDEO_SRC = 'https://YOUR-HOST/coco-parrot-scrub.mp4';
 const SENSITIVITY = 0.8;
-const EMAIL = 'hello@allo.example';
-const LINKS = [
-  { label: 'Lessons', href: '#course-path' },
-  { label: 'Practice', href: '#features' },
-  { label: 'Community', href: '#about' },
-  { label: 'Pricing', href: '#pricing' }
-];
+
+type Lang = 'en' | 'fr';
 
 const reduceMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches ?? false;
 
-const TYPE_TEXT = 'Glad you flew in. A little French each day goes a long way. So, shall we begin?';
+const NAV = [
+  { href: '#course-path', en: 'Lessons', fr: 'Leçons' },
+  { href: '#features', en: 'Practice', fr: 'Pratique' },
+  { href: '#about', en: 'Community', fr: 'Communauté' },
+  { href: '#pricing', en: 'Pricing', fr: 'Tarifs' }
+];
 
-function CopyIcon() {
+const COPY = {
+  cta: { en: 'Start learning', fr: 'Commencer' },
+  kicker: {
+    en: "Allo, meet Pip,\nAllo's very own French-speaking parrot",
+    fr: "Allo, voici Pip,\nle perroquet francophone d'Allo"
+  },
+  headline: { en: 'Speak French with confidence.', fr: 'Parlez français avec confiance.' },
+  typed: {
+    en: 'Glad you flew in. A little French each day goes a long way. So, shall we begin?',
+    fr: "Content de vous voir. Un peu de français chaque jour porte loin. Alors, on commence ?"
+  },
+  pills: [
+    { en: 'Start my first lesson', fr: 'Commencer ma première leçon', href: '/signup' },
+    { en: 'Test my French level', fr: 'Tester mon niveau de français', href: '/signup' },
+    { en: 'Practice with Pip', fr: 'Pratiquer avec Pip', href: '/app' },
+    { en: 'See how it works', fr: 'Voir comment ça marche', href: '#features' }
+  ]
+};
+
+function LanguageToggle({ lang, setLang }: { lang: Lang; setLang: (value: Lang) => void }) {
   return (
-    <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-      <rect x="3.5" y="3.5" width="7" height="7" rx="1.5" stroke="currentColor" strokeWidth="1.2" />
-      <path d="M8.5 2.5H2.5a1 1 0 0 0-1 1v6" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
-    </svg>
+    <div className="hero-lang" role="group" aria-label="Language">
+      {(['en', 'fr'] as Lang[]).map((code) => (
+        <button
+          key={code}
+          type="button"
+          className={lang === code ? 'hero-lang-active' : ''}
+          aria-pressed={lang === code}
+          onClick={() => setLang(code)}
+        >{code.toUpperCase()}</button>
+      ))}
+    </div>
   );
 }
 
-function Navbar({ open, setOpen }: { open: boolean; setOpen: (value: boolean) => void }) {
+function Navbar({ open, setOpen, lang, setLang }: {
+  open: boolean; setOpen: (value: boolean) => void; lang: Lang; setLang: (value: Lang) => void;
+}) {
   const [scrolled, setScrolled] = useState(false);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const firstLinkRef = useRef<HTMLAnchorElement>(null);
@@ -54,12 +82,13 @@ function Navbar({ open, setOpen }: { open: boolean; setOpen: (value: boolean) =>
         </a>
 
         <div className="hero-nav-links">
-          {LINKS.map((link) => (
-            <a key={link.label} href={link.href}>{link.label}</a>
+          {NAV.map((link) => (
+            <a key={link.href} href={link.href}>{lang === 'fr' ? link.fr : link.en}</a>
           ))}
         </div>
 
-        <a href="/signup" className="hero-nav-cta">Start learning</a>
+        <LanguageToggle lang={lang} setLang={setLang} />
+        <a href="/signup" className="hero-nav-cta">{lang === 'fr' ? COPY.cta.fr : COPY.cta.en}</a>
 
         <button
           ref={toggleRef}
@@ -83,21 +112,21 @@ function Navbar({ open, setOpen }: { open: boolean; setOpen: (value: boolean) =>
         className={`mobile-menu md:hidden ${open ? 'mobile-menu-open' : ''}`}
         aria-hidden={!open}
       >
-        {LINKS.map((link, index) => (
+        {NAV.map((link, index) => (
           <a
-            key={link.label}
+            key={link.href}
             ref={index === 0 ? firstLinkRef : undefined}
             href={link.href}
             onClick={() => setOpen(false)}
             style={{ transitionDelay: open ? `${index * 60}ms` : '0ms' }}
-          >{link.label}</a>
+          >{lang === 'fr' ? link.fr : link.en}</a>
         ))}
         <a
           href="/signup"
           onClick={() => setOpen(false)}
-          style={{ transitionDelay: open ? `${LINKS.length * 60}ms` : '0ms' }}
+          style={{ transitionDelay: open ? `${NAV.length * 60}ms` : '0ms' }}
           className="mobile-menu-cta"
-        >Start learning</a>
+        >{lang === 'fr' ? COPY.cta.fr : COPY.cta.en}</a>
       </div>
     </>
   );
@@ -125,33 +154,22 @@ function SpeechBubble() {
   );
 }
 
-function ActionPills() {
+function ActionPills({ lang }: { lang: Lang }) {
   const [visible, setVisible] = useState(false);
   useEffect(() => {
     if (reduceMotion()) { setVisible(true); return; }
     const timer = window.setTimeout(() => setVisible(true), 400);
     return () => window.clearTimeout(timer);
   }, []);
-  const [copied, setCopied] = useState(false);
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(EMAIL);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1500);
-    } catch {
-      setCopied(false);
-    }
-  };
   return (
     <div className={`hero-actions ${visible ? 'hero-actions-in' : ''}`}>
-      <a href="/signup" className="pill pill-primary">Start my first lesson</a>
-      <a href="/signup" className="pill pill-quiet">Test my French level</a>
-      <a href="/app" className="pill pill-quiet">Practice with Pip</a>
-      <a href="#features" className="pill pill-quiet">See how it works</a>
-      <button type="button" onClick={copy} className="pill pill-email">
-        <span>Say bonjour: <span className="underline underline-offset-1">{EMAIL}</span>{copied ? ' copied' : ''}</span>
-        <CopyIcon />
-      </button>
+      {COPY.pills.map((pill) => (
+        <a
+          key={pill.en}
+          href={pill.href}
+          className={`pill ${pill.en === 'Start my first lesson' ? 'pill-primary' : 'pill-quiet'}`}
+        >{lang === 'fr' ? pill.fr : pill.en}</a>
+      ))}
     </div>
   );
 }
@@ -164,7 +182,19 @@ export default function App() {
   const seekWatchdog = useRef<number | undefined>(undefined);
   const [videoFailed, setVideoFailed] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const { displayed, done } = useTypewriter(TYPE_TEXT);
+  const [lang, setLang] = useState<Lang>(() =>
+    window.localStorage.getItem('allo-lang') === 'fr' ? 'fr' : 'en');
+  const typed = lang === 'fr' ? COPY.typed.fr : COPY.typed.en;
+  const { displayed, done } = useTypewriter(typed);
+
+  useEffect(() => {
+    document.documentElement.lang = lang;
+    window.localStorage.setItem('allo-lang', lang);
+    document.querySelectorAll<HTMLElement>('[data-fr]').forEach((element) => {
+      if (element.dataset.en === undefined) element.dataset.en = element.textContent ?? '';
+      element.textContent = lang === 'fr' ? (element.dataset.fr ?? '') : (element.dataset.en ?? '');
+    });
+  }, [lang]);
 
   useEffect(() => {
     document.documentElement.classList.toggle('hero-fallback', videoFailed);
@@ -208,7 +238,7 @@ export default function App() {
 
   return (
     <>
-      <Navbar open={menuOpen} setOpen={setMenuOpen} />
+      <Navbar open={menuOpen} setOpen={setMenuOpen} lang={lang} setLang={setLang} />
 
       <section className="hero relative flex h-screen flex-col justify-center overflow-hidden px-5 pb-12 pt-24 sm:px-8 md:px-10 max-md:justify-end">
         {!videoFailed ? (
@@ -237,19 +267,18 @@ export default function App() {
         <SpeechBubble />
 
         <div className="relative z-10 max-w-xl">
-          <p className="hero-kicker">
-            Allo, meet Pip,<br />
-            Allo's very own French-speaking parrot
+          <p className="hero-kicker" style={{ whiteSpace: 'pre-line' }}>
+            {lang === 'fr' ? COPY.kicker.fr : COPY.kicker.en}
           </p>
 
-          <h1 className="hero-h1">Speak French with confidence.</h1>
+          <h1 className="hero-h1">{lang === 'fr' ? COPY.headline.fr : COPY.headline.en}</h1>
 
           <p className="hero-type">
             {displayed}
             {!done && <span className="blink" />}
           </p>
 
-          <ActionPills />
+          <ActionPills lang={lang} />
         </div>
       </section>
     </>

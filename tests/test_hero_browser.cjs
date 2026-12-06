@@ -52,6 +52,29 @@ const URL = process.env.HERO_URL || 'http://127.0.0.1:8765/';
   assert.ok(navGeometry.gapLinksToCta >= 16, 'links and CTA must not overlap');
   assert.ok(navGeometry.linksCenterOffset <= 60, 'links sit centred in the nav');
 
+  const noEmail = await page.evaluate(() => !document.body.innerText.includes('hello@allo.example'));
+  assert.equal(noEmail, true, 'the email pill is removed');
+
+  await page.click('.hero-lang button:nth-child(2)');
+  await page.waitForTimeout(300);
+  const fr = await page.evaluate(() => ({
+    htmlLang: document.documentElement.lang,
+    headline: document.querySelector('.hero-h1').textContent,
+    footer: document.querySelector('.footer-col h3').textContent
+  }));
+  assert.equal(fr.htmlLang, 'fr', 'switching to French sets the document language');
+  assert.equal(fr.headline, 'Parlez français avec confiance.');
+  assert.equal(fr.footer, 'Produit');
+
+  await page.click('.hero-lang button:nth-child(1)');
+  await page.waitForTimeout(300);
+  const en = await page.evaluate(() => ({
+    htmlLang: document.documentElement.lang,
+    headline: document.querySelector('.hero-h1').textContent
+  }));
+  assert.equal(en.htmlLang, 'en', 'switching back restores English');
+  assert.equal(en.headline, 'Speak French with confidence.');
+
   const anchorsResolve = await page.evaluate(() =>
     [...document.querySelectorAll('nav a[href^="#"]')].every(a => !!document.querySelector(a.getAttribute('href'))));
   assert.equal(anchorsResolve, true, 'all nav anchors must resolve');
