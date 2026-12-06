@@ -26,6 +26,7 @@
 
     <!-- Two-scene hero art: one inline symbol bank, no external image requests. -->
     <svg class="hero-art-defs" aria-hidden="true" focusable="false" width="0" height="0">
+      <symbol id="art-cloud" viewBox="0 0 300 80"><path fill="#DCD7C7" d="M0 79c14-3 26-3 38-10-4-16 10-30 30-26 6-22 42-34 62-16 16-12 42-6 50 14 10-2 18 2 22 8 24 22 66 26 98 30z"/></symbol>
       <symbol id="art-boat" viewBox="0 0 420 300">
         <path d="M35 185h350l-55 70H90z" fill="#FBF8F3" stroke="#191512" stroke-width="4" stroke-linejoin="round"/>
         <path d="M35 185 210 118l175 67M210 118v137" fill="none" stroke="#191512" stroke-width="3.5" stroke-linejoin="round"/>
@@ -118,46 +119,44 @@
 
     <main id="main">
 
-    <header class="hero">
-        <div class="container hero-grid">
-            <div class="hero-copy">
-                <h1 class="hero-title enter" style="--d:0">Speak French with confidence.</h1>
+    <header class="frame" id="frame">
+        <div id="scene">
+            <svg class="spr" id="cloudA" viewBox="0 0 300 80" aria-hidden="true"><use href="#art-cloud"/></svg>
+            <svg class="w" id="wBack" aria-hidden="true"></svg>
 
-                <p class="hero-lede enter" style="--d:1">
-                    Allo gives you A1–B2 practice paths, an AI tutor for every question,
-                    and review sessions that bring words back right before you forget them.
-                </p>
-
-                <div class="hero-actions enter" style="--d:2">
-                    <a href="/signup" class="btn btn-solid btn-lg">Start learning free</a>
-                    <a href="#features" class="btn btn-outline btn-lg">See what&rsquo;s inside</a>
-                </div>
-
-                <p class="hero-note enter" style="--d:3">Free to start. No credit card.</p>
+            <div class="t1" id="t1">
+                <p class="eb">Bonjour</p>
+                <h1 id="h1">Speak French with confidence.</h1>
+                <a class="pill" href="/signup">Start learning free</a>
             </div>
 
-            <div class="hero-visual enter" style="--d:2">
-                <div class="hero-stage">
-                    <div class="mascot-wrap">
-                        <img class="hero-mascot" src="/static/mascot.svg" alt="Pip, the Allo parrot" width="240" height="260">
-                        <span class="hero-greet" aria-hidden="true">Allo!</span>
-                    </div>
-                    <div class="tutor-window" aria-hidden="true">
-                        <div class="win-bar"><span class="win-title">Allo tutor</span></div>
-                        <div class="chat">
-                            <p class="msg msg-user">Pourquoi « je suis allée » et pas « allé » ?</p>
-                            <p class="msg msg-bot">Avec <em>être</em>, the participle agrees with the subject. You&rsquo;re female, so it&rsquo;s <strong>allée</strong>.</p>
-                        </div>
-                        <div class="win-foot">
-                            <span class="progress"><span style="width:62%"></span></span>
-                            <span class="win-level">A1</span>
-                            <span class="win-foot-label">Les salutations</span>
-                        </div>
-                    </div>
-                </div>
+            <svg class="spr" id="boat" viewBox="0 0 420 300" aria-hidden="true"><use href="#art-boat"/></svg>
+            <svg class="w" id="wFront" aria-hidden="true"></svg>
+
+            <svg class="spr" id="island" viewBox="0 0 560 360" aria-hidden="true"><use href="#art-island"/></svg>
+            <svg class="spr" id="pip" viewBox="0 0 158 256" aria-hidden="true"><use href="#art-pip"/></svg>
+            <svg class="spr" id="books" viewBox="0 0 220 180" aria-hidden="true"><use href="#art-books"/></svg>
+            <svg class="spr" id="frondsL" viewBox="0 0 420 220" aria-hidden="true"><use href="#art-fronds-l"/></svg>
+            <svg class="spr" id="frondsR" viewBox="0 0 420 220" aria-hidden="true"><use href="#art-fronds-r"/></svg>
+
+            <div class="t2" id="t2">
+                <h2 id="h2">Your French starts with bonjour.</h2>
+                <p id="p2">Pick a path, meet Pip, and say allo.</p>
+                <span class="btnw" id="btn2">
+                    <i class="tick a" aria-hidden="true"></i>
+                    <i class="tick b" aria-hidden="true"></i>
+                    <i class="tick c" aria-hidden="true"></i>
+                    <a class="pill" href="/signup">Create free account</a>
+                </span>
             </div>
         </div>
+
+        <button class="pill go-cue" type="button" data-go="1">Meet Pip</button>
+        <canvas id="shade" width="64" height="36" aria-hidden="true"></canvas>
     </header>
+
+    <div id="ping" aria-hidden="true"></div>
+    <div id="cur" aria-hidden="true"></div>
 
     <section class="section features" id="features">
         <div class="container">
