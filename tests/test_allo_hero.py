@@ -28,3 +28,31 @@ def test_hero_markup_and_copy():
     assert "mix-blend-mode: multiply" in css
     for banned in ("Goudy", "Open Sans", "Josefin", "linear-gradient"):
         assert banned not in css, banned
+
+
+def test_motion_constants_and_helpers():
+    js = Path("static/landing.js").read_text(encoding="utf-8")
+    for token in ("const LAY =", "const BACK =", "const FRONT =", "function yAt",
+                  "const seg =", "const io =", "const out =", "const back =",
+                  "DUR = 2100", "deltaY > 8", "1200", "function render(now)",
+                  "requestAnimationFrame", "__alloHeroState",
+                  "(hover: hover) and (pointer: fine)"):
+        assert token in js, token
+    for value in ("w: 1600", "h: 900", "w: 800", "h: 1500", "y0: 748", "y1: 272",
+                  "y0: 1300", "y1: 430", "gap0: 1", "gap1: .6", "gap1: .7"):
+        assert value in js, value
+    assert js.count("{dy:") == 9, "BACK + FRONT must total nine wave layers"
+
+
+def test_trigger_and_scroll_contract():
+    js = Path("static/landing.js").read_text(encoding="utf-8")
+    assert "data-go" in js and "go(1)" in js and "go(0)" in js
+    assert "preventDefault" in js
+    assert "wheelLocked" in js and "p === 1" in js
+    assert "prefers-reduced-motion" in js
+
+
+def test_reduced_motion_values():
+    js = Path("static/landing.js").read_text(encoding="utf-8")
+    assert "DUR = 1" in js
+    assert "t = 0" in js
