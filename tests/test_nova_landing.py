@@ -28,3 +28,17 @@ def test_pip_scene_constants():
     for value in ("0.38", "0.45", "1.5, 1.42, 1.3", "1.22, 1.12, 0.92",
                   "1.7, 1.6, 1.7", "-2.22", "196, 262", "316, 252"):
         assert value in js, value
+
+
+def test_camera_motion_and_fallback():
+    js = Path("static/pip-3d.js").read_text(encoding="utf-8")
+    for token in ("scrollY / window.innerHeight", "11.6", "6.9", "1.95",
+                  "1.55", "requestAnimationFrame", "pointermove", "0.45",
+                  "fallback", "mascot.svg", "webglcontextlost"):
+        assert token in js, token
+
+
+def test_reduced_motion_in_3d():
+    js = Path("static/pip-3d.js").read_text(encoding="utf-8")
+    assert "prefers-reduced-motion" in js
+    assert "reduced" in js

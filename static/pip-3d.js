@@ -7,7 +7,28 @@ import { RoomEnvironment } from './vendor/three/addons/environments/RoomEnvironm
 const canvas = document.getElementById('pipCanvas');
 if (!canvas) throw new Error('pipCanvas is missing');
 
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+function showFallback() {
+  document.documentElement.classList.add('pip-fallback');
+  let image = document.getElementById('pipFallback');
+  if (!image) {
+    image = document.createElement('img');
+    image.id = 'pipFallback';
+    image.src = '/static/mascot.svg';
+    image.alt = '';
+    image.setAttribute('aria-hidden', 'true');
+    document.body.prepend(image);
+  }
+}
+
+let renderer = null;
+try {
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+} catch (error) {
+  showFallback();
+}
+canvas.addEventListener('webglcontextlost', (event) => { event.preventDefault(); showFallback(); });
+
+if (renderer) {
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -67,10 +88,11 @@ faceCanvas.width = 512;
 faceCanvas.height = 512;
 const faceCtx = faceCanvas.getContext('2d');
 
-function drawFace(faceCtx, quote) {
+function drawFace(faceCtx, quote, blink = 1, alpha = 1) {
   faceCtx.fillStyle = '#0a0a0a';
   faceCtx.fillRect(0, 0, 512, 512);
   faceCtx.save();
+  faceCtx.globalAlpha = alpha;
   faceCtx.fillStyle = '#ffffff';
   faceCtx.shadowColor = '#ffffff';
   faceCtx.shadowBlur = 18;
@@ -81,10 +103,10 @@ function drawFace(faceCtx, quote) {
     faceCtx.fillText('\u201c', 256, 400);
   } else {
     faceCtx.beginPath();
-    faceCtx.ellipse(196, 262, 30, 38, 0, 0, Math.PI * 2);
+    faceCtx.ellipse(196, 262, 30, 38 * blink, 0, 0, Math.PI * 2);
     faceCtx.fill();
     faceCtx.beginPath();
-    faceCtx.ellipse(316, 252, 30, 38, 0, 0, Math.PI * 2);
+    faceCtx.ellipse(316, 252, 30, 38 * blink, 0, 0, Math.PI * 2);
     faceCtx.fill();
   }
   faceCtx.restore();
@@ -307,7 +329,85 @@ function onResize() {
 }
 window.addEventListener('resize', onResize);
 
-(function loop() {
+const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches ?? false;
+const STATES = [
+  { z: 11.6, y: 1.1, look: 0.55, yaw: -0.42, hyaw: -0.6, pitch: 0.16, roll: 0.22 },
+  { z: 6.9, y: 1.95, look: 1.72, yaw: -0.2, hyaw: -0.06, pitch: 0.04, roll: 0 },
+  { z: 6.9, y: 1.95, look: 1.72, yaw: -0.2, hyaw: -0.06, pitch: 0.04, roll: 0 }
+];
+const easeInOut = (k) => k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+const clamp01 = (v) => Math.max(0, Math.min(1, v));
+let targetP = 0, smoothP = 0;
+
+function readScroll() {
+  if (!reduced) targetP = Math.max(0, Math.min(2, window.scrollY / window.innerHeight));
+}
+window.addEventListener('scroll', readScroll, { passive: true });
+readScroll();
+
+let pointerX = 0, pointerY = 0, targetX = 0, targetY = 0;
+if (!reduced) window.addEventListener('pointermove', (event) => {
+  targetX = (event.clientX / window.innerWidth) * 2 - 1;
+  targetY = (event.clientY / window.innerHeight) * 2 - 1;
+}, { passive: true });
+
+let quoteMode = false, faceMode = 'eyes', faceAlpha = 1, pendingFace = 'eyes';
+let nextBlink = 2.5, blinkStart = -1, faceDirty = true;
+
+function render(now) {
+  const t = now / 1000;
+  if (!reduced) {
+    smoothP += (targetP - smoothP) * 0.08;
+    pointerX += (targetX - pointerX) * 0.06;
+    pointerY += (targetY - pointerY) * 0.06;
+  } else {
+    smoothP = 0; pointerX = 0; pointerY = 0;
+  }
+
+  const index = Math.min(1, Math.floor(smoothP));
+  const k = easeInOut(clamp01(smoothP - index));
+  const a = STATES[index], b = STATES[index + 1];
+  const mix = (x, y) => x + (y - x) * k;
+  const scale = window.innerWidth < 900 ? 1.25 : 1;
+  camera.position.set(pointerX * 0.25, mix(a.y, b.y) - pointerY * 0.1, mix(a.z, b.z) * scale);
+  camera.lookAt(0, mix(a.look, b.look), 0);
+
+  built.body.rotation.y = mix(a.yaw, b.yaw) + pointerX * 0.12;
+  built.body.position.y = reduced ? 0 : Math.sin(1.4 * t) * 0.02;
+  built.headPivot.rotation.y = mix(a.hyaw, b.hyaw) + pointerX * 0.45;
+  built.headPivot.rotation.x = mix(a.pitch, b.pitch) + (reduced ? 0 : Math.sin(0.9 * t) * 0.02) + pointerY * 0.18;
+  built.headPivot.rotation.z = mix(a.roll, b.roll) + (reduced ? 0 : Math.sin(0.7 * t) * 0.02);
+  built.arms.forEach(({ side, shoulder, forearm }) => {
+    shoulder.rotation.x = reduced ? 0 : Math.sin(1.4 * t + side) * 0.05;
+    forearm.rotation.x = -0.35 + (reduced ? 0 : Math.sin(1.4 * t + side) * 0.06);
+  });
+
+  const wantQuote = smoothP > 1.55;
+  if (wantQuote !== quoteMode) {
+    quoteMode = wantQuote;
+    pendingFace = quoteMode ? 'quote' : 'eyes';
+    faceAlpha = 0;
+  }
+  let blink = 1;
+  if (!reduced) {
+    if (blinkStart >= 0) {
+      const elapsed = t - blinkStart;
+      if (elapsed >= 0.18) { blinkStart = -1; nextBlink = t + 2.5 + Math.random() * 3; faceDirty = true; }
+      else { blink = 1 - 0.9 * Math.sin((elapsed / 0.18) * Math.PI); faceDirty = true; }
+    } else if (t > nextBlink) { blinkStart = t; faceDirty = true; }
+  }
+  if (faceAlpha < 1) { faceAlpha = Math.min(1, faceAlpha + 0.05); faceDirty = true; }
+  if (faceDirty || faceMode !== pendingFace) {
+    faceMode = pendingFace;
+    drawFace(faceCtx, faceMode === 'quote', blink, faceAlpha);
+    faceTexture.needsUpdate = true;
+    faceDirty = false;
+  }
+
+  const fade = 1 - clamp01((smoothP - 1.6) / 0.4);
+  Object.values(materials).forEach((material) => { material.transparent = true; material.opacity = fade; });
   renderer.render(scene, camera);
-  requestAnimationFrame(loop);
-})();
+  requestAnimationFrame(render);
+}
+requestAnimationFrame(render);
+}

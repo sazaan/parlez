@@ -28,6 +28,12 @@
 }
 main#main { position: relative; z-index: 1; }
 
+html.pip-fallback #pipCanvas { display: none; }
+#pipFallback {
+    position: fixed; right: 8%; bottom: 0; height: 70vh;
+    width: auto; z-index: 0; pointer-events: none;
+}
+
 :root {
     --bg: #FFFFFF;
     --bg-soft: #F7F6F4;
