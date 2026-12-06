@@ -176,7 +176,7 @@
         const goalPct = Math.min(100, Math.round((learnGoal.todayXp / Math.max(1, learnGoal.dailyGoal)) * 100));
         let html = `<div class="learn-home">
             <div class="learn-greeting">
-                <div class="learn-greeting-text"><span class="eyebrow">✦ ${greeting}${name ? `, ${h(name)}` : ''}</span>
+                <div class="learn-greeting-text"><span class="eyebrow">${greeting}${name ? `, ${h(name)}` : ''}</span>
                     <h2>${greeting}${name ? `, ${h(name)}` : ''}.</h2>
                     <p>${done.size ? 'Your streak is alive. A few minutes of French today?' : 'Your first lesson is waiting. One small step at a time.'}</p></div>
                 <div class="learn-greeting-pip-wrap"><img class="learn-greeting-pip" src="/static/mascot.svg" alt="" aria-hidden="true"><span class="learn-greeting-bubble">Allo!</span></div>
@@ -234,7 +234,7 @@
                     lesson.skillTags?.includes('exam') ? alloIcon('target') : alloIcon('book')) : alloIcon('lock');
                 html += `<button class="path-node ${complete ? 'done' : ''} ${current ? 'current' : ''} ${unlocked ? '' : 'locked'}" data-action="learn-start" data-level="${h(data.level)}" data-id="${h(lesson.id)}" ${unlocked ? '' : 'disabled aria-disabled="true"'}>
                     <span class="path-node-icon" aria-hidden="true">${icon}</span>
-                    <span><strong>${h(lesson.title)}</strong><small>Stage ${globalIndex + 1}/${allLessons.length} · ${h(lesson.estimatedMinutes || 10)} min${stars ? ` · ${'★'.repeat(stars)}` : ''}</small></span>
+                    <span class="path-node-copy"><strong>${h(lesson.title)}</strong><small>Stage ${globalIndex + 1}/${allLessons.length} · ${h(lesson.estimatedMinutes || 10)} min${stars ? ` · ${'★'.repeat(stars)}` : ''}</small></span>
                     <span class="path-node-status">${complete ? `${'★'.repeat(stars) || '✓'} Passed` : unlocked ? current ? 'Start' : 'Next' : 'Locked'}</span>
                 </button>`;
             }
@@ -975,13 +975,11 @@
         overlay.setAttribute('role', 'dialog');
         overlay.setAttribute('aria-modal', 'true');
         overlay.innerHTML = `<div class="levelup-card">
-            <div class="levelup-rays" aria-hidden="true"></div>
             <p class="session-kicker">Checkpoint complete</p>
-            <h2 class="levelup-title">LEVEL UP!</h2>
+            <h2 class="levelup-title">Level up</h2>
             <div class="levelup-stairs" aria-hidden="true">
                 <span class="step step-3"></span><span class="step step-2"></span><span class="step step-1"></span>
                 <img src="/static/mascot.svg" alt="" class="levelup-mascot">
-                <span class="sparkle s1">✦</span><span class="sparkle s2">✦</span><span class="sparkle s3">✦</span>
             </div>
             <div class="levelup-levels">
                 <span class="level-chip old">${h(current)}</span>
