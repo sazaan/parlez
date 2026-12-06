@@ -148,4 +148,4 @@ def test_asset_caches_bumped_for_cleanup():
                            ("learn.css", "4"), ("allo-polish.css", "4"),
                            ("app.js", "12"), ("learn.js", "4")):
         assert f"/static/{asset}?v={version}" in html, asset
-    assert "const CACHE = 'allo-v6'" in read(SW)
+    assert "const CACHE = 'allo-v7'" in read(SW)

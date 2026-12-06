@@ -73,3 +73,12 @@ def test_reduced_motion_behavior():
     js = Path("static/landing.js").read_text(encoding="utf-8")
     assert "prefers-reduced-motion" in js
     assert "typePrompt" in js and "autoAdvance" in js
+
+
+def test_cache_bump_nova():
+    html = Path("static/landing.html").read_text(encoding="utf-8")
+    assert "/static/landing.css?v=7" in html
+    assert "/static/landing.js?v=7" in html
+    assert "/static/pip-3d.js?v=1" in html
+    assert "const CACHE = 'allo-v7'" in Path("static/sw.js").read_text(encoding="utf-8")
+    assert 'id="frame"' not in html and "hero-art-defs" not in html
