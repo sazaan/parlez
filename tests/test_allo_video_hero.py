@@ -38,3 +38,14 @@ def test_hero_copy_and_interactions():
     for token in ("--font-heading", "--font-body", "@keyframes float", "@keyframes blink",
                   "filter: blur(4px)"):
         assert token in css, token
+
+
+def test_lower_sections_restyled():
+    html = Path("frontend/index.html").read_text(encoding="utf-8")
+    for needle in ('id="features"', 'id="about"', 'id="course-path"', 'id="pricing"',
+                   "Speak French", "Your personal path to French fluency",
+                   "AI-powered French tutor", "Free to start", "Terms of Service"):
+        assert needle in html, needle
+    css = Path("frontend/src/index.css").read_text(encoding="utf-8")
+    for token in ("#7C2D3F", "#C0934A", "#FDFBF7", "#1D1815"):
+        assert token in css, token

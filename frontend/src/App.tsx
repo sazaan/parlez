@@ -18,9 +18,16 @@ function CopyIcon() {
 }
 
 function Navbar({ open, setOpen }: { open: boolean; setOpen: (value: boolean) => void }) {
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > window.innerHeight * 0.7);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
   return (
     <>
-      <nav className="fixed inset-x-0 top-0 z-10 flex items-center justify-between px-5 py-4 text-white sm:px-8 sm:py-5">
+      <nav className={`fixed inset-x-0 top-0 z-10 flex items-center justify-between px-5 py-4 text-white sm:px-8 sm:py-5 ${scrolled ? 'nav-solid' : ''}`}>
         <a href="/" className="flex items-center gap-3" style={{ fontFamily: 'var(--font-heading)' }}>
           <span className="text-[21px] tracking-tight sm:text-[26px]">Allo</span>
           <span className="select-none text-[25px] text-white sm:text-[30px]" style={{ letterSpacing: '-0.02em' }}>❦</span>

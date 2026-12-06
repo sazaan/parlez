@@ -34,3 +34,97 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .float, .blink { animation: none !important; }
 }
+
+/* Lower landing sections — same Allo palette as the hero. */
+:root {
+  --wine: #7C2D3F;
+  --wine-deep: #5E2130;
+  --gold: #C0934A;
+  --gold-soft: #E9CD97;
+  --cream: #FDFBF7;
+  --ink: #1D1815;
+}
+
+body { background: var(--cream); color: var(--ink); }
+main#main { position: relative; z-index: 1; background: var(--cream); }
+nav.nav-solid {
+  background: rgba(253,251,247,.92);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid rgba(29,24,21,.1);
+}
+nav.nav-solid a, nav.nav-solid span { color: var(--ink) !important; }
+.container { width: min(1120px, 92%); margin: 0 auto; }
+.section { padding: clamp(64px, 10vw, 112px) 0; }
+.section-head { margin-bottom: 40px; }
+.section-head h2, .about h2, .cta h2 {
+  color: var(--wine); font-size: clamp(28px, 4vw, 44px);
+  line-height: 1.15; font-weight: 600; letter-spacing: -.02em;
+}
+.section-head p { margin-top: 12px; color: var(--ink); opacity: .7; }
+
+.feature-list {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px; list-style: none;
+}
+.feature-list li {
+  background: #fff; border: 1px solid rgba(29,24,21,.12);
+  border-radius: 18px; padding: 24px;
+}
+.feature-list h3 { color: var(--wine); font-size: 20px; font-weight: 600; }
+.feature-list p { margin-top: 8px; line-height: 1.6; opacity: .8; }
+
+.about-grid { display: grid; grid-template-columns: 1.2fr .8fr; gap: 48px; align-items: start; }
+.about-copy p { margin-top: 16px; line-height: 1.7; }
+.about-copy .speak-line { color: var(--wine); font-weight: 600; }
+.text-link { display: inline-block; margin-top: 24px; color: var(--wine); text-decoration: underline; text-underline-offset: 3px; }
+.levels { background: #fff; border: 1px solid rgba(29,24,21,.12); border-radius: 18px; padding: 24px; }
+.levels-label { color: var(--wine); font-weight: 600; }
+.levels-row { display: flex; gap: 12px; margin: 16px 0; list-style: none; }
+.levels-row li {
+  display: grid; place-items: center; width: 56px; height: 56px;
+  border: 1px solid var(--gold); border-radius: 12px; color: var(--wine-deep); font-weight: 600;
+}
+.levels-note { font-size: 14px; opacity: .7; line-height: 1.6; }
+
+.price-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+.price-card {
+  background: #fff; border: 1px solid rgba(29,24,21,.12);
+  border-radius: 20px; padding: 28px;
+}
+.price-card h3 { color: var(--wine); font-size: 24px; font-weight: 600; }
+.price-value { margin: 12px 0 20px; font-size: 32px; font-weight: 600; }
+.price-value span { font-size: 16px; opacity: .6; }
+.price-card ul { list-style: none; margin-bottom: 24px; }
+.price-card li { padding: 8px 0; border-bottom: 1px solid rgba(29,24,21,.08); }
+.price-fine { margin-top: 20px; font-size: 14px; opacity: .7; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 999px; padding: 10px 20px; font-weight: 600;
+  transition: opacity .2s ease, background-color .2s ease;
+}
+.btn:hover { opacity: .8; }
+.btn-solid { background: var(--wine); color: #fff; }
+.btn-outline { border: 1px solid var(--wine); color: var(--wine); }
+.btn-gold { background: var(--gold); color: var(--ink); }
+.btn-block { width: 100%; }
+.btn-lg { padding: 14px 32px; }
+
+.cta { background: var(--wine); color: #fff; padding: 96px 0; text-align: center; }
+.cta h2 { color: #fff; }
+.cta p { margin: 12px 0 28px; color: var(--gold-soft); }
+
+.footer { background: var(--ink); color: #fff; padding: 56px 0 40px; }
+.footer a { opacity: .8; }
+.footer a:hover { opacity: 1; }
+.footer-inner { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 32px; }
+.footer-links { display: flex; flex-wrap: wrap; gap: 16px; }
+.footer-name { font-weight: 600; }
+.footer-fine, .footer-details { margin-top: 24px; font-size: 13px; opacity: .7; }
+.footer-details summary { cursor: pointer; }
+.footer-details-body { margin-top: 12px; display: grid; gap: 8px; }
+
+@media (max-width: 900px) {
+  .about-grid, .price-grid { grid-template-columns: 1fr; }
+  .footer-inner { flex-direction: column; }
+}
