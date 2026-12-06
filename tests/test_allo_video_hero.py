@@ -91,6 +91,10 @@ def test_fallback_contrast_and_nav_links():
     assert "\u2766" not in app  # no fleuron glyph
     assert "/static/logo.svg" in app  # brand mark instead
     assert "Speak French with confidence." in app  # real headline in the hero
+    assert "hero-copy" in app  # copy block is targetable for composition
+    css2 = css
+    assert "@media (min-width: 1280px)" in css2
+    assert ".hero-copy { margin-left: auto; margin-right: auto; }" in css2  # copy centers beside Pip
     for dead in ("#lessons", "#practice", "#community"):
         assert dead not in app, dead
     for live in ("#course-path", "#features", "#about", "#pricing"):

@@ -266,7 +266,7 @@ export default function App() {
 
         <SpeechBubble />
 
-        <div className="relative z-10 max-w-xl">
+        <div className="hero-copy relative z-10 max-w-xl">
           <p className="hero-kicker" style={{ whiteSpace: 'pre-line' }}>
             {lang === 'fr' ? COPY.kicker.fr : COPY.kicker.en}
           </p>

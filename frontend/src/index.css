@@ -142,9 +142,18 @@ section.hero { background: var(--wine-deep); color: #fff; }
 .hero-fallback section.hero { background: var(--cream); color: var(--ink); }
 
 .hero-pip {
-  position: fixed; right: 3vw; top: 50%; z-index: 0;
+  position: fixed; right: 4vw; top: 50%; z-index: 0;
   transform: translateY(-50%);
   height: 46vh; max-height: 46vh; width: auto;
+}
+
+/* Desktop: copy centres beside Pip so the two read as one scene,
+   with breathing room left and right. */
+@media (min-width: 768px) and (max-width: 1279px) {
+  .hero-copy { max-width: min(576px, 54vw); margin-left: clamp(0px, 6vw, 72px); }
+}
+@media (min-width: 1280px) {
+  .hero-copy { margin-left: auto; margin-right: auto; }
 }
 
 .hero-bubble {

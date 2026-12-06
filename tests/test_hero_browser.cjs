@@ -52,6 +52,20 @@ const URL = process.env.HERO_URL || 'http://127.0.0.1:8765/';
   assert.ok(navGeometry.gapLinksToCta >= 16, 'links and CTA must not overlap');
   assert.ok(navGeometry.linksCenterOffset <= 60, 'links sit centred in the nav');
 
+  const proximity = await page.evaluate(() => {
+    const copy = document.querySelector('.hero-copy').getBoundingClientRect();
+    const pip = document.querySelector('.hero-pip').getBoundingClientRect();
+    return {
+      gap: Math.round(pip.left - copy.right),
+      copyLeft: Math.round(copy.left),
+      pipRightGap: Math.round(window.innerWidth - pip.right)
+    };
+  });
+  assert.ok(proximity.gap >= 40 && proximity.gap <= 300,
+    `hero copy and Pip should sit close, gap is ${proximity.gap}px`);
+  assert.ok(proximity.copyLeft >= 80, 'text keeps a gap from the left edge');
+  assert.ok(proximity.pipRightGap >= 24, 'Pip keeps a gap from the right edge');
+
   const noEmail = await page.evaluate(() => !document.body.innerText.includes('hello@allo.example'));
   assert.equal(noEmail, true, 'the email pill is removed');
 
