@@ -1018,7 +1018,7 @@ body { font-family: 'Manrope', sans-serif; }
 @keyframes cue-bob { 50% { transform: translateY(4px); } }
 .bottom-rule { position: absolute; left: 50%; right: 0; bottom: 14%; height: 1px; background: var(--grid); }
 
-.tab-strip { position: absolute; left: var(--col); right: 0; top: 100px; height: 74px; display: flex; overflow: hidden; }
+.tab-strip { position: absolute; left: var(--col); right: 0; top: 100px; height: 74px; display: flex; overflow: hidden; transition: transform .9s cubic-bezier(.65,0,.2,1); }
 .tab {
     flex: 0 0 33vw; height: 74px; display: flex; align-items: center; gap: 16px;
     border: 0; border-bottom: 1px solid var(--grid); background: transparent;
@@ -1026,6 +1026,7 @@ body { font-family: 'Manrope', sans-serif; }
     transition: transform .9s cubic-bezier(.65, 0, .2, 1), color .3s;
 }
 .tab.active { color: var(--ink); outline: 1px solid var(--ink); outline-offset: -1px; }
+.tab.active:focus-visible { outline: 2px solid var(--wine); outline-offset: 3px; }
 .tab.active::before, .tab.active::after { content: ''; position: absolute; width: 7px; height: 7px; border: 1px solid var(--ink); }
 .tab.active::before { left: 2px; top: 2px; border-width: 1px 0 0 1px; }
 .tab.active::after { right: 2px; bottom: 2px; border-width: 0 1px 1px 0; }
@@ -1049,7 +1050,8 @@ body { font-family: 'Manrope', sans-serif; }
 .review-arrows { position: absolute; left: var(--col); bottom: 8%; display: flex; gap: 12px; }
 .review-arrows button { width: 44px; height: 44px; border: 1px solid var(--ink); background: transparent; font-size: 20px; cursor: pointer; }
 .review-ghost { position: absolute; left: 86%; top: 26%; width: 20vw; font-size: clamp(20px, 2.3vw, 40px); line-height: 1.19; color: rgba(20, 20, 20, .1); }
-.cta { min-height: 30vh; background: var(--paper); }
+.cta { min-height: 30vh; background: var(--paper); color: var(--ink); }
+.cta p { color: var(--dim); }
 
 .rv { opacity: 0; transform: translateY(26px); transition: opacity 1s cubic-bezier(.2, .7, .2, 1) calc(var(--i, 0) * 1s), transform 1s cubic-bezier(.2, .7, .2, 1) calc(var(--i, 0) * 1s); }
 .rv.in { opacity: 1; transform: none; }
@@ -1064,7 +1066,8 @@ body { font-family: 'Manrope', sans-serif; }
     .intro-copy, .product-copy, .review-body, .review-strip { left: 16px; right: 16px; }
     .intro-sub { position: static; left: auto; bottom: auto; width: auto; margin-top: 16px; }
     .headline { font-size: clamp(32px, 9vw, 44px); }
-    .prompt-frame, .prompt-tab { background: rgba(239,236,230,.96); }
+    .headline-line { background: rgba(239,236,230,.96); }
+    .prompt-frame, .prompt-tab, .prompt-next { background: rgba(239,236,230,.96); }
     .scroll-cue { right: 16px; }
     .eyebrow, .intro-sub, .intro-note, .product-headline .boxed, .review-body blockquote, .try-link {
         background: rgba(239,236,230,.88);

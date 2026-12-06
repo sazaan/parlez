@@ -119,7 +119,7 @@
         activeTab = index;
         tabs.forEach((tab, i) => {
             tab.classList.toggle('active', i === index);
-            tab.setAttribute('aria-selected', String(i === index));
+            tab.setAttribute('aria-pressed', String(i === index));
         });
         if (tabStrip) {
             tabStrip.style.transform = `translateX(-${index * 33}vw)`;
@@ -212,10 +212,4 @@
         }, { threshold: 0.15 });
         revealItems.forEach((item) => revealObserver.observe(item));
     }
-
-    // Stop the typing loop when the tab is hidden.
-    document.addEventListener('visibilitychange', () => {
-        if (document.hidden) window.clearTimeout(typingTimer);
-        else if (!prefersReducedMotion && typed && !charIndex) typePrompt();
-    });
 })();

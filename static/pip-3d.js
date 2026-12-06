@@ -7,7 +7,9 @@ import { RoomEnvironment } from './vendor/three/addons/environments/RoomEnvironm
 const canvas = document.getElementById('pipCanvas');
 if (!canvas) throw new Error('pipCanvas is missing');
 
+let contextLost = false;
 function showFallback() {
+  contextLost = true;
   document.documentElement.classList.add('pip-fallback');
   let image = document.getElementById('pipFallback');
   if (!image) {
@@ -218,8 +220,11 @@ function createPip() {
   const headPivot = new THREE.Group();
   headPivot.position.y = 0.78;
   body.add(headPivot);
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.24, 0.18, 20), materials.joints);
+  neck.position.y = 0.14;
+  body.add(neck);
   const head = new THREE.Group();
-  head.position.y = 0.78;
+  head.position.y = 0;
   headPivot.add(head);
 
   const skull = box(1.5, 1.42, 1.3, 0.2, materials.wine);
@@ -276,10 +281,10 @@ function createPip() {
     shoulder.position.set(side * 0.7, 0.05, 0);
     body.add(shoulder);
     const upper = box(0.26, 0.52, 0.3, 0.1, materials.wine);
-    upper.position.set(side * 0.8, -0.25, 0);
+    upper.position.set(0, -0.25, 0);
     shoulder.add(upper);
     const elbow = sphere(0.13, materials.joints);
-    elbow.position.set(side * 0.1, -0.5, 0);
+    elbow.position.set(0, -0.5, 0);
     upper.add(elbow);
     const forearm = new THREE.Group();
     forearm.position.y = -0.06;
@@ -406,7 +411,7 @@ function render(now) {
 
   const fade = 1 - clamp01((smoothP - 1.6) / 0.4);
   Object.values(materials).forEach((material) => { material.transparent = true; material.opacity = fade; });
-  renderer.render(scene, camera);
+  if (fade > 0 && !contextLost) renderer.render(scene, camera);
   requestAnimationFrame(render);
 }
 requestAnimationFrame(render);

@@ -65,7 +65,7 @@ def test_page_structure():
 def test_interactive_controls():
     js = Path("static/landing.js").read_text(encoding="utf-8")
     for token in ("topBar", "tabStrip", "railLabel", "IntersectionObserver",
-                  "querySelectorAll('[data-review=", "aria-selected", "visibility"):
+                  "querySelectorAll('[data-review=", "aria-pressed", "visibility"):
         assert token in js, token
 
 
@@ -82,3 +82,27 @@ def test_cache_bump_nova():
     assert "/static/pip-3d.js?v=1" in html
     assert "const CACHE = 'allo-v7'" in Path("static/sw.js").read_text(encoding="utf-8")
     assert 'id="frame"' not in html and "hero-art-defs" not in html
+
+
+def test_cta_contrast_and_pip_assembly():
+    css = Path("static/landing.css").read_text(encoding="utf-8")
+    assert ".cta { min-height: 30vh; background: var(--paper); color: var(--ink); }" in css
+    assert ".cta p { color: var(--dim); }" in css
+    js = Path("static/pip-3d.js").read_text(encoding="utf-8")
+    assert "head.position.y = 0;" in js
+    assert "CylinderGeometry(0.2, 0.24, 0.18" in js
+    assert "upper.position.set(0, -0.25, 0)" in js
+    assert "elbow.position.set(0, -0.5, 0)" in js
+
+
+def test_behavior_review_fixes():
+    css = Path("static/landing.css").read_text(encoding="utf-8")
+    strip = css.split(".tab-strip {")[1].split("}")[0]
+    assert "transition: transform .9s cubic-bezier(.65,0,.2,1)" in strip
+    assert ".tab.active:focus-visible" in css
+    assert ".prompt-frame, .prompt-tab, .prompt-next { background: rgba(239,236,230,.96)" in css
+    assert "<noscript>" in Path("static/landing.html").read_text(encoding="utf-8")
+    js = Path("static/pip-3d.js").read_text(encoding="utf-8")
+    assert "if (fade > 0 && !contextLost)" in js
+    assert "visibilitychange" not in Path("static/landing.js").read_text(encoding="utf-8")
+    assert "aria-pressed" in Path("static/landing.js").read_text(encoding="utf-8")
