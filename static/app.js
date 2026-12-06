@@ -1778,7 +1778,7 @@ function renderCourseCatalog(course) {
     let html = `<div class="course-hub">
         <header class="course-library-heading">
             <div>
-                <p class="course-eyebrow">THE ALLO COURSE LIBRARY</p>
+                <p class="course-eyebrow">The Allo course library</p>
                 <h2>Find your next lesson</h2>
                 <p>Choose a level, explore a unit, and learn through practical French.</p>
             </div>
@@ -1800,7 +1800,7 @@ function renderCourseCatalog(course) {
         ${outcomes.length ? `<details class="course-level-outcomes"><summary>What you’ll be able to do</summary><ul>${outcomes.map(outcome => `<li>${escapeHtml(outcome)}</li>`).join('')}</ul></details>` : ''}
         <section class="course-path-section" aria-label="Course units">
             <div class="course-path-heading">
-                <div><p class="course-eyebrow">YOUR LEARNING PATH</p><h3>Units</h3></div>
+                <div><p class="course-eyebrow">Your learning path</p><h3>Units</h3></div>
                 <span>Open a unit to see its lessons</span>
             </div>
             <div class="course-unit-list">${unitMarkup}</div>

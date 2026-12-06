@@ -242,12 +242,12 @@
         }
         html += `<section class="path-unit"><div class="path-unit-head"><h3>Speaking missions</h3><small>Falou-style · listen, say, review</small></div>
             <p class="session-text">Short conversations with Pip. Your words are transcribed in the browser; audio is not stored by Allo.</p>
-            <div class="path-node-list"><button class="path-node" data-action="learn-speaking"><span class="path-node-icon">${alloIcon('mic')}</span><span><strong>Start a speaking mission</strong><small>Pick a prompt, speak, then review with Pip</small></span><span class="path-node-status">Practice</span></button></div></section>`;
+            <div class="path-node-list"><button class="path-node" data-action="learn-speaking"><span class="path-node-icon">${alloIcon('mic')}</span><span class="path-node-copy"><strong>Start a speaking mission</strong><small>Pick a prompt, speak, then review with Pip</small></span><span class="path-node-status">Practice</span></button></div></section>`;
         html += `<section class="path-unit exam-missions"><div class="path-unit-head"><h3>Exam missions</h3><small>TEF / TCF Canada · original practice</small></div>
             <p class="session-text">Timed, format-based practice. Results are practice accuracy — not official scores, CEFR/NCLC levels, or immigration evidence.</p>
             <div class="path-node-list">
-                <button class="path-node" data-action="learn-exam" data-type="TEF"><span class="path-node-icon">${alloIcon('target')}</span><span><strong>TEF Canada mission</strong><small>Reading · listening · writing · speaking practice</small></span><span class="path-node-status">Practice</span></button>
-                <button class="path-node" data-action="learn-exam" data-type="TCF"><span class="path-node-icon">${alloIcon('target')}</span><span><strong>TCF Canada mission</strong><small>Reading · listening · writing · speaking practice</small></span><span class="path-node-status">Practice</span></button>
+                <button class="path-node" data-action="learn-exam" data-type="TEF"><span class="path-node-icon">${alloIcon('target')}</span><span class="path-node-copy"><strong>TEF Canada mission</strong><small>Reading · listening · writing · speaking practice</small></span><span class="path-node-status">Practice</span></button>
+                <button class="path-node" data-action="learn-exam" data-type="TCF"><span class="path-node-icon">${alloIcon('target')}</span><span class="path-node-copy"><strong>TCF Canada mission</strong><small>Reading · listening · writing · speaking practice</small></span><span class="path-node-status">Practice</span></button>
             </div></section>`;
         html += extras + '</div>';
         pathEl.innerHTML = html;

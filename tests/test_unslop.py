@@ -114,7 +114,32 @@ def test_applied_passes_regression():
     assert "text-overflow: ellipsis" in rule(learn, ".path-node strong")
     assert "text-overflow: ellipsis" in rule(learn, ".path-node small")
     assert "height: 110px" in rule(learn, ".vocab-flip")
-    assert 'class="path-node-copy"' in read(LEARN_JS)
+
+
+def test_all_path_node_templates_wrap_copy():
+    js = read(LEARN_JS)
+    nodes = js.count('class="path-node"') + js.count('class="path-node ${')
+    wrapped = js.count('class="path-node-copy"')
+    assert nodes == wrapped, f"{nodes} path-node templates but {wrapped} copy wrappers"
+
+
+def test_path_node_does_not_clip_its_spine_dot():
+    learn = read(LEARN_CSS)
+    assert "overflow: hidden" not in rule(learn, ".path-node")
+    assert "left: -1.55rem" in rule(learn, ".path-node:after")
+
+
+def test_course_eyebrow_is_sentence_case():
+    theme = read(APP_THEME)
+    eyebrow = rule(theme, ".course-eyebrow")
+    assert "text-transform" not in eyebrow
+    assert "letter-spacing" not in eyebrow
+    assert "font-weight: 700" in eyebrow
+    js = read("static/app.js")
+    for caps in ("THE ALLO COURSE LIBRARY", "YOUR LEARNING PATH"):
+        assert caps not in js, caps
+    assert "The Allo course library" in js
+    assert "Your learning path" in js
 
 
 def test_asset_caches_bumped_for_cleanup():
