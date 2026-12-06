@@ -14,3 +14,27 @@ def test_scaffold_and_built_output():
     pkg = Path("frontend/package.json").read_text(encoding="utf-8")
     for dep in ("react", "react-dom", "vite", "tailwindcss", "typescript"):
         assert dep in pkg, dep
+
+
+def test_scrub_implementation():
+    app = Path("frontend/src/App.tsx").read_text(encoding="utf-8")
+    for token in ("VIDEO_SRC", "SENSITIVITY = 0.8", "coco-parrot-scrub.mp4",
+                  "currentTime", "onSeeked", "addEventListener('mousemove'",
+                  "playsInline", 'preload="auto"', "objectPosition: '70% center'"):
+        assert token in app, token
+
+
+def test_hero_copy_and_interactions():
+    app = Path("frontend/src/App.tsx").read_text(encoding="utf-8")
+    for token in ("Allo!", "Allo, meet Pip,", "Allo's very own French-speaking parrot",
+                  "Glad you flew in. A little French each day goes a long way. So, shall we begin?",
+                  "Start my first lesson", "Test my French level", "Practice with Pip",
+                  "See how it works", "Say bonjour:", "hello@allo.example",
+                  "navigator.clipboard.writeText"):
+        assert token in app, token
+    hook = Path("frontend/src/useTypewriter.ts").read_text(encoding="utf-8")
+    assert "speed = 38" in hook and "startDelay = 600" in hook
+    css = Path("frontend/src/index.css").read_text(encoding="utf-8")
+    for token in ("--font-heading", "--font-body", "@keyframes float", "@keyframes blink",
+                  "filter: blur(4px)"):
+        assert token in css, token

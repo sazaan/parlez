@@ -10,3 +10,27 @@
 body {
   font-family: var(--font-body);
 }
+
+.skip-link {
+  position: absolute; left: -9999px; top: 8px;
+  background: #fff; color: #1D1815; padding: 8px 12px; border-radius: 8px; z-index: 50;
+}
+.skip-link:focus { left: 16px; }
+
+.blurred-intro { filter: blur(4px); }
+
+.float { animation: float 3s ease-in-out infinite; }
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+.blink { animation: blink 1s step-end infinite; }
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .float, .blink { animation: none !important; }
+}
