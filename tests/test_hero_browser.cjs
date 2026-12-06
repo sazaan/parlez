@@ -17,16 +17,22 @@ const URL = process.env.HERO_URL || 'http://127.0.0.1:8765/';
 
   const fallback = await page.evaluate(() => {
     const hero = document.querySelector('section.hero');
-    const p = hero.querySelector('p:not(.blurred-intro)');
+    const h1 = hero.querySelector('.hero-h1');
+    const pip = document.querySelector('.hero-pip');
     return {
       bg: getComputedStyle(hero).backgroundColor,
-      color: getComputedStyle(p).color,
-      fallback: !!document.querySelector('img[src="/static/mascot.svg"]')
+      color: getComputedStyle(h1).color,
+      pipHeight: pip ? pip.getBoundingClientRect().height / window.innerHeight : 1,
+      fallback: !!pip
     };
   });
   assert.equal(fallback.fallback, true, 'placeholder video should fall back to static Pip');
-  assert.equal(fallback.bg, 'rgb(94, 33, 48)', 'fallback hero needs a dark base');
-  assert.equal(fallback.color, 'rgb(255, 255, 255)', 'hero copy stays white on the dark base');
+  assert.equal(fallback.bg, 'rgb(253, 251, 247)', 'fallback hero uses the cream paper base');
+  assert.equal(fallback.color, 'rgb(29, 24, 21)', 'headline uses ink on the light base');
+  assert.ok(fallback.pipHeight <= 0.47, 'Pip must not dominate the hero');
+
+  const navText = await page.evaluate(() => document.querySelector('.hero-nav-links')?.textContent ?? '');
+  assert.ok(!navText.includes(','), 'nav links must not be comma separated');
 
   const anchorsResolve = await page.evaluate(() =>
     [...document.querySelectorAll('nav a[href^="#"]')].every(a => !!document.querySelector(a.getAttribute('href'))));

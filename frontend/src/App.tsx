@@ -47,37 +47,32 @@ function Navbar({ open, setOpen }: { open: boolean; setOpen: (value: boolean) =>
   }, [open, setOpen]);
   return (
     <>
-      <nav className={`fixed inset-x-0 top-0 z-10 flex items-center justify-between px-5 py-4 text-white sm:px-8 sm:py-5 ${scrolled ? 'nav-solid' : ''}`}>
-        <a href="/" className="flex items-center gap-3" style={{ fontFamily: 'var(--font-heading)' }}>
-          <span className="text-[21px] tracking-tight sm:text-[26px]">Allo</span>
-          <span className="select-none text-[25px] text-white sm:text-[30px]" style={{ letterSpacing: '-0.02em' }}>❦</span>
+      <nav className={`hero-nav ${scrolled ? 'nav-solid' : ''}`}>
+        <a href="/" className="hero-brand" style={{ fontFamily: 'var(--font-heading)' }}>
+          <img src="/static/logo.svg" alt="" width="26" height="26" />
+          <span>Allo</span>
         </a>
 
-        <div className="hidden items-center text-[23px] md:flex">
-          {LINKS.map((link, index) => (
-            <span key={link.label}>
-              <a href={link.href} className="transition-opacity hover:opacity-60">{link.label}</a>
-              {index < LINKS.length - 1 && <span className="mx-2">,</span>}
-            </span>
+        <div className="hero-nav-links">
+          {LINKS.map((link) => (
+            <a key={link.label} href={link.href}>{link.label}</a>
           ))}
         </div>
 
-        <a href="/signup" className="hidden text-[23px] underline underline-offset-2 transition-opacity hover:opacity-60 md:block">
-          Start learning
-        </a>
+        <a href="/signup" className="hero-nav-cta">Start learning</a>
 
         <button
-          type="button"
           ref={toggleRef}
+          type="button"
           aria-label="Toggle menu"
           aria-expanded={open}
           aria-controls="mobile-menu"
           onClick={() => setOpen(!open)}
-          className="flex flex-col gap-[5px] md:hidden"
+          className="hero-burger"
         >
-          <span className={`h-[2px] w-6 bg-white transition-all duration-300 ${open ? 'translate-y-[7px] rotate-45' : ''}`} />
-          <span className={`h-[2px] w-6 bg-white transition-all duration-300 ${open ? 'opacity-0' : ''}`} />
-          <span className={`h-[2px] w-6 bg-white transition-all duration-300 ${open ? '-translate-y-[7px] -rotate-45' : ''}`} />
+          <span className={open ? 'burger-open-top' : ''} />
+          <span className={open ? 'burger-open-mid' : ''} />
+          <span className={open ? 'burger-open-bottom' : ''} />
         </button>
       </nav>
 
@@ -85,7 +80,7 @@ function Navbar({ open, setOpen }: { open: boolean; setOpen: (value: boolean) =>
         id="mobile-menu"
         {...(open ? {} : ({ inert: '' } as Record<string, string>))}
         style={{ visibility: open ? 'visible' : 'hidden' }}
-        className={`fixed inset-0 z-[9] flex flex-col items-start justify-center gap-8 bg-black/90 px-8 backdrop-blur-md transition-opacity duration-300 md:hidden ${open ? 'pointer-events-auto opacity-100' : 'pointer-events-none opacity-0'}`}
+        className={`mobile-menu md:hidden ${open ? 'mobile-menu-open' : ''}`}
         aria-hidden={!open}
       >
         {LINKS.map((link, index) => (
@@ -94,10 +89,15 @@ function Navbar({ open, setOpen }: { open: boolean; setOpen: (value: boolean) =>
             ref={index === 0 ? firstLinkRef : undefined}
             href={link.href}
             onClick={() => setOpen(false)}
-            className="text-[32px] font-medium text-white"
+            style={{ transitionDelay: open ? `${index * 60}ms` : '0ms' }}
           >{link.label}</a>
         ))}
-        <a href="/signup" onClick={() => setOpen(false)} className="text-[32px] font-medium text-white underline underline-offset-2">Start learning</a>
+        <a
+          href="/signup"
+          onClick={() => setOpen(false)}
+          style={{ transitionDelay: open ? `${LINKS.length * 60}ms` : '0ms' }}
+          className="mobile-menu-cta"
+        >Start learning</a>
       </div>
     </>
   );
@@ -112,11 +112,12 @@ function SpeechBubble() {
   }, []);
   return (
     <div
-      className={`pointer-events-none absolute right-5 top-[18%] z-10 select-none rounded-2xl bg-white px-4 py-2 text-black transition-all duration-[400ms] ease md:right-[14%] md:top-[26%] sm:px-5 ${visible ? 'float opacity-100 scale-100' : 'opacity-0 scale-[.8]'}`}
+      className={`hero-bubble ${visible ? 'hero-bubble-in' : ''}`}
       style={{ fontFamily: 'var(--font-body)' }}
+      aria-hidden="true"
     >
-      <span className="text-[20px] sm:text-[26px]">Allo!</span>
-      <span className="absolute -bottom-1 left-8 h-3 w-3 rotate-45 bg-white" />
+      <span>Allo!</span>
+      <i className="hero-bubble-tail" />
     </div>
   );
 }
@@ -138,28 +139,13 @@ function ActionPills() {
       setCopied(false);
     }
   };
-  const pills = [
-    { label: 'Start my first lesson', href: '/signup' },
-    { label: 'Test my French level', href: '/signup' },
-    { label: 'Practice with Pip', href: '/app' },
-    { label: 'See how it works', href: '#features' }
-  ];
   return (
-    <div className={`flex flex-wrap gap-y-1 transition-all duration-[400ms] ease ${visible ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0'}`}>
-      {pills.map((pill) => (
-        <a
-          key={pill.label}
-          href={pill.href}
-          className="mx-[0.2em] mb-[0.4em] inline-flex items-center justify-center whitespace-nowrap rounded-full border border-black/10 bg-white px-4 py-[0.3em] text-[13px] text-black transition-colors duration-200 hover:bg-black hover:text-white sm:px-5 sm:text-[15px]"
-        >
-          {pill.label}
-        </a>
-      ))}
-      <button
-        type="button"
-        onClick={copy}
-        className="mx-[0.2em] mb-[0.4em] inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full border border-white bg-transparent px-4 py-[0.3em] text-[13px] text-white transition-colors duration-200 hover:bg-white hover:text-black sm:gap-3 sm:px-5 sm:text-[15px]"
-      >
+    <div className={`hero-actions ${visible ? 'hero-actions-in' : ''}`}>
+      <a href="/signup" className="pill pill-primary">Start my first lesson</a>
+      <a href="/signup" className="pill pill-quiet">Test my French level</a>
+      <a href="/app" className="pill pill-quiet">Practice with Pip</a>
+      <a href="#features" className="pill pill-quiet">See how it works</a>
+      <button type="button" onClick={copy} className="pill pill-email">
         <span>Say bonjour: <span className="underline underline-offset-1">{EMAIL}</span>{copied ? ' copied' : ''}</span>
         <CopyIcon />
       </button>
@@ -221,7 +207,7 @@ export default function App() {
     <>
       <Navbar open={menuOpen} setOpen={setMenuOpen} />
 
-      <section className="hero relative flex h-screen flex-col overflow-hidden px-5 pb-12 pt-24 sm:px-8 md:justify-center md:pb-0 md:px-10">
+      <section className="hero relative flex h-screen flex-col justify-center overflow-hidden px-5 pb-12 pt-24 sm:px-8 md:px-10 max-md:justify-end">
         {!videoFailed ? (
           <video
             ref={videoRef}
@@ -240,22 +226,24 @@ export default function App() {
             src="/static/mascot.svg"
             alt=""
             aria-hidden="true"
-            className="fixed right-[4%] top-1/2 z-0 h-[86vh] w-auto max-w-none -translate-y-1/2"
+            className="hero-pip"
           />
         )}
-        <div className="pointer-events-none fixed inset-0 z-0 bg-wine-deep/30" aria-hidden="true" />
+        {!videoFailed && <div className="pointer-events-none fixed inset-0 z-0 bg-wine-deep/45" aria-hidden="true" />}
 
         <SpeechBubble />
 
         <div className="relative z-10 max-w-xl">
-          <p className="blurred-intro pointer-events-none mb-5 select-none text-white sm:mb-6" style={{ fontSize: 'clamp(18px, 4vw, 26px)', lineHeight: 1.3, fontWeight: 400 }}>
+          <p className="hero-kicker">
             Allo, meet Pip,<br />
             Allo's very own French-speaking parrot
           </p>
 
-          <p className="mb-5 text-white sm:mb-6" style={{ fontSize: 'clamp(18px, 4vw, 26px)', lineHeight: 1.35, fontWeight: 400, minHeight: 54 }}>
+          <h1 className="hero-h1">Speak French with confidence.</h1>
+
+          <p className="hero-type">
             {displayed}
-            {!done && <span className="blink ml-[2px] inline-block h-[1.1em] w-[2px] bg-white align-middle" />}
+            {!done && <span className="blink" />}
           </p>
 
           <ActionPills />

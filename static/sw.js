@@ -1,5 +1,5 @@
 /* Allo service worker — cache the static shell for offline resume. */
-const CACHE = 'allo-v8';
+const CACHE = 'allo-v9';
 const SHELL = [
   '/app', '/login', '/signup',
   '/static/styles.css', '/static/app-theme.css', '/static/learn.css',

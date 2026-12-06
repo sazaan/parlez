@@ -20,8 +20,8 @@
     <link href="https://db.onlinewebfonts.com/c/5ac3fe7c6abd2f62067f266d89671492?family=HelveticaNowDisplay-Medium" rel="stylesheet">
     <link href="https://db.onlinewebfonts.com/c/1aa3377e489837a26d019bba501e779d?family=HelveticaNowDisplayW01-Rg" rel="stylesheet">
     <link rel="icon" href="/static/logo.svg" type="image/svg+xml">
-  <script type="module" crossorigin src="/static/landing.js?v=8"></script>
-  <link rel="stylesheet" crossorigin href="/static/landing.css?v=8">
+  <script type="module" crossorigin src="/static/landing.js?v=9"></script>
+  <link rel="stylesheet" crossorigin href="/static/landing.css?v=9">
 </head>
 <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -131,21 +131,26 @@
 
     </main>
     <footer class="footer">
-        <div class="container footer-inner">
+        <div class="footer-grid">
             <div class="footer-brand">
-                <img class="brand-logo brand-logo-sm" src="/static/logo.svg" alt="" width="26" height="26">
-                <div>
-                    <p class="footer-name">Allo</p>
-                    <p class="footer-copy">© 2026 Allo. All rights reserved.</p>
-                </div>
+                <img src="/static/logo.svg" alt="" width="30" height="30">
+                <p class="footer-name">Allo</p>
+                <p class="footer-tag">Learn French with Pip, one small step at a time.</p>
+                <p class="footer-copy">© 2026 Allo. All rights reserved.</p>
             </div>
-            <nav class="footer-links" aria-label="Footer">
+            <nav class="footer-col" aria-label="Product">
+                <h3>Product</h3>
                 <a href="#course-path">Courses</a>
                 <a href="#features">Features</a>
                 <a href="#about">About</a>
+            </nav>
+            <nav class="footer-col" aria-label="Resources">
+                <h3>Resources</h3>
                 <a href="/learn/french-for-canada">Free study guide</a>
-                <a href="/legal">Terms &amp; privacy</a>
                 <a href="/legal">Terms of Service</a>
+            </nav>
+            <nav class="footer-col" aria-label="Account">
+                <h3>Account</h3>
                 <a href="/login">Log in</a>
                 <a href="/signup">Get started</a>
             </nav>

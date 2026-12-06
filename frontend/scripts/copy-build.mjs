@@ -17,8 +17,8 @@ if (!source) throw new Error('dist/index.html not found');
 
 let html = fs.readFileSync(source, 'utf8');
 html = html
-  .replace(/href="\/landing\.css"/g, 'href="/static/landing.css?v=8"')
-  .replace(/src="\/landing\.js"/g, 'src="/static/landing.js?v=8"')
+  .replace(/href="\/landing\.css"/g, 'href="/static/landing.css?v=9"')
+  .replace(/src="\/landing\.js"/g, 'src="/static/landing.js?v=9"')
   .replaceAll('__CANONICAL__', '/')
   .replaceAll('__OG_URL__', '/')
   .replaceAll('__OG_IMAGE__', '/static/og-card.svg')

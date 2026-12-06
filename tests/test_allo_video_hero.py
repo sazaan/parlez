@@ -36,7 +36,7 @@ def test_hero_copy_and_interactions():
     assert "speed = 38" in hook and "startDelay = 600" in hook
     css = Path("frontend/src/index.css").read_text(encoding="utf-8")
     for token in ("--font-heading", "--font-body", "@keyframes float", "@keyframes blink",
-                  "filter: blur(4px)"):
+                  ".hero-kicker", ".hero-pip", ".hero-h1"):
         assert token in css, token
 
 
@@ -53,9 +53,9 @@ def test_lower_sections_restyled():
 
 def test_video_hero_cache_bump():
     html = Path("static/landing.html").read_text(encoding="utf-8")
-    assert "/static/landing.css?v=8" in html
-    assert "/static/landing.js?v=8" in html
-    assert "const CACHE = 'allo-v8'" in Path("static/sw.js").read_text(encoding="utf-8")
+    assert "/static/landing.css?v=9" in html
+    assert "/static/landing.js?v=9" in html
+    assert "const CACHE = 'allo-v9'" in Path("static/sw.js").read_text(encoding="utf-8")
     assert not Path("tests/test_nova_landing.py").exists()
 
 
@@ -63,8 +63,12 @@ def test_fallback_contrast_and_nav_links():
     app = Path("frontend/src/App.tsx").read_text(encoding="utf-8")
     css = Path("frontend/src/index.css").read_text(encoding="utf-8")
     assert "hero-fallback" in app
-    assert ".hero-fallback section.hero { background: var(--wine-deep); }" in css
-    assert "nav.nav-solid button span" in css
+    assert ".hero-fallback section.hero { background: var(--cream); color: var(--ink); }" in css
+    assert "background: currentColor" in css  # hamburger bars adapt to nav state
+    assert '<span className="mx-2">,' not in app  # no comma separators in nav
+    assert "\u2766" not in app  # no fleuron glyph
+    assert "/static/logo.svg" in app  # brand mark instead
+    assert "Speak French with confidence." in app  # real headline in the hero
     for dead in ("#lessons", "#practice", "#community"):
         assert dead not in app, dead
     for live in ("#course-path", "#features", "#about", "#pricing"):
@@ -98,3 +102,15 @@ def test_built_output_and_browser_checks():
     assert "hello@allo.example" in js
     assert "#7c2d3f" in css.lower() or "124,45,63" in css
     assert Path("tests/test_hero_browser.cjs").exists()
+
+
+def test_footer_redesign():
+    html = Path("frontend/index.html").read_text(encoding="utf-8")
+    assert 'class="footer-grid"' in html
+    assert 'class="footer-col"' in html
+    assert "Terms of Service" in html
+    assert "Terms &amp; privacy" not in html  # duplicate legal link removed
+    assert html.count('href="/legal"') == 1
+    css = Path("frontend/src/index.css").read_text(encoding="utf-8")
+    assert ".footer-grid" in css and ".footer-col" in css
+    assert "max-height: 46vh" in css  # Pip no longer dominates the hero
