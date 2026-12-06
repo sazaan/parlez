@@ -61,3 +61,6 @@ data/backups/
 
 # Impeccable design-review screenshots — local only
 .impeccable/
+
+# Stray local artifact
+pip.png
