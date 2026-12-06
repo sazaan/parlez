@@ -49,3 +49,11 @@ def test_lower_sections_restyled():
     css = Path("frontend/src/index.css").read_text(encoding="utf-8")
     for token in ("#7C2D3F", "#C0934A", "#FDFBF7", "#1D1815"):
         assert token in css, token
+
+
+def test_video_hero_cache_bump():
+    html = Path("static/landing.html").read_text(encoding="utf-8")
+    assert "/static/landing.css?v=8" in html
+    assert "/static/landing.js?v=8" in html
+    assert "const CACHE = 'allo-v8'" in Path("static/sw.js").read_text(encoding="utf-8")
+    assert not Path("tests/test_nova_landing.py").exists()
