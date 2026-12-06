@@ -56,3 +56,10 @@ def test_reduced_motion_values():
     js = Path("static/landing.js").read_text(encoding="utf-8")
     assert "DUR = 1" in js
     assert "t = 0" in js
+
+
+def test_cache_bump():
+    html = Path("static/landing.html").read_text(encoding="utf-8")
+    assert "/static/landing.css?v=6" in html
+    assert "/static/landing.js?v=6" in html
+    assert "const CACHE = 'allo-v6'" in Path("static/sw.js").read_text(encoding="utf-8")
