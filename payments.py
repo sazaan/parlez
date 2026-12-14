@@ -163,6 +163,23 @@ async def _khalti_initiate(client, attempt_id, plan):
     }
 
 
+def _esewa_callback_signature_ok(data: dict) -> bool:
+    """Verify the callback's HMAC when the gateway includes one.
+
+    Not every callback shape carries a signature; when it is absent the
+    independent status-API cross-check below remains the grant authority.
+    """
+    signed = str(data.get("signed_field_names") or "")
+    if not signed or "signature" not in data:
+        return True
+    fields = [field.strip() for field in signed.split(",") if field.strip()]
+    message = ",".join(f"{field}={data.get(field, '')}" for field in fields)
+    expected = base64.b64encode(
+        hmac.new(_env("ESEWA_SECRET_KEY").encode(), message.encode(), hashlib.sha256).digest()
+    ).decode()
+    return hmac.compare_digest(expected, str(data["signature"]))
+
+
 def _esewa_signature(total_amount: str, transaction_uuid: str, product_code: str) -> str:
     message = f"total_amount={total_amount},transaction_uuid={transaction_uuid},product_code={product_code}"
     digest = hmac.new(_env("ESEWA_SECRET_KEY").encode(), message.encode(), hashlib.sha256).digest()
@@ -205,18 +222,35 @@ async def _khalti_verify(client, attempt, params):
     pidx = str(params.get("pidx") or attempt.get("provider_ref") or "")
     if not pidx:
         raise PaymentVerificationFailed("Missing pidx")
+    data = await _khalti_lookup(client, pidx)
+    try:
+        total = int(data.get("total_amount") or 0)
+    except (TypeError, ValueError) as exc:
+        raise PaymentVerificationFailed("Khalti amount not numeric") from exc
+    if data.get("status") != "Completed" or total != attempt["amount_npr"] * 100:
+        raise PaymentVerificationFailed("Khalti payment not completed or amount mismatch")
+    return Verification("paid", data.get("transaction_id", pidx), attempt["amount_npr"])
+
+
+async def _khalti_lookup(client, pidx):
+    """Khalti's documented lookup contract: POST with a JSON body."""
     base = _env("KHALTI_BASE_URL", "https://dev.khalti.com/api/v2/").rstrip("/")
-    response = await client.get(
+    response = await client.post(
         f"{base}/epayment/lookup/",
-        headers={"Authorization": f"Key {_env('KHALTI_SECRET_KEY')}"},
-        params={"pidx": pidx},
+        headers={"Authorization": f"Key {_env('KHALTI_SECRET_KEY')}", "Content-Type": "application/json"},
+        json={"pidx": pidx},
     )
     if response.status_code != 200:
         raise PaymentVerificationFailed("Khalti lookup failed")
-    data = response.json()
-    if data.get("status") != "Completed" or int(data.get("total_amount", 0)) != attempt["amount_npr"] * 100:
-        raise PaymentVerificationFailed("Khalti payment not completed or amount mismatch")
-    return Verification("paid", data.get("transaction_id", pidx), attempt["amount_npr"])
+    return response.json()
+
+
+def _parse_amount(value) -> float:
+    """Parse a gateway amount; eSewa formats NPR 3,999 as '3,999.0'."""
+    try:
+        return float(str(value).replace(",", "").strip())
+    except (TypeError, ValueError) as exc:
+        raise PaymentVerificationFailed(f"Amount not numeric: {value!r}") from exc
 
 
 def _validate_esewa_status(status, attempt, product_code, transaction_uuid):
@@ -233,10 +267,7 @@ def _validate_esewa_status(status, attempt, product_code, transaction_uuid):
         raise PaymentVerificationFailed("eSewa status check product code mismatch")
     if status.get("transaction_uuid") != transaction_uuid:
         raise PaymentVerificationFailed("eSewa status check transaction mismatch")
-    try:
-        status_amount = float(status.get("total_amount", 0))
-    except (TypeError, ValueError) as exc:
-        raise PaymentIndeterminate("eSewa status check amount not numeric") from exc
+    status_amount = _parse_amount(status.get("total_amount", 0))
     if abs(status_amount - attempt["amount_npr"]) > 0.01:
         raise PaymentVerificationFailed("eSewa status check amount mismatch")
 
@@ -273,11 +304,13 @@ async def _esewa_verify(client, attempt, params):
         raise PaymentVerificationFailed("Invalid eSewa callback data")
     if data.get("product_code") != _env("ESEWA_PRODUCT_CODE", "EPAYTEST"):
         raise PaymentVerificationFailed("Product code mismatch")
+    if not _esewa_callback_signature_ok(data):
+        raise PaymentVerificationFailed("eSewa callback signature invalid")
     if data.get("transaction_uuid") != attempt["id"]:
         raise PaymentVerificationFailed("Transaction mismatch")
     if str(data.get("status", "")).upper() != "COMPLETE":
         raise PaymentVerificationFailed("eSewa payment not complete")
-    if abs(float(data.get("total_amount", 0)) - attempt["amount_npr"]) > 0.01:
+    if abs(_parse_amount(data.get("total_amount", 0)) - attempt["amount_npr"]) > 0.01:
         raise PaymentVerificationFailed("Amount mismatch")
     status_url = _env("ESEWA_STATUS_URL", "https://rc-epay.esewa.com.np/api/epay/transaction/status/")
     response = await client.get(status_url, params={
@@ -286,8 +319,9 @@ async def _esewa_verify(client, attempt, params):
     })
     if response.status_code != 200:
         raise PaymentVerificationFailed("eSewa status check failed")
-    # The callback above is signed by the gateway, but this status response is the
-    # independent source of truth: every field must agree before anything is granted.
+    # The callback (signature-verified above when present) is cross-checked
+    # against this independent status response: every field must agree before
+    # anything is granted. The status API is the grant authority.
     try:
         status = response.json()
     except ValueError as exc:
@@ -297,21 +331,23 @@ async def _esewa_verify(client, attempt, params):
 
 
 def grant_from_attempt(storage, attempt, verification: Verification) -> dict:
-    """Idempotently settle an attempt and update the entitlement."""
+    """Idempotently settle an attempt and update the entitlement.
+
+    The whole settlement (event claim, attempt transition, entitlement write) is
+    one transaction in storage.settle_payment, so a crash mid-grant rolls back
+    and a retry simply succeeds — no paid-but-ungranted state is possible.
+    """
     event_id = f"{attempt['provider']}:{verification.provider_ref}"
-    if not storage.claim_payment_event(event_id, attempt["provider"], "payment_completed", {
-        "attempt_id": attempt["id"], "amount_npr": verification.amount_npr,
-    }):
-        return {"settled": False}
-    if not storage.mark_attempt_paid(attempt["id"]):
-        return {"settled": False}
     plan = PLANS[attempt["plan_id"]]
-    duration = plan.get("duration_days") or 30
-    storage.set_entitlement(
-        attempt["user_id"], attempt["plan_id"], "active",
-        time.time() + duration * 86400, attempt["provider"], verification.provider_ref,
+    result = storage.settle_payment(
+        event_id=event_id, provider=attempt["provider"], event_type="payment_completed",
+        payload={"attempt_id": attempt["id"], "amount_npr": verification.amount_npr},
+        attempt_id=attempt["id"], user_id=attempt["user_id"], plan_id=attempt["plan_id"],
+        duration_days=plan.get("duration_days") or 30,
     )
-    return {"settled": True, "plan": attempt["plan_id"], "valid_until": time.time() + duration * 86400}
+    if result is None:
+        return {"settled": False}
+    return {"settled": True, "plan": attempt["plan_id"], "valid_until": result["valid_until"]}
 
 
 def has_entitlement(entitlement: dict, feature: str) -> bool:
@@ -349,18 +385,29 @@ async def _khalti_recheck(client, attempt):
     pidx = str(attempt.get("provider_ref") or "")
     if not pidx:
         raise PaymentVerificationFailed("Missing pidx")
-    base = _env("KHALTI_BASE_URL", "https://dev.khalti.com/api/v2/").rstrip("/")
-    response = await client.get(
-        f"{base}/epayment/lookup/",
-        headers={"Authorization": f"Key {_env('KHALTI_SECRET_KEY')}"},
-        params={"pidx": pidx},
+    response = await client.post(
+        f"{_env('KHALTI_BASE_URL', 'https://dev.khalti.com/api/v2/').rstrip('/')}/epayment/lookup/",
+        headers={"Authorization": f"Key {_env('KHALTI_SECRET_KEY')}", "Content-Type": "application/json"},
+        json={"pidx": pidx},
     )
     if response.status_code != 200:
         raise PaymentIndeterminate(f"Khalti lookup returned {response.status_code}")
-    data = response.json()
+    try:
+        data = response.json()
+        if not isinstance(data, dict):
+            raise ValueError("not a dict")
+    except ValueError as exc:
+        raise PaymentIndeterminate("Khalti lookup returned invalid JSON") from exc
+    try:
+        raw_total = data.get("total_amount")
+        if raw_total is None:
+            raise ValueError("amount missing")
+        total = int(raw_total)
+    except (TypeError, ValueError) as exc:
+        raise PaymentIndeterminate("Khalti lookup amount not numeric") from exc
     status = str(data.get("status", ""))
     if status == "Completed":
-        if int(data.get("total_amount", 0)) != attempt["amount_npr"] * 100:
+        if total != attempt["amount_npr"] * 100:
             raise PaymentVerificationFailed("Khalti amount mismatch on recheck")
         return Verification("paid", data.get("transaction_id", pidx), attempt["amount_npr"])
     if status in {"Expired", "Error"}:
@@ -389,6 +436,10 @@ async def reconcile_pending_attempts(storage, *, max_age_s: float = 900, client=
                     summary["failed"] += 1
                 continue
             except (PaymentIndeterminate, httpx.HTTPError):
+                continue
+            except Exception:
+                # Unexpected provider garbage must never abort the whole pass;
+                # leave this attempt pending for the next reconcile run.
                 continue
             if verification.status == "paid" and grant_from_attempt(storage, attempt, verification)["settled"]:
                 summary["settled"] += 1

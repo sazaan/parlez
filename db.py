@@ -789,6 +789,48 @@ class Storage:
                     row.plan, row.status, row.valid_until = plan, status, valid_until
                     row.provider, row.provider_ref, row.updated_at = provider, provider_ref, time.time()
 
+    def settle_payment(self, *, event_id, provider, event_type, payload, attempt_id,
+                       user_id, plan_id, duration_days):
+        """Settle a payment atomically: claim the idempotency event, transition the
+        attempt pending -> paid and grant/extend the entitlement in ONE transaction.
+
+        Returns {"valid_until": ts} on success, or None when the event was already
+        claimed or the attempt is not pending. A crash mid-grant rolls everything
+        back, so the grant can simply be retried.
+        """
+        now = time.time()
+        with self.Session() as session:
+            with session.begin():
+                # Read checks first — a plain return inside session.begin() would
+                # commit, so every refusal must be decided before any write.
+                if session.query(PaymentEvent).filter_by(id=event_id).first():
+                    return None
+                attempt = session.query(PaymentAttempt).filter_by(id=attempt_id).first()
+                if not attempt or attempt.status != "pending":
+                    return None
+                session.add(PaymentEvent(
+                    id=event_id, provider=provider, event_type=event_type,
+                    payload=payload, created_at=now,
+                ))
+                attempt.status = "paid"
+                attempt.updated_at = now
+                # Renewals extend from the later of now / current expiry, so a user
+                # renewing early does not forfeit the days already paid for.
+                entitlement = session.query(Entitlement).filter_by(user_id=user_id).first()
+                base = now
+                if entitlement and entitlement.valid_until and entitlement.valid_until > now:
+                    base = entitlement.valid_until
+                valid_until = base + duration_days * 86400
+                if entitlement is None:
+                    session.add(Entitlement(
+                        user_id=user_id, plan=plan_id, status="active", valid_until=valid_until,
+                        provider=provider, provider_ref=event_id, updated_at=now,
+                    ))
+                else:
+                    entitlement.plan, entitlement.status, entitlement.valid_until = plan_id, "active", valid_until
+                    entitlement.provider, entitlement.provider_ref, entitlement.updated_at = provider, event_id, now
+                return {"valid_until": valid_until}
+
     def get_entitlement(self, user_id):
         with self.Session() as session:
             row = session.query(Entitlement).filter_by(user_id=user_id).first()

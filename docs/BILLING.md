@@ -37,9 +37,11 @@ truth for prices in code.
 2. User pays on eSewa's hosted page. eSewa redirects back to
    `POST /api/payments/return/esewa`.
 3. The callback's decoded payload is checked (product code, transaction UUID,
-   status, amount) **and then independently confirmed against eSewa's
-   transaction status API** (`ESEWA_STATUS_URL`). Only a COMPLETE, field-matching
-   status response settles the payment.
+   status, amount), its HMAC signature is verified when the callback carries
+   one, **and then independently confirmed against eSewa's
+   transaction status API** (`ESEWA_STATUS_URL`). The status API is the grant
+   authority: only a COMPLETE, field-matching status response settles the
+   payment.
 4. Settlement claims the idempotency event, transitions the attempt to `paid`,
    and upserts the entitlement.
 

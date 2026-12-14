@@ -11,6 +11,7 @@ import json
 
 import pytest
 
+import main
 import payments
 
 
@@ -76,16 +77,19 @@ def test_khalti_sandbox_initiate_uses_paisa_and_attempt_id(sandbox_env):
 
 def test_khalti_sandbox_verify_checks_status_and_amount(sandbox_env):
     attempt = {"amount_npr": 499, "provider_ref": "pidx-123"}
-    client = _Client(get_response=_Response(200, {
+    client = _Client(post_response=_Response(200, {
         "status": "Completed", "total_amount": 49900, "transaction_id": "txn-1",
     }))
     result = asyncio.run(payments.verify("khalti", attempt, {"pidx": "pidx-123"}, client=client))
 
     assert result.status == "paid"
     assert result.provider_ref == "txn-1"
-    assert client.get_calls[0]["url"] == "https://dev.khalti.com/api/v2/epayment/lookup/"
+    # Official contract: POST /epayment/lookup/ with a JSON body.
+    call = client.post_calls[0]
+    assert call["url"] == "https://dev.khalti.com/api/v2/epayment/lookup/"
+    assert call["json"] == {"pidx": "pidx-123"}
 
-    bad = _Client(get_response=_Response(200, {"status": "Completed", "total_amount": 100}))
+    bad = _Client(post_response=_Response(200, {"status": "Completed", "total_amount": 100}))
     with pytest.raises(payments.PaymentVerificationFailed):
         asyncio.run(payments.verify("khalti", attempt, {"pidx": "pidx-123"}, client=bad))
 
@@ -183,13 +187,110 @@ def test_esewa_verify_rejects_non_json_status_body(sandbox_env):
     with pytest.raises(payments.PaymentVerificationFailed):
         asyncio.run(payments.verify("esewa", attempt, {"data": encoded}, client=client))
 
-    wrong = dict(payload, transaction_uuid="someone-else")
+
+def test_esewa_verify_accepts_comma_formatted_amounts(sandbox_env):
+    """eSewa formats larger NPR sums with thousands separators (e.g. NPR 3,999)."""
+    attempt = {"id": "pay_yearly", "amount_npr": 3999}
+    payload = {
+        "product_code": "EPAYTEST", "transaction_uuid": "pay_yearly",
+        "total_amount": "3,999.00", "status": "COMPLETE", "transaction_code": "esewa-txn",
+    }
+    encoded = base64.b64encode(json.dumps(payload).encode()).decode()
+    status_body = {
+        "product_code": "EPAYTEST", "transaction_uuid": "pay_yearly",
+        "total_amount": "3,999.0", "status": "COMPLETE",
+    }
+    client = _Client(get_response=_Response(200, status_body))
+    result = asyncio.run(payments.verify("esewa", attempt, {"data": encoded}, client=client))
+    assert result.status == "paid"
+    assert result.amount_npr == 3999
+
+
+def test_khalti_verify_handles_null_amount(sandbox_env):
+    attempt = {"amount_npr": 499, "provider_ref": "pidx-123"}
+    client = _Client(post_response=_Response(200, {
+        "status": "Completed", "total_amount": None, "transaction_id": "txn-1",
+    }))
     with pytest.raises(payments.PaymentVerificationFailed):
-        asyncio.run(payments.verify(
-            "esewa", attempt,
-            {"data": base64.b64encode(json.dumps(wrong).encode()).decode()},
-            client=_Client(),
-        ))
+        asyncio.run(payments.verify("khalti", attempt, {"pidx": "pidx-123"}, client=client))
+
+
+def test_khalti_recheck_survives_malformed_lookup_body(sandbox_env):
+    class _Broken(_Response):
+        def json(self):
+            raise ValueError("not json")
+
+    attempt = {"id": "pay_abc", "amount_npr": 499, "provider_ref": "pidx-123"}
+    client = _Client(post_response=_Broken(200))
+    with pytest.raises(payments.PaymentIndeterminate):
+        asyncio.run(payments.check_attempt("khalti", attempt, client=client))
+
+
+def test_khalti_recheck_survives_null_amount(sandbox_env):
+    attempt = {"id": "pay_abc", "amount_npr": 499, "provider_ref": "pidx-123"}
+    client = _Client(post_response=_Response(200, {
+        "status": "Completed", "total_amount": None, "transaction_id": "txn-1",
+    }))
+    with pytest.raises(payments.PaymentIndeterminate):
+        asyncio.run(payments.check_attempt("khalti", attempt, client=client))
+
+
+def test_reconcile_survives_one_bad_attempt(monkeypatch):
+    """One malformed provider response must not abort the whole reconciliation pass."""
+    storage = main.storage
+    from tests.test_payments import _pending_attempt
+    good_id = _pending_attempt(storage, "recon-good", "khalti", "pidx-good")
+    _pending_attempt(storage, "recon-bad", "khalti", "pidx-bad")
+
+    real_recheck = payments._khalti_recheck
+
+    async def flaky_recheck(client, attempt):
+        if attempt["provider_ref"] == "pidx-bad":
+            raise RuntimeError("unexpected garbage")
+        return await real_recheck(client, attempt)
+
+    monkeypatch.setattr(payments, "_khalti_recheck", flaky_recheck)
+    client = _Client(post_response=_Response(200, {
+        "status": "Completed", "total_amount": 49900, "transaction_id": "txn-good",
+    }))
+    summary = asyncio.run(payments.reconcile_pending_attempts(storage, max_age_s=0, client=client))
+    assert storage.get_payment_attempt(good_id)["status"] == "paid"
+
+
+def test_esewa_verify_rejects_tampered_callback_signature(sandbox_env):
+    """When the callback carries a signature, it must match the fields."""
+    attempt = {"id": "pay_abc", "amount_npr": 499}
+    payload = {
+        "product_code": "EPAYTEST", "transaction_uuid": "pay_abc",
+        "total_amount": "499.00", "status": "COMPLETE",
+        "signed_field_names": "total_amount,transaction_uuid,product_code",
+        "signature": "tampered-signature",
+    }
+    encoded = base64.b64encode(json.dumps(payload).encode()).decode()
+    client = _Client(get_response=_Response(200, {
+        "product_code": "EPAYTEST", "transaction_uuid": "pay_abc",
+        "total_amount": "499.0", "status": "COMPLETE",
+    }))
+    with pytest.raises(payments.PaymentVerificationFailed):
+        asyncio.run(payments.verify("esewa", attempt, {"data": encoded}, client=client))
+
+
+def test_esewa_verify_accepts_valid_callback_signature(sandbox_env):
+    attempt = {"id": "pay_abc", "amount_npr": 499}
+    payload = {
+        "product_code": "EPAYTEST", "transaction_uuid": "pay_abc",
+        "total_amount": "499.00", "status": "COMPLETE", "transaction_code": "esewa-txn",
+        "signed_field_names": "total_amount,transaction_uuid,product_code",
+    }
+    payload["signature"] = payments._esewa_signature("499.00", "pay_abc", "EPAYTEST")
+    encoded = base64.b64encode(json.dumps(payload).encode()).decode()
+    status_body = {
+        "product_code": "EPAYTEST", "transaction_uuid": "pay_abc",
+        "total_amount": "499.0", "status": "COMPLETE",
+    }
+    client = _Client(get_response=_Response(200, status_body))
+    result = asyncio.run(payments.verify("esewa", attempt, {"data": encoded}, client=client))
+    assert result.status == "paid"
 
 
 def test_checkout_and_result_pages(client):
@@ -218,26 +319,92 @@ def test_paddle_sandbox_initiate(monkeypatch):
     assert client.post_calls[0]["json"]["items"][0]["priceId"] == "pri_monthly"
 
 
-def test_provider_return_redirects_to_result_page(sandbox_env, auth_client, monkeypatch):
+def _create_attempt(auth_client, provider, monkeypatch):
     async def fake_initiate(provider, attempt_id, plan_id, client=None):
         return {
             "provider": provider, "method": "redirect",
-            "checkout_url": "https://dev.khalti.com/x", "provider_ref": "pidx-1",
+            "checkout_url": f"https://dev.khalti.com/x/{attempt_id}", "provider_ref": "pidx-1",
         }
 
+    monkeypatch.setattr(payments, "initiate", fake_initiate)
+    created = auth_client.post("/api/payments/checkout", json={"plan_id": "plus_monthly", "provider": provider})
+    assert created.status_code == 200
+    return created.json()["attempt_id"]
+
+
+def test_khalti_return_via_get_settles(sandbox_env, auth_client, monkeypatch):
+    """Khalti's real callback is a browser GET with query params — it must settle."""
+    attempt_id = _create_attempt(auth_client, "khalti", monkeypatch)
+
     async def fake_verify(provider, attempt, params, client=None):
+        assert params.get("pidx") == "pidx-1"
         return payments.Verification("paid", "txn-1", 499)
 
-    monkeypatch.setattr(payments, "initiate", fake_initiate)
     monkeypatch.setattr(payments, "verify", fake_verify)
-    created = auth_client.post("/api/payments/checkout", json={"plan_id": "plus_monthly", "provider": "khalti"})
-    assert created.status_code == 200
-
-    r = auth_client.post(
-        "/api/payments/return/khalti", json={"pidx": "pidx-1"}, follow_redirects=False,
+    r = auth_client.get(
+        f"/api/payments/return/khalti?pidx=pidx-1&purchase_order_id={attempt_id}",
+        follow_redirects=False,
     )
     assert r.status_code == 303
-    assert "/payment-result" in r.headers["location"]
+    assert "ok=1" in r.headers["location"]
+    assert auth_client.get(f"/api/payments/attempt/{attempt_id}").json()["status"] == "paid"
+
+
+def test_esewa_return_via_get_query_param_settles(sandbox_env, auth_client, monkeypatch):
+    """eSewa's real success redirect carries the payload as a ?data= query parameter."""
+    attempt_id = _create_attempt(auth_client, "esewa", monkeypatch)
+    payload = {
+        "product_code": "EPAYTEST", "transaction_uuid": attempt_id,
+        "total_amount": "499.00", "status": "COMPLETE", "transaction_code": "esewa-txn",
+    }
+
+    async def fake_verify(provider, attempt, params, client=None):
+        assert attempt["id"] == attempt_id
+        return payments.Verification("paid", "esewa-txn", 499)
+
+    monkeypatch.setattr(payments, "verify", fake_verify)
+    encoded = base64.b64encode(json.dumps(payload).encode()).decode()
+    r = auth_client.get(f"/api/payments/return/esewa?data={encoded}", follow_redirects=False)
+    assert r.status_code == 303
+    assert "ok=1" in r.headers["location"]
+
+
+def test_esewa_return_via_form_post_settles(sandbox_env, auth_client, monkeypatch):
+    """Some eSewa integrations deliver the payload as a urlencoded form POST."""
+    attempt_id = _create_attempt(auth_client, "esewa", monkeypatch)
+
+    async def fake_verify(provider, attempt, params, client=None):
+        assert attempt["id"] == attempt_id
+        return payments.Verification("paid", "esewa-txn", 499)
+
+    monkeypatch.setattr(payments, "verify", fake_verify)
+    payload = {
+        "product_code": "EPAYTEST", "transaction_uuid": attempt_id,
+        "total_amount": "499.00", "status": "COMPLETE", "transaction_code": "esewa-txn",
+    }
+    encoded = base64.b64encode(json.dumps(payload).encode()).decode()
+    r = auth_client.post(
+        "/api/payments/return/esewa", content=f"data={encoded}",
+        headers={"Content-Type": "application/x-www-form-urlencoded"}, follow_redirects=False,
+    )
+    assert r.status_code == 303
+    assert "ok=1" in r.headers["location"]
+
+
+def test_provider_return_graceful_on_indeterminate(sandbox_env, auth_client, monkeypatch):
+    """A transient verification problem redirects with ok=0, never a 500."""
+    attempt_id = _create_attempt(auth_client, "khalti", monkeypatch)
+
+    async def fake_verify(provider, attempt, params, client=None):
+        raise payments.PaymentIndeterminate("lookup hiccup")
+
+    monkeypatch.setattr(payments, "verify", fake_verify)
+    r = auth_client.post(
+        "/api/payments/return/khalti",
+        json={"pidx": "pidx-1", "purchase_order_id": attempt_id}, follow_redirects=False,
+    )
+    assert r.status_code == 303
+    assert "ok=0" in r.headers["location"]
 
 
 def test_checkout_endpoint_returns_sandbox_url(sandbox_env, auth_client, monkeypatch):

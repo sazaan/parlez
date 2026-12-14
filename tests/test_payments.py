@@ -58,6 +58,51 @@ def test_settlement_is_idempotent():
     assert storage.get_entitlement("settle-user")["plan"] == "plus_monthly"
 
 
+def test_grant_is_retriable_after_mid_grant_failure():
+    """If the entitlement write fails inside the settlement transaction, nothing may
+    be lost: the event must not be claimed and the attempt must stay pending."""
+    import sqlalchemy.exc
+
+    storage = main.storage
+    attempt_id = payments.new_attempt_id()
+    storage.create_payment_attempt(attempt_id, "atomic-user", "plus_monthly", "khalti", 499)
+    storage.set_attempt_provider_ref(attempt_id, "pidx-atomic")
+    attempt = storage.get_payment_attempt(attempt_id)
+    event_id = "khalti:txn-atomic"
+
+    # Force the entitlement INSERT to fail with a real DB constraint error
+    # after the event insert and attempt transition are already staged.
+    with pytest.raises(sqlalchemy.exc.IntegrityError):
+        storage.settle_payment(
+            event_id=event_id, provider="khalti", event_type="payment_completed",
+            payload={"attempt_id": attempt_id}, attempt_id=attempt_id,
+            user_id=None, plan_id="plus_monthly", duration_days=30,
+        )
+
+    # The transaction rolled back whole: attempt still pending, event still free.
+    assert storage.get_payment_attempt(attempt_id)["status"] == "pending"
+    retry = payments.grant_from_attempt(storage, attempt, payments.Verification("paid", "txn-atomic", 499))
+    assert retry["settled"] is True
+    assert storage.get_entitlement("atomic-user")["plan"] == "plus_monthly"
+
+
+def test_renewal_extends_from_current_expiry():
+    """Renewing before expiry adds the plan duration on top of remaining days."""
+    storage = main.storage
+    five_days_ahead = time.time() + 5 * 86400
+    storage.set_entitlement("renew-user", "plus_monthly", "active", five_days_ahead, "khalti", "old-ref")
+    attempt_id = payments.new_attempt_id()
+    storage.create_payment_attempt(attempt_id, "renew-user", "plus_yearly", "khalti", 3999)
+    storage.set_attempt_provider_ref(attempt_id, "pidx-renew")
+    attempt = storage.get_payment_attempt(attempt_id)
+
+    result = payments.grant_from_attempt(storage, attempt, payments.Verification("paid", "txn-renew", 3999))
+    assert result["settled"] is True
+    # ~365 days on top of the ~5 remaining days, with generous tolerance
+    expected = time.time() + (5 + 365) * 86400
+    assert abs(result["valid_until"] - expected) < 3 * 86400
+
+
 # --- Reconciliation recheck for stale pending attempts ---
 
 def _pending_attempt(storage, user_id, provider, provider_ref):
@@ -94,7 +139,7 @@ def test_reconcile_grants_stale_khalti_pending_attempt(monkeypatch):
     storage = main.storage
     attempt_id = _pending_attempt(storage, "recon-user", "khalti", "pidx-recon-1")
 
-    client = _Client(get_response=_Response(200, {
+    client = _Client(post_response=_Response(200, {
         "status": "Completed", "total_amount": 49900, "transaction_id": "txn-recon-1",
     }))
     summary = asyncio.run(payments.reconcile_pending_attempts(storage, max_age_s=0, client=client))
@@ -130,7 +175,7 @@ def test_reconcile_run_twice_does_not_double_grant(monkeypatch):
     storage = main.storage
     _pending_attempt(storage, "recon-twice", "khalti", "pidx-twice")
 
-    client = _Client(get_response=_Response(200, {
+    client = _Client(post_response=_Response(200, {
         "status": "Completed", "total_amount": 49900, "transaction_id": "txn-twice",
     }))
     first = asyncio.run(payments.reconcile_pending_attempts(storage, max_age_s=0, client=client))

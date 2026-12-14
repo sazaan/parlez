@@ -2535,11 +2535,28 @@ async def get_payment_attempt(attempt_id: str, user=Depends(require_auth)):
     }
 
 
-@app.post("/api/payments/return/{provider}")
-async def payment_return(provider: str, data: dict):
-    """Provider callback. The browser result is a hint; verify server-side."""
+@app.api_route("/api/payments/return/{provider}", methods=["GET", "POST"])
+async def payment_return(provider: str, request: Request):
+    """Provider callback. The browser result is a hint; verify server-side.
+
+    Gateways deliver this as a browser redirect (GET with query params) or a
+    urlencoded form POST — never as JSON — so both shapes are accepted.
+    """
     if provider not in {"khalti", "esewa"}:
         raise HTTPException(status_code=400, detail="Unsupported provider")
+    data: dict = dict(request.query_params)
+    if request.method.upper() == "POST":
+        content_type = request.headers.get("content-type", "")
+        if "application/x-www-form-urlencoded" in content_type or "multipart/form-data" in content_type:
+            form = await request.form()
+            data.update({key: value for key, value in form.multi_items()})
+        else:
+            try:
+                body = await request.json()
+            except ValueError:
+                body = None
+            if isinstance(body, dict):
+                data.update(body)
     attempt_ref = str(data.get("purchase_order_id") or data.get("pidx") or "")
     attempt = None
     if attempt_ref:
@@ -2559,7 +2576,7 @@ async def payment_return(provider: str, data: dict):
         return RedirectResponse(f"/payment-result?attempt={attempt_id}&ok=0&reason=unknown", status_code=303)
     try:
         verification = await payments.verify(provider, attempt, data)
-    except payments.PaymentVerificationFailed as exc:
+    except (payments.PaymentVerificationFailed, payments.PaymentIndeterminate) as exc:
         log_event("payment.verification.failed", logging.WARNING, provider=provider, reason=str(exc)[:80])
         return RedirectResponse(f"/payment-result?attempt={attempt_id}&ok=0&reason=verification", status_code=303)
     result = payments.grant_from_attempt(storage, attempt, verification)
