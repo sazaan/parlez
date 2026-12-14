@@ -1137,11 +1137,8 @@ def reserve_llm_budget(user, messages, max_tokens: int) -> dict:
                 f"({DAILY_LLM_TOKEN_BUDGET:,} tokens/day). Resets at midnight UTC."
             ),
         )
-    # Legacy blob kept in sync for older clients.
-    user.setdefault('llm_daily', {'date': day, 'count': 0, 'tokens': 0})
-    llm_daily = user['llm_daily']
-    llm_daily['date'] = day
-    llm_daily['count'] = reservation["requests"]
+    # Legacy `llm_daily` blob is synced into the persisted state at
+    # settlement time (see _sync_legacy_llm_daily); no stale-dict writes here.
     return {
         "user": user,
         "user_id": user["id"],
@@ -1166,11 +1163,7 @@ def settle_llm_budget(handle, result=None) -> None:
         if input_tokens is not None or output_tokens is not None:
             actual = (input_tokens or 0) + (output_tokens or 0)
     summary = storage.settle_llm_tokens(handle["user_id"], handle["day"], handle["reserved"], actual)
-    # Legacy blob kept in sync for older clients.
-    user = handle.get("user") or {}
-    llm_daily = user.get('llm_daily')
-    if llm_daily is not None:
-        llm_daily['tokens'] = summary["tokens_used"]
+    handle["settled"] = summary
     log_event(
         "ai.budget.settled",
         logging.INFO,
@@ -1181,6 +1174,21 @@ def settle_llm_budget(handle, result=None) -> None:
         tokens_used=summary["tokens_used"],
         tokens_held=summary["tokens_held"],
     )
+
+
+def _sync_reward_summary(user, reward) -> None:
+    """Copy the authoritative ledger summary into the legacy progress blob.
+
+    Only ledger-owned keys are synced; blob-only state (lesson_results,
+    lessons_completed, ...) must not be clobbered by a concurrent writer's
+    summary.
+    """
+    progress = user.setdefault("progress", {"xp": 0})
+    progress["xp"] = reward["total_xp"]
+    progress["streak"] = reward["streak"]
+    progress["best_streak"] = reward["best_streak"]
+    if reward.get("granted"):
+        progress["last_active"] = reward_day()
 
 
 class ProviderResponseInvalid(Exception):
@@ -2364,9 +2372,14 @@ async def signup(request: Request, req: SignupRequest, response: Response):
 
     user["referral_code"] = secrets.token_urlsafe(6).upper().replace("-", "X")[:8]
     ref_code = (req.ref or "").strip().upper()
-    if ref_code and ref_code != user["referral_code"] and storage.find_user_by_referral_code(ref_code):
-        user["referred_by"] = ref_code
-    storage.save_user(user)
+    referred_by = ref_code if ref_code and ref_code != user["referral_code"] and storage.find_user_by_referral_code(ref_code) else None
+
+    def _persist_signup(state):
+        state["referral_code"] = user["referral_code"]
+        if referred_by:
+            state["referred_by"] = referred_by
+
+    storage.update_user(user["id"], _persist_signup)
 
     log_event("auth.signup.success", logging.INFO, outcome="success", learner_level=user.get("level", "A1"))
 
@@ -2641,20 +2654,27 @@ async def submit_lesson_checkpoint(level: str, lesson_id: str, data: dict, user=
         raise HTTPException(status_code=404, detail="Lesson not found")
     answers = data.get("answers") if isinstance(data.get("answers"), dict) else {}
     result = grade_checkpoint(lesson, unit, course, answers)
-    progress = user.setdefault("progress", {})
-    results = progress.setdefault("lesson_results", {})
-    previous = results.get(lesson.id, {})
-    results[lesson.id] = {
-        "passed": bool(previous.get("passed")) or result["passed"],
-        "score": max(int(previous.get("score") or 0), result["score"]),
-        "total": result["total"],
-        "percent": max(int(previous.get("percent") or 0), result["percent"]),
-        "stars": max(int(previous.get("stars") or 0), result["stars"]),
-    }
-    storage.save_user(user)
+    reward = None
     if result["passed"]:
-        award_reward(storage, user, "lesson_complete", metadata={"lesson_id": lesson.id, "checkpoint": True})
-        storage.save_user(user)
+        # Ledger event first (idempotent store); the legacy blob is synced
+        # inside the atomic update below.
+        reward = award_reward(storage, user, "lesson_complete", metadata={"lesson_id": lesson.id, "checkpoint": True})
+
+    def _persist_checkpoint(state):
+        progress = state.setdefault("progress", {})
+        results = progress.setdefault("lesson_results", {})
+        previous = results.get(lesson.id, {})
+        results[lesson.id] = {
+            "passed": bool(previous.get("passed")) or result["passed"],
+            "score": max(int(previous.get("score") or 0), result["score"]),
+            "total": result["total"],
+            "percent": max(int(previous.get("percent") or 0), result["percent"]),
+            "stars": max(int(previous.get("stars") or 0), result["stars"]),
+        }
+        if reward is not None:
+            _sync_reward_summary(state, reward)
+
+    storage.update_user(user["id"], _persist_checkpoint)
     return result
 
 
@@ -2823,10 +2843,16 @@ async def update_user(settings: UserSettings, user=Depends(require_auth)):
         requested_level = settings.level.upper()
         if not get_public_course(requested_level):
             raise HTTPException(status_code=400, detail="That course level is not currently available.")
-        user['level'] = requested_level
-    if settings.name: user['name'] = settings.name
-    storage.save_user(user)
-    return {"level": user.get('level', 'A1'), "name": user.get('name', ''), "username": user.get('username', '')}
+    requested_name = settings.name
+
+    def _persist_settings(state):
+        if settings.level:
+            state['level'] = requested_level
+        if requested_name:
+            state['name'] = requested_name
+
+    state = storage.update_user(user["id"], _persist_settings)
+    return {"level": state.get('level', 'A1'), "name": state.get('name', ''), "username": state.get('username', '')}
 
 
 # --- Conversations ---
@@ -2849,8 +2875,13 @@ async def create_conversation(conv: ConversationCreate, user=Depends(require_aut
         "level": level, "messages": [],
         "created": time.time(), "updated": time.time()
     }
-    storage.save_user(user)
-    return user['conversations'][conv_id]
+    created_conv = user['conversations'][conv_id]
+
+    def _persist_conversation(state):
+        state.setdefault('conversations', {})[conv_id] = created_conv
+
+    storage.update_user(user["id"], _persist_conversation)
+    return created_conv
 
 @app.get("/api/conversations/{conv_id}")
 async def get_conversation(conv_id: str, user=Depends(require_auth)):
@@ -2861,11 +2892,15 @@ async def get_conversation(conv_id: str, user=Depends(require_auth)):
 
 @app.delete("/api/conversations/{conv_id}")
 async def delete_conversation(conv_id: str, user=Depends(require_auth)):
-    convs = user.get('conversations', {})
-    if conv_id not in convs:
+    if conv_id not in user.get('conversations', {}):
         raise HTTPException(404, "Conversation not found")
-    del convs[conv_id]
-    storage.save_user(user)
+
+    def _persist_delete(state):
+        convs = state.get('conversations', {})
+        if conv_id in convs:
+            del convs[conv_id]
+
+    storage.update_user(user["id"], _persist_delete)
     return {"ok": True}
 
 
@@ -2964,18 +2999,33 @@ def _prepare_chat(msg, user):
     return messages, message, mode, level, budget
 
 
-def _finalize_chat(user, msg, message, resp, mode, level):
-    """Persist a successful exchange and return the client payload."""
-    user_convs = user.get('conversations', {})
-    if msg.conv_id and msg.conv_id in user_convs:
-        user_convs[msg.conv_id]["messages"].append({"role": "user", "content": message})
-        user_convs[msg.conv_id]["messages"].append({"role": "assistant", "content": resp})
-        user_convs[msg.conv_id]["updated"] = time.time()
-        if not user_convs[msg.conv_id].get("title_set"):
-            user_convs[msg.conv_id]["title"] = message[:50]
+def _sync_legacy_llm_daily(state, handle) -> None:
+    """Sync the legacy llm_daily blob from the settled ledger for old clients."""
+    settled = handle.get("settled") or {}
+    state['llm_daily'] = {
+        'date': handle["day"],
+        'count': handle["requests"],
+        'tokens': settled.get("tokens_used", 0),
+    }
 
+
+def _finalize_chat(user, msg, message, resp, mode, level, budget=None):
+    """Persist a successful exchange and return the client payload."""
     reward = award_reward(storage, user, "chat_message", metadata={"mode": mode, "level": level})
-    storage.save_user(user)
+
+    def _persist_exchange(state):
+        user_convs = state.get('conversations', {})
+        if msg.conv_id and msg.conv_id in user_convs:
+            user_convs[msg.conv_id]["messages"].append({"role": "user", "content": message})
+            user_convs[msg.conv_id]["messages"].append({"role": "assistant", "content": resp})
+            user_convs[msg.conv_id]["updated"] = time.time()
+            if not user_convs[msg.conv_id].get("title_set"):
+                user_convs[msg.conv_id]["title"] = message[:50]
+        _sync_reward_summary(state, reward)
+        if budget is not None:
+            _sync_legacy_llm_daily(state, budget)
+
+    storage.update_user(user["id"], _persist_exchange)
     return {
         "response": resp,
         "mode": mode,
@@ -3008,7 +3058,7 @@ async def chat(request: Request, msg: ChatMessage, user=Depends(require_auth)):
         settle_llm_budget(budget)
         logger.exception("Chat LLM call failed")
         raise HTTPException(status_code=503, detail="The tutor is temporarily unavailable. Please try again.")
-    return _finalize_chat(user, msg, message, resp, mode, level)
+    return _finalize_chat(user, msg, message, resp, mode, level, budget)
 
 
 @app.post("/api/chat/stream")
@@ -3039,7 +3089,7 @@ async def chat_stream(request: Request, msg: ChatMessage, user=Depends(require_a
             resp = "".join(chunks).strip()
             if not resp:
                 raise ProviderResponseInvalid("empty completion")
-            result = _finalize_chat(user, msg, message, resp, mode, level)
+            result = _finalize_chat(user, msg, message, resp, mode, level, budget)
             yield "data: " + json.dumps({"done": True, **result}) + "\n\n"
         except ProviderResponseInvalid as exc:
             logger.error("Streaming chat returned unusable content: %s", exc.reason)
@@ -3066,7 +3116,10 @@ async def check_exercise(req: ExerciseCheck, user=Depends(require_auth)):
     
     progress = user.setdefault('progress', {"xp": 0})
     if is_correct:
-        award_reward(storage, user, "exercise_correct", metadata={"exercise_id": req.exercise_id})
+        # Ledger event first; the atomic update below syncs the legacy blob.
+        reward = award_reward(storage, user, "exercise_correct", metadata={"exercise_id": req.exercise_id})
+    else:
+        reward = None
 
     # Track exercise history
     history_entry = {
@@ -3078,13 +3131,17 @@ async def check_exercise(req: ExerciseCheck, user=Depends(require_auth)):
         'level': user.get('level', 'A1'),
         'timestamp': time.time(),
     }
-    user.setdefault('exercise_history', []).append(history_entry)
-    
-    # Keep only last 500 entries
-    if len(user['exercise_history']) > 500:
-        user['exercise_history'] = user['exercise_history'][-500:]
-    
-    storage.save_user(user)
+
+    def _persist_exercise(state):
+        history = state.setdefault('exercise_history', [])
+        history.append(history_entry)
+        # Keep only last 500 entries
+        if len(history) > 500:
+            state['exercise_history'] = history[-500:]
+        if reward is not None:
+            _sync_reward_summary(state, reward)
+
+    storage.update_user(user["id"], _persist_exercise)
     
     return {
         "correct": is_correct,
@@ -3149,19 +3206,36 @@ async def get_progress(user=Depends(require_auth)):
 async def complete_lesson(data: dict, user=Depends(require_auth)):
     lesson_id = data.get('lesson_id')
     score = data.get('score', 0)
-    progress = user.setdefault('progress', {})
-    if lesson_id and lesson_id not in progress.get('lessons_completed', []):
-        progress.setdefault('lessons_completed', []).append(lesson_id)
-        award_reward(storage, user, "lesson_complete", metadata={"lesson_id": lesson_id})
+    already_done = bool(lesson_id) and lesson_id in user.setdefault('progress', {}).get('lessons_completed', [])
+    reward = None
+    referral_awarded = False
+    if not already_done:
+        # Ledger event first (idempotent store); the atomic update below
+        # syncs the legacy blob.
+        reward = award_reward(storage, user, "lesson_complete", metadata={"lesson_id": lesson_id})
         ref_code = user.get("referred_by")
         if ref_code and not user.get("referral_rewarded"):
             referrer = storage.find_user_by_referral_code(ref_code)
             if referrer and referrer["id"] != user["id"]:
-                award_reward(storage, referrer, "lesson_complete", metadata={"referral": user["id"]})
-                storage.save_user(referrer)
-            user["referral_rewarded"] = True
-    storage.save_user(user)
-    return progress
+                referrer_reward = award_reward(storage, referrer, "lesson_complete", metadata={"referral": user["id"]})
+
+                def _persist_referrer(state):
+                    _sync_reward_summary(state, referrer_reward)
+
+                storage.update_user(referrer["id"], _persist_referrer)
+                referral_awarded = True
+
+    def _persist_completion(state):
+        progress = state.setdefault('progress', {})
+        if lesson_id and lesson_id not in progress.get('lessons_completed', []):
+            progress.setdefault('lessons_completed', []).append(lesson_id)
+        if reward is not None:
+            _sync_reward_summary(state, reward)
+        if referral_awarded and not state.get("referral_rewarded"):
+            state["referral_rewarded"] = True
+
+    state = storage.update_user(user["id"], _persist_completion)
+    return state.get('progress', {})
 
 @app.get("/api/streaks")
 async def get_streaks(user=Depends(require_auth)):
@@ -3212,23 +3286,30 @@ async def create_flashcard_endpoint(req: FlashcardCreate, user=Depends(require_a
         level=req.level or user.get('level', 'A1'),
         lesson_id=req.lesson_id, meta=req.meta
     )
-    user.setdefault('flashcards', {})[card['id']] = card
-    storage.save_user(user)
+
+    def _persist_card(state):
+        state.setdefault('flashcards', {})[card['id']] = card
+
+    storage.update_user(user["id"], _persist_card)
     return card
 
 @app.post("/api/flashcards/bulk")
 async def create_bulk_flashcards(cards: list[FlashcardCreate], user=Depends(require_auth)):
     created = []
-    user_flashcards = user.setdefault('flashcards', {})
     for req in cards:
         card = create_flashcard(
             front=req.front, back=req.back, card_type=req.card_type,
             level=req.level or user.get('level', 'A1'),
             lesson_id=req.lesson_id, meta=req.meta
         )
-        user_flashcards[card['id']] = card
         created.append(card)
-    storage.save_user(user)
+
+    def _persist_cards(state):
+        state_flashcards = state.setdefault('flashcards', {})
+        for card in created:
+            state_flashcards[card['id']] = card
+
+    storage.update_user(user["id"], _persist_cards)
     return {"created": len(created), "cards": created}
 
 @app.post("/api/flashcards/{card_id}/review")
@@ -3236,24 +3317,29 @@ async def review_flashcard_endpoint(card_id: str, req: FlashcardReview, user=Dep
     user_flashcards = user.get('flashcards', {})
     if card_id not in user_flashcards:
         raise HTTPException(404, "Card not found")
-    card = review_flashcard(user_flashcards[card_id], req.quality)
-    user_flashcards[card_id] = card
+    card = review_flashcard(dict(user_flashcards[card_id]), req.quality)
     reward = award_reward(storage, user, "flashcard_review", metadata={"card_id": card_id})
-    storage.save_user(user)
+
+    def _persist_review(state):
+        state.setdefault('flashcards', {})[card_id] = card
+        _sync_reward_summary(state, reward)
+
+    storage.update_user(user["id"], _persist_review)
     return {"card": card, "xp_earned": reward["granted"], "total_xp": reward["total_xp"]}
 
 @app.delete("/api/flashcards/{card_id}")
 async def delete_flashcard(card_id: str, user=Depends(require_auth)):
-    user_flashcards = user.get('flashcards', {})
-    if card_id in user_flashcards:
-        del user_flashcards[card_id]
-        storage.save_user(user)
+    if card_id in user.get('flashcards', {}):
+        def _persist_delete(state):
+            state.get('flashcards', {}).pop(card_id, None)
+        storage.update_user(user["id"], _persist_delete)
     return {"ok": True}
 
 @app.delete("/api/flashcards")
 async def clear_flashcards(user=Depends(require_auth)):
-    user['flashcards'] = {}
-    storage.save_user(user)
+    def _persist_clear(state):
+        state['flashcards'] = {}
+    storage.update_user(user["id"], _persist_clear)
     return {"ok": True}
 
 
@@ -3544,13 +3630,18 @@ async def submit_test(test_type: str, data: dict, user=Depends(require_auth)):
         'details': details,
     }
 
-    user.setdefault('test_results', []).append(result)
-    # Cap test_results (Task 3.1): bounds blast radius of any lost-update, and
-    # keeps the JSON blob size bounded for the whole save.
-    if len(user['test_results']) > 500:
-        user['test_results'] = user['test_results'][-500:]
-    award_reward(storage, user, "exam_question_correct", multiplier=correct, metadata={"test_type": test_type})
-    storage.save_user(user)
+    reward = award_reward(storage, user, "exam_question_correct", multiplier=correct, metadata={"test_type": test_type})
+
+    def _persist_exam_results(state):
+        history = state.setdefault('test_results', [])
+        history.append(result)
+        # Cap test_results (Task 3.1): bounds blast radius of any lost-update,
+        # and keeps the JSON blob size bounded for the whole save.
+        if len(history) > 500:
+            state['test_results'] = history[-500:]
+        _sync_reward_summary(state, reward)
+
+    storage.update_user(user["id"], _persist_exam_results)
 
     return result
 
@@ -3727,13 +3818,18 @@ async def submit_exam(request: Request, test_type: str, section_id: str, set_num
         'details': details,
     }
 
-    user.setdefault('test_results', []).append(result)
-    # Cap test_results (Task 3.1): bounds blast radius of any lost-update, and
-    # keeps the JSON blob size bounded for the whole save.
-    if len(user['test_results']) > 500:
-        user['test_results'] = user['test_results'][-500:]
-    award_reward(storage, user, "exam_question_correct", multiplier=correct, metadata={"test_type": test_type})
-    storage.save_user(user)
+    reward = award_reward(storage, user, "exam_question_correct", multiplier=correct, metadata={"test_type": test_type})
+
+    def _persist_exam_results(state):
+        history = state.setdefault('test_results', [])
+        history.append(result)
+        # Cap test_results (Task 3.1): bounds blast radius of any lost-update,
+        # and keeps the JSON blob size bounded for the whole save.
+        if len(history) > 500:
+            state['test_results'] = history[-500:]
+        _sync_reward_summary(state, reward)
+
+    storage.update_user(user["id"], _persist_exam_results)
 
     return result
 
@@ -3819,7 +3915,12 @@ async def correct_writing(req: WritingCorrectionRequest, user=Depends(require_au
     formatted = format_correction_for_display(correction)
     
     reward = award_reward(storage, user, "writing_correction", metadata={"level": level})
-    storage.save_user(user)
+
+    def _persist_writing(state):
+        _sync_reward_summary(state, reward)
+        _sync_legacy_llm_daily(state, budget)
+
+    storage.update_user(user["id"], _persist_writing)
 
     return {
         "response": resp,
@@ -3838,15 +3939,21 @@ async def ingest_content(req: ContentIngestRequest, user=Depends(require_auth)):
     
     # Auto-create flashcards from extracted vocabulary
     if result['flashcards']:
-        user_flashcards = user.setdefault('flashcards', {})
+        created_cards = []
         for card_data in result['flashcards']:
             card = create_flashcard(
                 front=card_data['front'], back=card_data['back'],
                 card_type=card_data['card_type'], level=card_data['level'],
                 meta=card_data.get('meta', {})
             )
-            user_flashcards[card['id']] = card
-        storage.save_user(user)
+            created_cards.append(card)
+
+        def _persist_ingested(state):
+            state_flashcards = state.setdefault('flashcards', {})
+            for card in created_cards:
+                state_flashcards[card['id']] = card
+
+        storage.update_user(user["id"], _persist_ingested)
     
     return {
         'vocabulary': result['vocabulary'],
@@ -4204,8 +4311,9 @@ async def text_to_speech(request: Request, req: TTSRequest, user=Depends(require
 
 @app.delete("/api/history")
 async def clear_history(user=Depends(require_auth)):
-    user['conversations'] = {}
-    storage.save_user(user)
+    def _persist_clear(state):
+        state['conversations'] = {}
+    storage.update_user(user["id"], _persist_clear)
     return {"ok": True}
 
 

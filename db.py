@@ -38,12 +38,18 @@ def get_database_url() -> str:
 
 
 class User(Base):
+    """Learner account and the legacy JSON state blob.
+
+    `version` powers optimistic concurrency for `update_user`: writers CAS
+    on it so parallel requests cannot silently overwrite each other's state.
+    """
     __tablename__ = "users"
     id = Column(String, primary_key=True)
     username = Column(String, unique=True, nullable=False, index=True)
     email = Column(String(254), nullable=True)
     password_hash = Column(Text, nullable=False)
     data = Column(JSON, nullable=False, default=dict)
+    version = Column(Integer, nullable=False, default=0)
 
 
 # NULL permits pre-email accounts; a unique index also protects concurrent signup.
@@ -256,6 +262,7 @@ class Storage:
         Base.metadata.create_all(self.engine)
         self._migrate_user_email()
         self._migrate_llm_usage_tokens()
+        self._migrate_user_version()
         self.Session = sessionmaker(bind=self.engine)
 
     def _migrate_user_email(self):
@@ -280,6 +287,13 @@ class Storage:
             if name not in columns:
                 with self.engine.begin() as conn:
                     conn.execute(text(f"ALTER TABLE llm_usage ADD COLUMN {name} INTEGER NOT NULL DEFAULT 0"))
+
+    def _migrate_user_version(self):
+        """Add the optimistic-concurrency version column to existing users."""
+        columns = {column["name"] for column in inspect(self.engine).get_columns("users")}
+        if "version" not in columns:
+            with self.engine.begin() as conn:
+                conn.execute(text("ALTER TABLE users ADD COLUMN version INTEGER NOT NULL DEFAULT 0"))
 
     def _enable_wal(self):
         """Enable WAL mode for SQLite only."""
@@ -438,10 +452,14 @@ class Storage:
         return None
 
     def save_user(self, user: dict) -> None:
+        """Legacy whole-blob save. New code should prefer `update_user`.
+
+        Kept for direct/admin flows where no concurrent writer is expected.
+        """
         user_id = user["id"]
         username = user["username"]
         password_hash = user["password_hash"]
-        data = {k: v for k, v in user.items() if k not in ("id", "username", "password_hash", "email")}
+        data = {k: v for k, v in user.items() if k not in ("id", "username", "password_hash", "email", "version")}
         with self.Session() as session:
             with session.begin():
                 row = session.query(User).filter_by(id=user_id).first()
@@ -449,8 +467,66 @@ class Storage:
                     row.username = username
                     row.password_hash = password_hash
                     row.data = data
+                    row.version = (row.version or 0) + 1
                 else:
                     session.add(User(id=user_id, username=username, email=user.get("email"), password_hash=password_hash, data=data))
+
+    def update_user(self, user_id: str, mutator) -> Optional[dict]:
+        """Apply `mutator(user_dict)` to the latest state and persist it atomically.
+
+        The mutator runs on a freshly loaded copy of the user and must only
+        mutate that dict — DB side effects inside it would run again on a
+        conflict retry, so they belong before this call (typed tables such as
+        the XP ledger are the source of truth and are idempotent/retried
+        separately).
+
+        The write is a compare-and-swap on the row `version`: if another
+        writer committed between our read and write, the UPDATE matches
+        nothing and we re-read and re-apply the mutation on the new state.
+        Returns the persisted user dict, or None for an unknown user.
+
+        Concurrency note: pysqlite defers BEGIN until the first DML, so a
+        plain read-mutate-ORM-write would race on an unisolated read and
+        silently lose updates. The conditional single-statement UPDATE below
+        is atomic under SQLite's write lock.
+        """
+        for attempt in range(5):
+            with self.Session() as session:
+                with session.begin():
+                    row = session.query(User).filter_by(id=user_id).first()
+                    if row is None:
+                        return None
+                    version = row.version or 0
+                    user = self._user_from_row(row)
+            mutator(user)
+            username = user["username"]
+            password_hash = user["password_hash"]
+            data = {k: v for k, v in user.items() if k not in ("id", "username", "password_hash", "email", "version")}
+            # Raw SQL bypasses the engine's ORM json_serializer, so serialize
+            # explicitly (same options as the engine's json_serializer).
+            data_json = json.dumps(data, ensure_ascii=False)
+            with self.Session() as session:
+                with session.begin():
+                    updated = session.execute(
+                        text(
+                            """
+                            UPDATE users
+                               SET data = :data,
+                                   username = :username,
+                                   password_hash = :password_hash,
+                                   version = version + 1
+                             WHERE id = :user_id AND version = :version
+                            """
+                        ),
+                        {
+                            "data": data_json, "username": username,
+                            "password_hash": password_hash,
+                            "user_id": user_id, "version": version,
+                        },
+                    )
+                    if updated.rowcount == 1:
+                        return user
+        raise RuntimeError(f"Concurrent user update conflict for {user_id} after 5 attempts")
 
     # ------------------------------------------------------------------
     # LLM budget (atomic, UTC-day keyed, token-based)
