@@ -2,13 +2,20 @@
 
 Allo has two separate voice features:
 
-- **Listen / speaker buttons:** request speech audio from `/api/tts`, then play
-  it in the browser. Browser speech synthesis is a fallback.
+- **Listen / speaker buttons:** use the browser's built-in speech synthesis
+  (Web Speech API). No speech audio is requested from a server: the former
+  `/api/tts` endpoint (an uncontracted Google Translate endpoint) was removed
+  in Phase 4. Nothing is sent to a speech provider by Allo's backend.
 - **Microphone button:** uses the browser's speech-recognition service to insert
   French dictation into the chat input. It is not a server-hosted recognition
   service, and availability depends on the browser/device.
 
-## After deploying the voice fix
+Browser speech synthesis and recognition may pass the text or audio to the
+browser vendor's online speech service (for example Chrome's network speech
+engine). That is the browser platform's own behavior, outside Allo's control —
+disclose it in the privacy notice.
+
+## After deploying
 
 Rebuild/recreate the app and reload the page:
 
@@ -17,30 +24,17 @@ docker compose up --build -d
 docker compose logs --tail=100 chatbot
 ```
 
-The app's Content Security Policy must include `media-src 'self' blob:` because
-Listen uses a locally created audio object URL. If another reverse proxy adds a
-second CSP, every policy applies: that proxy must also permit the audio URL.
-Do not disable CSP or relax `script-src` to solve an audio problem.
-
 ## Listen does not play
 
 1. Check the device volume, output device, tab mute setting and the browser's
    sound/autoplay permissions. Click a Listen button explicitly.
-2. In browser Developer Tools → Network, check `POST /api/tts`:
-   - `200` with `audio/mpeg`: inspect Console for media/CSP/permission errors.
-   - `401`: log in again.
-   - `429`: wait before trying again (TTS is rate-limited).
-   - `502` / `500`: inspect container logs; upstream TTS may be unavailable.
-3. Browser fallback requires speech synthesis support and a usable voice for
-   French. Install/enable French voices through your device settings if needed.
-4. Clicking the same text again stops it, including while a request is pending.
-   Clicking a different text cancels the old playback/request.
-
-The current server integration calls Google's Translate TTS endpoint, not a
-contracted Google Cloud speech API. Availability is not guaranteed. Network
-failures, empty responses or non-audio responses trigger browser fallback. For
-production reliability, migrate to a supported speech provider with reviewed
-terms and quotas; do not assume this endpoint provides a production SLA.
+2. Browser speech synthesis requires support and a usable voice for the
+   language (French for most lesson audio). Install/enable French voices
+   through your device settings if needed.
+3. Clicking the same text again stops it, including while a voice is loading.
+   Clicking a different text cancels the old playback.
+4. If speech fails, the app shows a "Browser speech failed" toast with the
+   likely cause (permissions, missing voice). No server log is involved.
 
 ## Microphone does nothing
 
@@ -71,6 +65,5 @@ JWT_SECRET=this-is-a-test-secret-that-is-32-chars-long \
 NVIDIA_API_KEY=dummy python -m pytest tests/test_tts.py -q
 ```
 
-Frontend tests use API doubles for deterministic lifecycle, cancellation,
-fallback and recognition-error checks. Python tests verify CSP and mocked
-upstream TTS responses. Neither substitutes for an audible device/browser test.
+`tests/test_tts.py` now asserts the removal: `/api/tts` must return 404 and the
+Content Security Policy must not allow `translate.google.com`.

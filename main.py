@@ -461,7 +461,7 @@ class SecurityHeadersMiddleware:
         "img-src 'self' data:; "
         "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
         "font-src 'self' https://fonts.gstatic.com; "
-        "connect-src 'self' https://translate.google.com; "
+        "connect-src 'self'; "
         # TTS is fetched from our API and played through a local object URL.
         "media-src 'self' blob:; "
         "base-uri 'self'; "
@@ -765,29 +765,6 @@ def validate_user_text(text: str, max_length: int, field_name: str = "text") -> 
         raise HTTPException(status_code=400, detail=f"{field_name} must be at most {max_length} characters")
     return text
 
-def split_text_into_chunks(text):
-    if len(text) <= MAX_CHUNK_LENGTH:
-        return [text]
-    chunks = []
-    remaining = text
-    while remaining:
-        if len(remaining) <= MAX_CHUNK_LENGTH:
-            chunks.append(remaining)
-            break
-        split_at = remaining.rfind('.', 0, MAX_CHUNK_LENGTH)
-        if split_at < MAX_CHUNK_LENGTH * 0.5:
-            split_at = remaining.rfind('!', 0, MAX_CHUNK_LENGTH)
-        if split_at < MAX_CHUNK_LENGTH * 0.5:
-            split_at = remaining.rfind('?', 0, MAX_CHUNK_LENGTH)
-        if split_at < MAX_CHUNK_LENGTH * 0.5:
-            split_at = remaining.rfind(' ', 0, MAX_CHUNK_LENGTH)
-        if split_at < MAX_CHUNK_LENGTH * 0.3:
-            split_at = MAX_CHUNK_LENGTH
-        chunks.append(remaining[:split_at].strip())
-        remaining = remaining[split_at:].lstrip()
-    return chunks
-
-
 class ChatMessage(BaseModel):
     message: str
     conv_id: Optional[str] = None
@@ -799,10 +776,6 @@ class ChatMessage(BaseModel):
 class ConversationCreate(BaseModel):
     title: Optional[str] = None
     level: Optional[str] = None
-
-class TTSRequest(BaseModel):
-    text: str
-    lang: str = "fr"
 
 class ExerciseCheck(BaseModel):
     exercise_id: str
@@ -4186,107 +4159,6 @@ async def export_conversation_get(conv_id: str, format: str = "markdown", user=D
     return await export_conversation(req, user)
 
 
-# --- TTS ---
-
-@app.post("/api/tts")
-@limiter.limit("30/minute")
-async def text_to_speech(request: Request, req: TTSRequest, user=Depends(require_auth)):
-    if not req.text.strip() or len(req.text) > 3000:
-        raise HTTPException(400, "Text must be between 1 and 3000 characters")
-    if req.lang not in {"fr", "en", "es", "de", "it"}:
-        req.lang = "fr"
-
-    chunks = split_text_into_chunks(req.text)
-    if not chunks:
-        raise HTTPException(400, "No text to speak")
-
-    async with httpx.AsyncClient(timeout=30.0) as client:
-        async def fetch_chunk(chunk: str) -> bytes:
-            url = (
-                "https://translate.google.com/translate_tts"
-                f"?ie=UTF-8&client=tw-ob&tl={req.lang}&q={urllib.parse.quote(chunk)}"
-            )
-            started = time.perf_counter()
-            span = None
-            try:
-                with get_tracer().start_as_current_span(
-                    "tts.provider.request",
-                    kind=SpanKind.CLIENT,
-                    attributes={"allo.provider": "google_translate_tts", "allo.operation": "tts"},
-                    record_exception=False,
-                    set_status_on_exception=False,
-                ) as span:
-                    r = await client.get(url, headers={"User-Agent": "Mozilla/5.0"})
-                    span.set_attribute("http.response.status_code", r.status_code)
-                    if r.status_code != 200:
-                        span.set_status(Status(StatusCode.ERROR))
-                        raise HTTPException(502, f"TTS provider returned status {r.status_code}")
-                    if not r.content or not r.headers.get("content-type", "").lower().startswith("audio/"):
-                        span.set_status(Status(StatusCode.ERROR))
-                        raise HTTPException(502, "TTS provider did not return valid audio")
-                    audio = r.content
-            except Exception as exc:
-                if span is not None:
-                    span.set_attribute("allo.error_type", type(exc).__name__[:80])
-                    span.set_status(Status(StatusCode.ERROR))
-                duration = max(0.0, time.perf_counter() - started)
-                observe_ai_call(
-                    provider="google_translate_tts",
-                    operation="tts",
-                    outcome="failure",
-                    duration_seconds=duration,
-                )
-                log_event(
-                    "tts.provider.request.failed",
-                    logging.WARNING,
-                    provider="google_translate_tts",
-                    operation="tts",
-                    outcome="failure",
-                    error_type=type(exc).__name__,
-                    duration_ms=round(duration * 1000, 2),
-                )
-                raise
-
-            duration = max(0.0, time.perf_counter() - started)
-            observe_ai_call(
-                provider="google_translate_tts",
-                operation="tts",
-                outcome="success",
-                duration_seconds=duration,
-            )
-            log_event(
-                "tts.provider.request.completed",
-                logging.INFO,
-                provider="google_translate_tts",
-                operation="tts",
-                outcome="success",
-                duration_ms=round(duration * 1000, 2),
-            )
-            return audio
-
-        try:
-            # Download chunks concurrently; MP3 frames can be concatenated byte-wise.
-            audio_parts = await asyncio.gather(*[fetch_chunk(c) for c in chunks])
-        except HTTPException:
-            raise
-        except Exception as exc:
-            logger.exception(
-                "TTS generation failed",
-                extra={"event_name": "tts.generation.failed", "event_fields": {"error_type": type(exc).__name__}},
-            )
-            raise HTTPException(500, "TTS generation failed") from exc
-
-    if not any(audio_parts):
-        raise HTTPException(502, "No audio generated")
-
-    async def audio_stream():
-        for part in audio_parts:
-            yield part
-
-    return StreamingResponse(audio_stream(), media_type="audio/mpeg")
-
-
-
 # --- Clear ---
 
 def resolve_forwarded_allow_ips() -> str:
@@ -4326,7 +4198,8 @@ if __name__ == "__main__":
     # Trust is NOT a wildcard: only peers listed in FORWARDED_ALLOW_IPS
     # may set X-Forwarded-For. Loopback is the safe default for direct
     # local development; production deployments set the variable to the
-    # reverse-proxy's address or container network (e.g. 172.16.0.0/12).
+    # reverse proxy's exact address (docker-compose.prod.yml pins Caddy
+    # at 172.28.0.10).
     uvicorn.run(
         app,
         # Intentional: inside the container the server must bind all

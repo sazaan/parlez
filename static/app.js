@@ -478,7 +478,6 @@ let lastToolSnapshot = null;
 // TTS
 // ============================================================
 let currentAudio = null;
-let currentAudioUrl = null;
 let currentUtterance = null; // Keep a reference while native speech is active.
 let currentSpeakingText = '';
 let currentSpeakingLang = '';
@@ -515,10 +514,6 @@ function releaseAudio() {
         currentAudio.onerror = null;
         currentAudio.pause();
         currentAudio = null;
-    }
-    if (currentAudioUrl) {
-        URL.revokeObjectURL(currentAudioUrl);
-        currentAudioUrl = null;
     }
 }
 
@@ -585,52 +580,10 @@ async function speakText(text, lang = 'fr') {
     const requestId = speechRequestId;
     currentSpeakingText = text;
     currentSpeakingLang = lang;
-    const controller = new AbortController();
-    speechController = controller;
-    let fallbackStarted = false;
-    const fallback = async () => {
-        if (requestId !== speechRequestId || fallbackStarted) return;
-        fallbackStarted = true;
-        releaseAudio();
-        await speakWithBrowserTTS(text, lang, requestId);
-    };
-    try {
-        const response = await apiFetch('/api/tts', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ text: text.substring(0, 3000), lang }),
-            signal: controller.signal
-        });
-        if (requestId !== speechRequestId) return;
-        if (!response.ok) throw new Error('API TTS failed: ' + response.status);
-        const blob = await response.blob();
-        if (requestId !== speechRequestId) return;
-        if (!blob.size || !blob.type.startsWith('audio/')) throw new Error('Invalid TTS audio response');
-        currentAudioUrl = URL.createObjectURL(blob);
-        const audio = new Audio(currentAudioUrl);
-        currentAudio = audio;
-        audio.onended = () => finishSpeaking(requestId);
-        // Decode errors may happen after play() resolves; don't fail silently.
-        audio.onerror = () => {
-            if (requestId !== speechRequestId) return;
-            void fallback();
-        };
-        await audio.play();
-    } catch (error) {
-        if (requestId !== speechRequestId || error.name === 'AbortError') return;
-        releaseAudio();
-        if (error.message === 'Session expired') {
-            finishSpeaking(requestId);
-            return;
-        }
-        if (error.name === 'NotAllowedError') {
-            finishSpeaking(requestId);
-            showToast('Audio playback was blocked. Allow sound for this site, then click Listen again.', { kind: 'error' });
-            return;
-        }
-        console.warn('TTS API failed, falling back to browser TTS:', error);
-        await fallback();
-    }
+    // Phase 4 (ALL-10): the uncontracted Google Translate server TTS was
+    // removed; voice output is the browser's speech synthesis (Web Speech
+    // API) only. No audio or text leaves the app to a speech provider.
+    await speakWithBrowserTTS(text, lang, requestId);
 }
 
 // ============================================================

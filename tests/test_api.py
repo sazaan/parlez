@@ -205,9 +205,9 @@ def test_health_does_not_leak_database_url(client):
     assert "database_url" not in data
 
 
-def test_tts_requires_auth(client):
+def test_tts_endpoint_removed(client):
     r = client.post("/api/tts", json={"text": "bonjour", "lang": "fr"})
-    assert r.status_code == 401
+    assert r.status_code == 404
 
 
 def test_comments_require_auth(client):

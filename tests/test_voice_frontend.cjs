@@ -7,8 +7,8 @@ const vm = require('node:vm');
 const source = fs.readFileSync('static/app.js', 'utf8');
 const voiceSource = source.slice(source.indexOf('let currentAudio = null;'), source.indexOf('// Exercise Rendering'));
 
-function harness({ secure = true, voices = [], providerFails = false } = {}) {
-    const calls = { audio: [], revoked: [], spoken: [], toasts: [], fetches: [], starts: 0 };
+function harness({ secure = true, voices = [], speechSynthesisMissing = false } = {}) {
+    const calls = { audio: [], revoked: [], spoken: [], toasts: [], fetches: [], starts: 0, cancels: 0 };
     const button = { title: '', classList: { toggle() {} }, setAttribute() {} };
     const status = { style: {} };
     const input = { value: '' };
@@ -20,23 +20,12 @@ function harness({ secure = true, voices = [], providerFails = false } = {}) {
     const context = vm.createContext({
         window: {
             isSecureContext: secure, SpeechRecognition: Recognition,
-            speechSynthesis: { cancel() {}, getVoices: () => voices,
+            speechSynthesis: speechSynthesisMissing ? undefined : { cancel() { calls.cancels++; }, getVoices: () => voices,
                 speak: utterance => calls.spoken.push(utterance),
                 addEventListener() {}, removeEventListener() {} }
         },
         SpeechSynthesisUtterance: class { constructor(text) { this.text = text; } },
-        Audio: class {
-            constructor(url) { this.url = url; calls.audio.push(this); }
-            pause() { this.paused = true; }
-            async play() {}
-        },
-        URL: { createObjectURL: () => 'blob:test', revokeObjectURL: url => calls.revoked.push(url) },
-        AbortController, console: { warn() {} }, setTimeout, clearTimeout,
-        apiFetch: async (_url, options) => {
-            calls.fetches.push(options);
-            if (providerFails) throw new Error('Provider unavailable');
-            return { ok: true, blob: async () => ({ size: 100, type: 'audio/mpeg' }) };
-        },
+        console: { warn() {} }, setTimeout, clearTimeout,
         showToast: message => calls.toasts.push(message), voiceButton: button,
         document: { getElementById: () => status }, messageInput: input,
         autoResize() {}, updateSendButton() {},
@@ -46,49 +35,44 @@ function harness({ secure = true, voices = [], providerFails = false } = {}) {
 }
 const evaluate = (h, code) => vm.runInContext(code, h.context);
 
-test('successful server playback releases object URLs on completion', async () => {
-    const h = harness();
+test('speakText plays through browser synthesis and clears state on end', async () => {
+    const h = harness({ voices: [{ lang: 'fr-FR', name: 'French' }] });
     await evaluate(h, "speakText('Bonjour')");
-    assert.equal(h.calls.audio.length, 1);
-    h.calls.audio[0].onended();
-    assert.deepEqual(h.calls.revoked, ['blob:test']);
+    assert.equal(h.calls.spoken.length, 1);
+    assert.equal(h.calls.spoken[0].text, 'Bonjour');
+    h.calls.spoken[0].onend();
     assert.equal(evaluate(h, 'currentSpeakingText'), '');
 });
 
-test('repeated click stops playback instead of starting another request', async () => {
-    const h = harness();
+test('repeated click stops playback instead of speaking again', async () => {
+    const h = harness({ voices: [{ lang: 'fr-FR', name: 'French' }] });
     await evaluate(h, "speakText('Bonjour')");
     await evaluate(h, "speakText('Bonjour')");
-    assert.equal(h.calls.fetches.length, 1);
-    assert.equal(h.calls.audio[0].paused, true);
+    assert.equal(h.calls.spoken.length, 1);
+    assert.equal(h.calls.cancels >= 1, true);
 });
 
-test('stopping a pending fetch prevents stale audio from playing', async () => {
-    const h = harness();
-    let resolve;
-    h.context.apiFetch = () => new Promise(r => { resolve = r; });
-    const promise = evaluate(h, "speakText('Bonjour')");
+test('stopSpeaking cancels synthesis and clears state', async () => {
+    const h = harness({ voices: [{ lang: 'fr-FR', name: 'French' }] });
+    await evaluate(h, "speakText('Bonjour')");
     evaluate(h, 'stopSpeaking()');
-    resolve({ ok: true, blob: async () => ({ size: 100, type: 'audio/mpeg' }) });
-    await promise;
-    assert.equal(h.calls.audio.length, 0);
+    assert.equal(h.calls.cancels >= 1, true);
+    assert.equal(evaluate(h, 'currentSpeakingText'), '');
 });
 
-test('newest request wins even when the earlier response arrives last', async () => {
-    const h = harness();
-    const responses = [];
-    h.context.apiFetch = () => new Promise(resolve => responses.push(resolve));
+test('a different text supersedes the previous utterance', async () => {
+    const h = harness({ voices: [{ lang: 'fr-FR', name: 'French' }] });
     const first = evaluate(h, "speakText('Bonjour')");
     const second = evaluate(h, "speakText('Bonsoir')");
-    const response = { ok: true, blob: async () => ({ size: 100, type: 'audio/mpeg' }) };
-    responses[1](response); await second;
-    responses[0](response); await first;
-    assert.equal(h.calls.audio.length, 1);
+    await Promise.all([first, second]);
+    // Only the newest text may speak; the superseded request never starts.
+    assert.equal(h.calls.spoken.length, 1);
+    assert.equal(h.calls.spoken[0].text, 'Bonsoir');
     assert.equal(evaluate(h, 'currentSpeakingText'), 'Bonsoir');
 });
 
-test('provider failure falls back to the requested language and remains toggleable', async () => {
-    const h = harness({ providerFails: true, voices: [
+test('speakText uses the requested language voice and remains toggleable', async () => {
+    const h = harness({ voices: [
         { lang: 'fr-FR', name: 'Google français' }, { lang: 'en-US', name: 'Google English' }
     ] });
     await evaluate(h, "speakText('Hello', 'en')");
@@ -97,21 +81,17 @@ test('provider failure falls back to the requested language and remains toggleab
     assert.equal(h.calls.spoken.length, 1);
 });
 
-test('decode errors fall back even after play resolves', async () => {
-    const h = harness({ voices: [{ lang: 'fr-FR', name: 'French' }] });
+test('missing speech synthesis shows an actionable audio-unavailable toast', async () => {
+    const h = harness({ speechSynthesisMissing: true });
     await evaluate(h, "speakText('Bonjour')");
-    h.calls.audio[0].onerror();
-    await new Promise(resolve => setImmediate(resolve));
-    assert.equal(h.calls.spoken.length, 1);
-    assert.deepEqual(h.calls.revoked, ['blob:test']);
+    assert.match(h.calls.toasts[0], /Audio unavailable/);
 });
 
-test('autoplay denial gives actionable feedback', async () => {
-    const h = harness();
-    h.context.Audio.prototype.play = async () => { throw Object.assign(new Error('blocked'), { name: 'NotAllowedError' }); };
+test('canceled speech errors stay silent', async () => {
+    const h = harness({ voices: [{ lang: 'fr-FR', name: 'French' }] });
     await evaluate(h, "speakText('Bonjour')");
-    assert.match(h.calls.toasts[0], /Allow sound/);
-    assert.equal(h.calls.spoken.length, 0);
+    h.calls.spoken[0].onerror({ error: 'canceled' });
+    assert.equal(h.calls.toasts.length, 0);
 });
 
 test('insecure HTTP shows HTTPS requirement without starting recognition', () => {

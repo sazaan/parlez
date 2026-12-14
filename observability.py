@@ -529,7 +529,7 @@ def route_service_class(route: str) -> str:
         return "health"
     if route.startswith("/api/admin"):
         return "admin"
-    if route in {"/api/chat", "/api/writing/correct", "/api/tts"}:
+    if route in {"/api/chat", "/api/writing/correct"}:
         return "ai"
     if route.startswith("/api/"):
         return "core"

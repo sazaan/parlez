@@ -203,7 +203,7 @@ For the source/licensing register and curriculum status, see [CURRICULUM_REDESIG
 | Learning engine | Python prompt construction, answer checking, quizzes, adaptive rules, flashcards and writing helpers in `engine/` |
 | Course/test content | Python dataclasses and in-repository data in `courses/` and `mock_tests/` |
 | Rate limiting | SlowAPI; optional Redis via `REDIS_URL`, otherwise process-local counters |
-| Speech | Browser Web Speech APIs; `/api/tts` calls Google Translate's `translate_tts` endpoint—not a contracted Google Cloud TTS integration |
+| Speech | Browser Web Speech APIs only (speech synthesis for Listen, speech recognition for dictation); the uncontracted Google Translate `/api/tts` endpoint was removed in Phase 4 | Not an oral examiner or pronunciation assessment; if server TTS is ever needed, use a contracted provider with reviewed terms |
 | Operations | Docker Compose, Caddy production proxy, `/health`, request logging, SQLite backup script and backup sidecar configuration |
 | Tests and CI | pytest, Ruff, GitHub Actions; configured Bandit, dependency audit, coverage and secret scanning |
 
@@ -247,7 +247,7 @@ Chat currently sends up to the last 15 conversation messages plus the system pro
 
 ### API groups
 
-Accounts: `/api/auth/*`; admin control: `/api/admin/*` (console at `/allo-admin`); courses: `/api/courses/*`; tutor: `/api/chat` and `/api/conversations/*`; exercises: `/api/check-exercise` and `/api/practice/*`; flashcards: `/api/flashcards/*`; exams: `/api/mock-tests/*` and `/api/exam/*`; feedback: `/api/writing/correct`, `/api/adaptive/analysis`; content: `/api/content/ingest`; progress: `/api/progress`, `/api/streaks`; sharing/export: `/api/share/*`, `/api/comments/*`, `/api/export`; audio: `/api/tts`. FastAPI also supplies interactive API documentation at `/docs`.
+Accounts: `/api/auth/*` (signup, login, logout, change-password, account deletion via `DELETE /api/auth/me`); admin control: `/api/admin/*` (console at `/allo-admin`); courses: `/api/courses/*`; tutor: `/api/chat` and `/api/conversations/*`; exercises: `/api/check-exercise` and `/api/practice/*`; flashcards: `/api/flashcards/*`; exams: `/api/mock-tests/*` and `/api/exam/*`; feedback: `/api/writing/correct`, `/api/adaptive/analysis`; content: `/api/content/ingest`; progress: `/api/progress`, `/api/streaks`; sharing/export: `/api/share/*`, `/api/comments/*`, `/api/export`. FastAPI also supplies interactive API documentation at `/docs`.
 
 ---
 
