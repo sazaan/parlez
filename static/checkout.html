@@ -2,118 +2,177 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Allo — Checkout</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Allo — Choose your plan</title>
 <meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="light">
 <style>
-:root{--paper:#FBF8F3;--card:#FFFDFA;--ink:#1D1815;--muted:#6F645B;--wine:#7C2D3F;--gold:#C0934A;--sage:#6E8574;--line:rgba(29,24,21,.1)}
-*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 'Inter',system-ui,sans-serif}
-.wrap{max-width:760px;margin:0 auto;padding:0 20px}
-header{padding:36px 0 16px}header h1{font-family:Georgia,serif;font-size:2rem;margin:0}
-.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:16px}
-.plan{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}
-.price{font-family:Georgia,serif;font-size:1.6rem;color:var(--wine)}
-.providers{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.5rem}
-button{min-height:44px;padding:0 1rem;border-radius:10px;border:0;background:var(--wine);color:#fff;cursor:pointer;font-weight:600}
-button.alt{background:transparent;color:var(--wine);border:1px solid var(--wine)}
-button:disabled{opacity:.5;cursor:wait}
-.note{font-size:.82rem;color:var(--muted)}
-.status{font-size:1.2rem;font-weight:700}
-.status.paid{color:var(--sage)}.status.failed{color:#a44444}
-a{color:var(--wine)}
+:root{
+  --paper:#FBF8F3; --card:#FFFDFA; --ink:#1D1815; --muted:#6F645B;
+  --wine:#7C2D3F; --wine-deep:#61202E; --gold:#C0934A; --gold-soft:#F6EAD7;
+  --sage:#6E8574; --sage-soft:#EAF0EA; --danger:#A44444;
+  --line:rgba(29,24,21,.1); --line-strong:rgba(29,24,21,.18);
+  --radius:18px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 'Inter',system-ui,-apple-system,sans-serif}
+
+.wrap{max-width:880px;margin:0 auto;padding:0 20px}
+
+/* ---------- chrome ---------- */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:20px 0 8px}
+.brand{display:flex;align-items:center;gap:.55rem;text-decoration:none;color:var(--ink)}
+.brand img{width:26px;height:26px}
+.brand strong{font-family:Georgia,serif;font-size:1.15rem;letter-spacing:.01em}
+.backlink{color:var(--wine);text-decoration:none;font-weight:600;font-size:.92rem;padding:.5rem 0}
+.backlink:hover{text-decoration:underline}
+
+.head{padding:28px 0 6px;text-align:center}
+.head h1{font-family:Georgia,serif;font-size:clamp(1.7rem,4.5vw,2.3rem);line-height:1.15;margin:0 0 .4rem}
+.head .lede{color:var(--muted);margin:0 auto;max-width:34rem}
+.fine{font-size:.8rem;color:var(--muted);text-align:center;margin:1rem auto 0;max-width:36rem}
+
+/* ---------- account state banner ---------- */
+.banner{display:none;align-items:flex-start;gap:.75rem;background:var(--card);border:1px solid var(--line);
+  border-radius:var(--radius);padding:.9rem 1.1rem;margin:1.4rem 0 0;font-size:.95rem;text-align:left}
+.banner.show{display:flex}
+.banner .dot{flex:none;width:9px;height:9px;border-radius:50%;margin-top:.5rem}
+.banner a{color:var(--wine);font-weight:600}
+.banner.expired .dot{background:var(--danger)}
+.banner.active .dot{background:var(--sage)}
+.banner.free .dot{background:var(--gold)}
+
+/* ---------- plans ---------- */
+.plans{display:grid;gap:14px;margin:1.6rem 0 0}
+@media(min-width:760px){.plans{grid-template-columns:repeat(3,1fr);gap:16px}}
+
+.plan{position:relative;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);
+  border-radius:var(--radius);padding:22px 20px 20px;transition:border-color .15s ease,box-shadow .15s ease}
+.plan:hover{border-color:var(--line-strong)}
+.plan.current{border-color:var(--sage);box-shadow:0 0 0 1px var(--sage) inset}
+.plan.featured{border-color:var(--gold)}
+@media(min-width:760px){.plan.featured{transform:translateY(-4px)}}
+
+.badge{position:absolute;top:-11px;left:18px;background:var(--gold);color:#fff;font-size:.68rem;font-weight:700;
+  letter-spacing:.06em;text-transform:uppercase;padding:.22rem .6rem;border-radius:99px}
+.flag{display:inline-block;font-size:.72rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;
+  color:var(--sage);margin-bottom:.35rem}
+
+.plan h2{font-family:Georgia,serif;font-size:1.3rem;margin:0 0 .15rem}
+.plan .desc{color:var(--muted);font-size:.88rem;margin:0 0 .9rem}
+.price{display:flex;align-items:baseline;gap:.4rem;margin:0 0 1rem;flex-wrap:wrap}
+.price .amount{font-family:Georgia,serif;font-size:1.9rem;line-height:1;color:var(--wine)}
+.price .per{color:var(--muted);font-size:.88rem}
+.price .equiv{display:block;font-size:.78rem;color:var(--muted);margin-top:.3rem;width:100%}
+
+ul.features{list-style:none;margin:0 0 1.25rem;padding:0;font-size:.92rem}
+ul.features li{padding:.28rem 0 .28rem 1.35rem;position:relative}
+ul.features li::before{content:"";position:absolute;left:0;top:.72rem;width:.75rem;height:.75rem;
+  background:var(--sage-soft);border-radius:50%}
+ul.features li::after{content:"";position:absolute;left:.22rem;top:.88rem;width:.3rem;height:.16rem;
+  border-left:2px solid var(--sage);border-bottom:2px solid var(--sage);transform:rotate(-45deg)}
+
+.pay-label{font-size:.75rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 .55rem}
+.methods{display:grid;gap:.55rem;margin-top:auto}
+button.pay{display:flex;align-items:center;justify-content:center;gap:.5rem;width:100%;min-height:48px;
+  border-radius:12px;border:0;background:var(--wine);color:#fff;font:600 .95rem/1 'Inter',sans-serif;cursor:pointer;
+  transition:background .15s ease}
+button.pay:hover{background:var(--wine-deep)}
+button.pay.alt{background:transparent;color:var(--wine);border:1.5px solid var(--wine)}
+button.pay.alt:hover{background:rgba(124,45,63,.06)}
+button.pay:disabled{opacity:.45;cursor:not-allowed}
+button.pay:disabled:hover{background:var(--wine)}
+button.pay.alt:disabled:hover{background:transparent}
+.free-cta{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;border-radius:12px;
+  border:1.5px solid var(--line-strong);color:var(--ink);font:600 .95rem/1 'Inter',sans-serif;text-decoration:none}
+.free-cta:hover{border-color:var(--wine);color:var(--wine)}
+
+.method-note{font-size:.8rem;color:var(--muted);margin:.7rem 0 0}
+.plan-msg{font-size:.85rem;color:var(--wine);margin:.7rem 0 0;min-height:1.2em}
+
+/* ---------- result view ---------- */
+.result-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:40px 24px;text-align:center;margin:2.2rem 0 1rem}
+@media(min-width:760px){.result-card{padding:48px 40px}}
+.result-icon{width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 1.2rem}
+.result-icon svg{width:30px;height:30px}
+.result-icon.ok{background:var(--sage-soft);color:var(--sage)}
+.result-icon.bad{background:#F6E4E4;color:var(--danger)}
+.result-icon.wait{background:var(--gold-soft);color:var(--gold)}
+.result-card h2{font-family:Georgia,serif;font-size:1.5rem;margin:0 0 .5rem}
+.result-card .sub{color:var(--muted);max-width:26rem;margin:0 auto}
+.result-actions{display:flex;flex-direction:column;gap:.6rem;max-width:20rem;margin:1.6rem auto 0}
+@media(min-width:560px){.result-actions{flex-direction:row;justify-content:center}}
+.btn-continue{display:flex;align-items:center;justify-content:center;min-height:48px;padding:0 1.4rem;border-radius:12px;
+  background:var(--wine);color:#fff;font:600 .95rem 'Inter',sans-serif;text-decoration:none}
+.btn-continue:hover{background:var(--wine-deep)}
+.btn-ghost{display:flex;align-items:center;justify-content:center;min-height:48px;padding:0 1.4rem;border-radius:12px;
+  border:1.5px solid var(--wine);color:var(--wine);font:600 .95rem 'Inter',sans-serif;text-decoration:none}
+.btn-ghost:hover{background:rgba(124,45,63,.06)}
+.result-ref{font-size:.78rem;color:var(--muted);margin-top:1.4rem}
+.result-detail{font-size:.85rem;color:var(--muted);margin:.4rem auto 0;max-width:26rem}
+
+.spinner{width:26px;height:26px;border-radius:50%;border:3px solid rgba(192,147,74,.3);border-top-color:var(--gold);
+  animation:spin .9s linear infinite;margin:0 auto}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){
+  .spinner{animation-duration:2.4s}
+  .plan,.plan.featured,button.pay{transition:none}
+  @media(min-width:760px){.plan.featured{transform:none}}
+}
+
+/* ---------- footer ---------- */
+.footnote{border-top:1px solid var(--line);margin-top:2.4rem;padding:1.2rem 0 2.4rem;font-size:.82rem;color:var(--muted)}
+.footnote a{color:var(--wine)}
+
+:where(a,button):focus-visible{outline:2px solid var(--wine);outline-offset:2px;border-radius:12px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 </style>
 </head>
 <body>
 <div class="wrap">
-<header><h1>Allo checkout</h1><p class="note">Sandbox payments only. Prices are placeholders until confirmed and disclosed.</p></header>
-<main>
-<script id="planData" type="application/json">__PLANS__</script>
-<div id="plansView"><p class="note">Loading plans…</p></div>
-<div id="resultView" hidden></div>
-<div class="card"><p class="note">Payments are processed by the selected provider. Allo never sees your card or wallet PIN. By paying you accept the <a href="/legal">terms and refund policy</a>.</p></div>
-</main>
-</div>
-<script>
-(async () => {
-  const params = new URLSearchParams(window.location.search);
-  const attemptId = params.get('attempt');
-  const resultView = document.getElementById('resultView');
-  const plansView = document.getElementById('plansView');
 
-  async function api(url, options = {}) {
-    const r = await fetch(url, { credentials: 'same-origin', ...options,
-      headers: { 'Content-Type': 'application/json', ...(options.headers || {}) } });
-    return { ok: r.ok, status: r.status, data: await r.json().catch(() => ({})) };
-  }
+  <header class="topbar">
+    <a class="brand" href="/">
+      <img src="/static/logo.svg" alt="" width="26" height="26">
+      <strong>Allo</strong>
+    </a>
+    <a class="backlink" href="/">Back to Allo</a>
+  </header>
 
-  if (attemptId) {
-    plansView.hidden = true;
-    resultView.hidden = false;
-    async function poll() {
-      const r = await api('/api/payments/attempt/' + encodeURIComponent(attemptId));
-      if (!r.ok) { resultView.innerHTML = '<div class="card"><p class="status failed">Could not find that payment attempt.</p><a href="/">Back to Allo</a></div>'; return; }
-      const status = r.data.status;
-      let label = 'Waiting for the provider to confirm your payment…';
-      let cls = '';
-      if (status === 'paid') { label = 'Payment confirmed — thank you!'; cls = 'paid'; }
-      if (status === 'failed') { label = 'Payment failed. You can try again.'; cls = 'failed'; }
-      resultView.innerHTML = '<div class="card"><p class="status ' + cls + '" role="status">' + label + '</p>' +
-        '<p class="note">Attempt ' + escapeHtml(attemptId) + ' · ' + escapeHtml(r.data.provider || '') + '</p>' +
-        '<a href="/">Continue to Allo →</a></div>';
-      if (status === 'initiated' || status === 'pending') setTimeout(poll, 2000);
-    }
-    poll();
-    return;
-  }
-
-  let plans;
-  try {
-    plans = await api('/api/plans');
-  } catch (e) {
-    plans = { ok: true, data: JSON.parse(document.getElementById('planData').textContent || '{"plans":[]}') };
-  }
-  if (!plans.ok || !plans.data.plans?.length) {
-    plans = { ok: true, data: JSON.parse(document.getElementById('planData').textContent || '{"plans":[]}') };
-  }
-  if (!plans.data.plans?.length) { plansView.textContent = 'No plans are configured yet.'; return; }
-  plansView.innerHTML = plans.data.plans.filter(p => p.price_npr > 0).map(p => `
-    <section class="card">
-      <div class="plan"><div><strong>${escapeHtml(p.name)}</strong><div class="note">${p.features.map(escapeHtml).join(' · ')}</div></div>
-      <div class="price">NPR ${p.price_npr}</div></div>
-      <div class="providers">
-        <button data-provider="esewa" data-plan="${escapeHtml(p.id)}">eSewa sandbox</button>
-        <button class="alt" data-provider="khalti" data-plan="${escapeHtml(p.id)}">Khalti sandbox</button>
-        <button class="alt" data-provider="paddle" data-plan="${escapeHtml(p.id)}">Card (international)</button>
+  <main>
+    <!-- ============ plan selection ============ -->
+    <section id="plansView" aria-labelledby="plansHeading">
+      <div class="head">
+        <h1 id="plansHeading">Choose your plan</h1>
+        <p class="lede">Start free. Upgrade when you’re ready — pay in rupees with eSewa or Khalti.</p>
       </div>
-      <p class="note" data-msg="${escapeHtml(p.id)}"></p>
-    </section>`).join('');
 
-  plansView.addEventListener('click', async (event) => {
-    const btn = event.target.closest('button[data-provider]');
-    if (!btn) return;
-    btn.disabled = true;
-    const msg = plansView.querySelector('[data-msg="' + btn.dataset.plan + '"]');
-    msg.textContent = 'Starting checkout…';
-    const r = await api('/api/payments/checkout', { method: 'POST',
-      body: JSON.stringify({ plan_id: btn.dataset.plan, provider: btn.dataset.provider }) });
-    if (!r.ok) { msg.textContent = r.data.detail || 'Could not start checkout.'; btn.disabled = false; return; }
-    if (r.data.method === 'form_post' && r.data.fields) {
-      const form = document.createElement('form');
-      form.method = 'POST'; form.action = r.data.checkout_url;
-      for (const [key, value] of Object.entries(r.data.fields)) {
-        const input = document.createElement('input'); input.type = 'hidden'; input.name = key; input.value = value; form.appendChild(input);
-      }
-      document.body.appendChild(form); form.submit();
-    } else {
-      window.location.assign(r.data.checkout_url);
-    }
-  });
+      <div id="accountBanner" class="banner" role="status"></div>
 
-  function escapeHtml(value) {
-    return String(value ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
-      .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
-  }
-})();
-</script>
+      <div class="plans" id="planCards" aria-live="polite">
+        <p class="fine">Loading plans…</p>
+      </div>
+
+      <p class="fine">Prices are placeholders while we finish launch testing, and nothing is ever charged without your explicit confirmation. Allo never sees your wallet PIN or card details — payments are handled by eSewa and Khalti.</p>
+    </section>
+
+    <!-- ============ payment result ============ -->
+    <section id="resultView" hidden aria-labelledby="resultHeading">
+      <h1 class="sr" id="resultHeading">Payment status</h1>
+      <div class="result-card" id="resultCard" role="status" aria-live="polite"></div>
+    </section>
+
+    <div class="footnote">
+      By paying you accept Allo’s <a href="/legal">terms and refund policy</a>. Questions before you commit?
+      Write to us — we’d rather help you decide than have you regret it.
+    </div>
+  </main>
+
+</div>
+
+<script id="planData" type="application/json">__PLANS__</script>
+<script src="/static/checkout.js" defer></script>
 </body>
 </html>
