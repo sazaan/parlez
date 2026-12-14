@@ -1,15 +1,17 @@
 # Allo CI (Phase 0 — ALL-11).
-# Runs the full pytest suite and a dependency vulnerability audit on every
-# push/PR. Python 3.12 matches the production image (Dockerfile: python:3.12-slim).
+# Runs the full pytest suite, a dependency vulnerability audit (blocking),
+# static security analysis, and a secret scan on every push/PR.
+# Python 3.12 matches the production image (Dockerfile: python:3.12-slim).
 #
-# Test-only JWT_SECRET: conftest.py imports main with an isolated temp SQLite DB;
-# main.py refuses to boot without JWT_SECRET. This value is a throwaway test
-# secret (also documented in docs/PROJECT_OVERVIEW.md) — never a production value.
+# Test-only JWT_SECRET: conftest.py imports main with an isolated temp SQLite
+# DB; main.py refuses to boot without JWT_SECRET. The fallback value is a
+# throwaway test secret (also documented in docs/PROJECT_OVERVIEW.md) — never
+# a production value.
 name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, master]
   pull_request:
 
 permissions:
@@ -32,11 +34,15 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements-dev.txt
+          pip install pytest-cov
       - name: Run pytest
-        run: python -m pytest tests -q -p no:cacheprovider
+        run: |
+          pytest tests/ -q \
+            --cov=main --cov=db --cov=engine \
+            --cov-report=term-missing
 
   dependency-audit:
-    name: Dependency audit
+    name: Dependency audit (blocking)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -52,3 +58,28 @@ jobs:
         run: |
           python -m pip install pip-audit
           python -m pip_audit
+
+  static-analysis:
+    name: Bandit (medium+ severity)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install bandit
+        run: python -m pip install bandit
+      - name: Bandit scan
+        run: bandit -r main.py db.py engine -ll
+
+  secret-scan:
+    name: Secret scan (TruffleHog)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: TruffleHog filesystem scan
+        uses: trufflesecurity/trufflehog@v3
+        with:
+          extra_args: filesystem . --results=verified,unknown
