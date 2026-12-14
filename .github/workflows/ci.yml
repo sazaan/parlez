@@ -74,16 +74,15 @@ jobs:
           cache: pip
       - name: Install app dependencies
         run: pip install -r requirements.txt
+      - name: Install pip-audit
+        run: pip install pip-audit
       - name: Audit dependencies for known CVEs
-        # ADVISORY until the in-flight pinned-dependency upgrade lands (fastapi,
-        # Pillow, pyjwt, python-multipart, starlette, ... have 92 known CVEs at
-        # the current pins). The full report is printed on every run; once the
-        # upgrade is merged, remove continue-on-error so new CVEs fail CI.
-        run: |
-          pip install pip-audit
-          pip-audit --strict --skip-editable -r requirements.txt || \
-            echo "::warning::pip-audit found known CVEs in the current pins — tracked for the dependency-upgrade task"
-        continue-on-error: true
+        # Blocking gate: audited clean on the current pins (post-upgrade, no
+        # known CVEs). A new CVE in any pinned (incl. transitive) dependency
+        # fails CI. If a CVE is accepted as an unfixable risk, add an explicit
+        # commented `--ignore-vuln <ID>` here so the accepted risk stays
+        # tracked in this file, and revisit it on each dependency upgrade.
+        run: pip-audit --strict --skip-editable -r requirements.txt
 
   secrets:
     name: secret scanning (gitleaks)
