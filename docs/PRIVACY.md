@@ -26,9 +26,9 @@ repository with tests; "follow-up" means an open work item listed in §8.
 | Funnel / experiments | event name + coarse properties (no learner text or answers), experiment variant | `learning_events`, `experiment_assignments` | Product measurement | Until account deletion |
 | Usage metering | per-day LLM request/token counts | `llm_usage`, `token_usage` | Cost control / quotas | Until account deletion |
 | Billing | payment attempts (provider, amount NPR, status), entitlements | `payment_attempts`, `entitlements` | Process purchases | Until account deletion; provider-side transaction records are the financial source of truth |
-| Payment webhook inbox | provider callback payloads (idempotency record; may include provider-submitted contact details) | `payment_events` | Prevent replay/double-grant of provider callbacks | Retained as an operational record (it has no per-user key and is shared across attempts); a purge policy is a follow-up (§8) |
+| Payment webhook inbox | provider callback payloads (idempotency record; payloads carry only the attempt id and amount NPR — no personal data) | `payment_events` | Prevent replay/double-grant of provider callbacks | Rolling **90-day** purge (`PAYMENT_EVENT_RETENTION_DAYS`, default 90; daily job) |
 | Sharing | shared conversation snapshots, comments | `shared_links`, `comments` | User-chosen sharing | Until account deletion (snapshots) / comments removed on author deletion |
-| Technical logs | structured JSON events (auth outcomes, admin audit, reliability) incl. IP address and request metadata; **no learner conversation text** in normal events | stdout (Docker log driver) | Security, reliability, rate limiting | Follow-up: define a log retention period (§8) |
+| Technical logs | structured JSON events (auth outcomes, admin audit, reliability) incl. IP address and request metadata; **no learner conversation text** in normal events | stdout (Docker `json-file` driver) | Security, reliability, rate limiting | Size-based rotation: **max 10 MB × 5 files per service** (hard ~50 MB bound per container; the driver has no time-based retention) — documented at `/legal` |
 | Backups | full database copies | backup sidecar volume, last 30 nightly copies | Disaster recovery | Rolling ~30 days; see §5 |
 
 ## 3. What is not collected
@@ -65,7 +65,7 @@ Accounts are deleted self-service via `DELETE /api/auth/me` (Settings →
 | Flashcards, exercises, tests, lessons, XP, streaks, badges, exam/speaking attempts, chat facts, rewards | Deleted |
 | Metering (`llm_usage`, `token_usage`), funnel (`learning_events`, `experiment_assignments`) | Deleted |
 | Billing (`payment_attempts`, `entitlements`) | Deleted (privacy-first; provider records remain the financial source of truth) |
-| Payment webhook inbox (`payment_events`) | **Not deleted.** Shared idempotency record with no per-user key; retained as an operational record — see §2 and the §8 follow-up |
+| Payment webhook inbox (`payment_events`) | Purged by age, not by deletion: the inbox is a shared idempotency record with no per-user key. Rows older than the retention window (default **90 days**, `PAYMENT_EVENT_RETENTION_DAYS`) are removed by a daily maintenance job. Payloads reviewed: they contain only the attempt id and amount NPR — no personal data. |
 | `shared_links` (owner is inside the JSON blob) | Deleted |
 | `comments` (author inside each group's list) | Author's comments removed; other authors' comments kept |
 | Past backups | **Not rewritten.** A deleted account's data persists in previously taken backup copies until the rolling 30-copy window ages it out (see §8) |
@@ -74,6 +74,13 @@ Accounts are deleted self-service via `DELETE /api/auth/me` (Settings →
 Changing the password (`POST /api/auth/change-password`) bumps a per-user
 `token_version`; every token minted before the change is rejected, which is
 the "sign out everywhere" control. Logout clears the cookie.
+
+**Full-account export** (portability): `GET /api/account/export` returns
+every user-keyed record — account, conversations and messages, comments,
+flashcards, exercise/test history, lesson completions, exam/speaking
+attempts, chat facts, learning events, XP/badges/streak, payment records
+and shared links — as one JSON document. Wired to a "Download all my data"
+button in Settings; covered by `tests/test_phase4_followups.py`.
 
 ## 6. Vendor disclosures
 
@@ -101,24 +108,31 @@ the "sign out everywhere" control. Logout clears the cookie.
 
 ## 8. Explicit follow-ups (tracked on the Phase 4 task)
 
-1. **Password recovery** requires an email-delivery decision (SMTP provider
-   or transactional service). Nothing is implemented; recovery currently
-   means contacting the operator. Cost of delay: users who lose access to
-   both password and email cannot recover self-service.
-2. **Per-user session listing/management UI** (server-side session table for
-   users, like the admin console). Token-version revocation exists;
-   per-session review does not.
-3. **Full-account data export.** `/api/export` exports one conversation
-   (JSON/text). A "download everything" export is a follow-up.
-4. **Backup deletion propagation / restore-time filtering.** Deleted
-   accounts persist in the rolling backup window; decide whether restores
-   must re-apply deletions or whether the ~30-day window is accepted.
-5. **Log retention policy.** Structured logs go to stdout (Docker-managed);
-   set an explicit retention period and document it at `/legal`.
-6. **Legal page finalization.** Operator details, PAN/VAT, and grievance
-   contact are placeholders pending Nepal E-Commerce Act 2081 review;
-   vendor terms in §6 must be filled in as contracts are signed.
-7. **Payment webhook inbox purge policy.** `payment_events` rows persist
-   after account deletion (idempotency record, no per-user key). Define a
-   retention window and purge job for the inbox and review whether provider
-   payloads contain personal data that needs earlier removal.
+Status after the first follow-up pass (this commit):
+
+1. **Password recovery** — OPEN, awaiting the email-delivery decision
+   (decision card filed on the task: transactional service vs SMTP vs
+   defer). Nothing implemented; recovery currently means contacting the
+   operator. Cost of delay: users who lose access to both password and
+   email cannot recover self-service.
+2. **Per-user session listing/management UI** — OPEN, next slice: a
+   server-side user-session table mirroring `admin_sessions`, with
+   per-session revoke; no IPs or user agents stored. Token-version
+   revocation exists today.
+3. **Full-account data export** — DONE: `GET /api/account/export` +
+   "Download all my data" in Settings (§5).
+4. **Backup deletion propagation / restore-time filtering** — OPEN,
+   awaiting the policy decision (accept the ~30-copy window vs re-apply
+   deletions on restore). The legal page already notes that backups age
+   out on a rolling window.
+5. **Log retention policy** — DONE: explicit size-based rotation
+   (10 MB × 5 files per service via the Docker `json-file` driver) in the
+   compose files and documented at `/legal` and §2. The driver has no
+   time-based retention; the size bound is the enforceable policy.
+6. **Legal page finalization** — OPEN: operator details, PAN/VAT, and
+   grievance contact are placeholders pending Nepal E-Commerce Act 2081
+   review; vendor terms in §6 must be filled in as contracts are signed.
+   Details can be supplied via the decision card on the task.
+7. **Payment webhook inbox purge policy** — DONE: payloads reviewed (only
+   attempt id + amount NPR, no personal data); rolling **90-day** purge
+   (`PAYMENT_EVENT_RETENTION_DAYS`) runs at startup and daily (§2, §5).

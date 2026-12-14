@@ -1248,6 +1248,150 @@ class Storage:
             with session.begin():
                 self._upsert_comment_group(session, conv_id, list(comments))
 
+    def purge_old_payment_events(self, older_than: float) -> int:
+        """Delete idempotency-inbox rows older than the cutoff timestamp.
+
+        Phase 4 follow-up 7: the webhook inbox exists only for callback
+        idempotency and holds no personal data (payloads carry just the
+        attempt id and amount), so it can be aged out on a rolling window
+        without affecting any user-facing record.
+        """
+        with self.Session() as session:
+            with session.begin():
+                deleted = (
+                    session.query(PaymentEvent)
+                    .filter(PaymentEvent.created_at < older_than)
+                    .delete(synchronize_session=False)
+                )
+                return int(deleted)
+
+    def export_user_data(self, user_id: str) -> Optional[dict]:
+        """Assemble every user-keyed record into one portable document.
+
+        Phase 4 follow-up 3: /api/account/export serves this payload so a
+        learner can download everything stored with their account in a
+        single JSON file (portability right). Returns None for unknown users.
+        """
+        with self.Session() as session:
+            user = session.query(User).filter_by(id=user_id).first()
+            if user is None:
+                return None
+            data = user.data or {}
+
+            conversations = []
+            for conv in (
+                session.query(Conversation)
+                .filter_by(user_id=user_id)
+                .order_by(Conversation.created_at.asc())
+                .all()
+            ):
+                messages = (
+                    session.query(ChatMessage)
+                    .filter_by(conv_id=conv.id)
+                    .order_by(ChatMessage.id.asc())
+                    .all()
+                )
+                conversations.append({
+                    "id": conv.id,
+                    "title": conv.title,
+                    "created_at": conv.created_at,
+                    "updated_at": conv.updated_at,
+                    "messages": [
+                        {"role": m.role, "content": m.content, "created_at": m.created_at}
+                        for m in messages
+                    ],
+                })
+
+            # Authored comments live inside per-conversation JSON groups.
+            comments = [
+                comment
+                for row in session.query(CommentGroup).all()
+                for comment in (row.data or [])
+                if isinstance(comment, dict) and comment.get("user_id") == user_id
+            ]
+
+            return {
+                "exported_at": time.time(),
+                "format_version": 1,
+                "account": {
+                    "id": user.id,
+                    "username": user.username,
+                    "email": user.email,
+                    "name": data.get("name"),
+                    "level": data.get("level"),
+                    "created_at": data.get("created_at"),
+                    "referral_code": data.get("referral_code"),
+                    "referred_by": data.get("referred_by"),
+                    "progress": data.get("progress"),
+                },
+                "conversations": conversations,
+                "comments": comments,
+                "flashcards": [
+                    {"card": row.card or {}, "updated_at": row.updated_at}
+                    for row in session.query(UserFlashcard).filter_by(user_id=user_id).all()
+                ],
+                "exercise_history": [
+                    row.entry for row in session.query(ExerciseEvent)
+                    .filter_by(user_id=user_id).order_by(ExerciseEvent.id.asc()).all()
+                ],
+                "test_results": [
+                    row.result for row in session.query(UserTestResult)
+                    .filter_by(user_id=user_id).order_by(UserTestResult.id.asc()).all()
+                ],
+                "lesson_completions": [
+                    {"lesson_id": row.lesson_id, "completed_at": row.completed_at}
+                    for row in session.query(LessonCompletion).filter_by(user_id=user_id).all()
+                ],
+                "exam_task_attempts": [
+                    {"exam": r.exam, "skill": r.skill, "task_id": r.task_id,
+                     "response": r.response, "self_rating": r.self_rating,
+                     "word_count": r.word_count, "created_at": r.created_at}
+                    for r in session.query(ExamTaskAttempt).filter_by(user_id=user_id).all()
+                ],
+                "speaking_attempts": [
+                    {"scenario": r.scenario, "transcript": r.transcript,
+                     "self_rating": r.self_rating, "created_at": r.created_at}
+                    for r in session.query(SpeakingAttempt).filter_by(user_id=user_id).all()
+                ],
+                "chat_facts": [
+                    {"fact": r.fact, "source": r.source, "created_at": r.created_at}
+                    for r in session.query(ChatFact).filter_by(user_id=user_id).all()
+                ],
+                "learning_events": [
+                    {"name": r.name, "props": r.props or {}, "created_at": r.created_at}
+                    for r in session.query(LearningEvent).filter_by(user_id=user_id).all()
+                ],
+                "xp_ledger": [
+                    {"delta": r.delta, "reason": r.reason, "day": r.day, "created_at": r.created_at}
+                    for r in session.query(XpLedger).filter_by(user_id=user_id).all()
+                ],
+                "badges": [
+                    {"badge_id": r.badge_id, "earned_at": r.earned_at}
+                    for r in session.query(UserBadge).filter_by(user_id=user_id).all()
+                ],
+                "streak": (
+                    {"current": s.current, "best": s.best, "last_day": s.last_day,
+                     "freezes": s.freezes, "frozen_dates": s.frozen_dates or []}
+                    if (s := session.query(StreakState).filter_by(user_id=user_id).first())
+                    else None
+                ),
+                "payments": {
+                    "attempts": [
+                        {"id": a.id, "plan_id": a.plan_id, "provider": a.provider,
+                         "amount_npr": a.amount_npr, "status": a.status,
+                         "created_at": a.created_at, "updated_at": a.updated_at}
+                        for a in session.query(PaymentAttempt).filter_by(user_id=user_id).all()
+                    ],
+                    "entitlement": (
+                        {"plan": e.plan, "status": e.status, "valid_until": e.valid_until,
+                         "provider": e.provider, "updated_at": e.updated_at}
+                        if (e := session.query(Entitlement).filter_by(user_id=user_id).first())
+                        else None
+                    ),
+                },
+                "shared_links": self.list_shared_by_user(user_id),
+            }
+
     # ------------------------------------------------------------------
     # Lifecycle
     # ------------------------------------------------------------------

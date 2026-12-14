@@ -69,6 +69,10 @@ if len(JWT_SECRET) < 32:
     raise RuntimeError("JWT_SECRET must be at least 32 characters long. Generate one with: openssl rand -hex 32")
 JWT_ALGORITHM = 'HS256'
 TOKEN_EXPIRY_HOURS = int(os.getenv('TOKEN_EXPIRY_HOURS', '24'))
+# Phase 4 follow-up 7: rolling window for the payment webhook idempotency
+# inbox. Rows hold no personal data (attempt id + amount only); the window
+# just bounds how long a replay protection record is kept.
+PAYMENT_EVENT_RETENTION_DAYS = int(os.getenv('PAYMENT_EVENT_RETENTION_DAYS', '90'))
 
 # Cookie security: disable secure flag for local HTTP dev by setting COOKIE_SECURE=false
 COOKIE_SECURE = os.getenv('COOKIE_SECURE', 'true').lower() in ('1', 'true', 'yes')
@@ -192,6 +196,31 @@ METRICS_TOKEN = os.getenv("METRICS_TOKEN", "").strip()
 limiter = build_limiter(REDIS_URL)
 
 
+async def _payment_events_maintenance():
+    """Age the payment webhook idempotency inbox out on a rolling window.
+
+    Phase 4 follow-up 7: inbox rows exist only so callback settlement is
+    idempotent, and their payloads carry no personal data (attempt id +
+    amount). The retention window bounds how long records are kept; the
+    daily loop also purges once at startup so the first deployment trims
+    any aged rows immediately.
+    """
+    while True:
+        try:
+            cutoff = time.time() - PAYMENT_EVENT_RETENTION_DAYS * 86400
+            purged = storage.purge_old_payment_events(cutoff)
+            if purged:
+                log_event(
+                    "maintenance.payment_events.purged",
+                    logging.INFO,
+                    purged=purged,
+                    retention_days=PAYMENT_EVENT_RETENTION_DAYS,
+                )
+        except Exception:
+            logger.exception("payment_events purge failed")
+        await asyncio.sleep(24 * 3600)
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """Application lifespan: startup and graceful shutdown."""
@@ -201,9 +230,11 @@ async def lifespan(app: FastAPI):
     if ADMIN_AUTH_CONFIGURED:
         storage.seed_admin_account(ADMIN_USERNAME, ADMIN_PASSWORD_HASH, "owner")
     log_event("application.startup", service="allo")
+    maintenance_task = asyncio.create_task(_payment_events_maintenance())
     try:
         yield
     finally:
+        maintenance_task.cancel()
         log_event("application.shutdown", service="allo")
         try:
             storage.close()
@@ -4169,6 +4200,21 @@ async def export_conversation_get(conv_id: str, format: str = "markdown", user=D
     """Export a conversation via GET (for download)."""
     req = ExportRequest(conv_id=conv_id, format=format)
     return await export_conversation(req, user)
+
+
+@app.get("/api/account/export")
+async def export_account(user=Depends(require_auth)):
+    """Download everything stored with the account as one JSON document.
+
+    Phase 4 follow-up 3: portability — one request returns the account,
+    conversations, progress, practice records, flashcards, comments,
+    shared links and payment records (docs/PRIVACY.md §5).
+    """
+    payload = storage.export_user_data(user["id"])
+    if payload is None:
+        raise HTTPException(status_code=404, detail="Account not found")
+    log_event("account.export.success", logging.INFO, outcome="success")
+    return payload
 
 
 # --- Clear ---

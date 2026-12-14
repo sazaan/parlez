@@ -34,12 +34,25 @@ services:
       # Without this, uvicorn's loopback default would ignore Caddy's
       # forwarded headers and every user would share one rate-limit bucket.
       - FORWARDED_ALLOW_IPS=${FORWARDED_ALLOW_IPS:-172.28.0.10}
+    # Phase 4 follow-up 5 (log retention): explicit size-based rotation,
+    # documented in docs/PRIVACY.md §2/§8 and at /legal.
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
     restart: unless-stopped
     networks:
       - allo
 
   caddy:
     image: caddy:2-alpine
+    # Same retention policy as the app service (Phase 4 follow-up 5).
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
     ports:
       - "80:80"
       - "443:443"

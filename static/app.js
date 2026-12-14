@@ -2276,6 +2276,32 @@ async function changePasswordSubmit() {
     }
 }
 
+async function exportAllDataSubmit() {
+    try {
+        // Phase 4 follow-up 3: one portable JSON document with everything
+        // stored with the account (docs/PRIVACY.md §5).
+        const r = await apiFetch('/api/account/export');
+        if (!r.ok) {
+            showToast('Could not export your data.', { kind: 'error' });
+            return;
+        }
+        const data = await r.json();
+        const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `allo-account-export-${new Date().toISOString().slice(0, 10)}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('Account export downloaded.', { kind: 'success' });
+    } catch(e) {
+        if (e && e.message === 'Session expired') return;
+        showToast('Could not export your data (network error).', { kind: 'error' });
+    }
+}
+
 async function deleteAccountSubmit() {
     const passwordInput = document.getElementById('settingsDeletePassword');
     const password = passwordInput ? passwordInput.value : '';
@@ -2440,6 +2466,7 @@ document.getElementById('btnSettings').addEventListener('click', () => settingsM
 closeSettings.addEventListener('click', () => settingsModal.style.display = 'none');
 document.getElementById('btnLogout')?.addEventListener('click', () => { settingsModal.style.display = 'none'; logout(); });
 document.getElementById('btnChangePassword')?.addEventListener('click', changePasswordSubmit);
+document.getElementById('btnExportAll')?.addEventListener('click', exportAllDataSubmit);
 document.getElementById('btnDeleteAccount')?.addEventListener('click', deleteAccountSubmit);
 settingsModal.addEventListener('click', (e) => { if (e.target === settingsModal) settingsModal.style.display = 'none'; });
 

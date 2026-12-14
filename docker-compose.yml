@@ -23,4 +23,12 @@ services:
     volumes:
       - ./data:/app/data
       - ./static:/app/static
+    # Phase 4 follow-up 5 (log retention): the json-file driver only supports
+    # size-based rotation — 10 MB x 5 files per service is the explicit,
+    # documented policy (docs/PRIVACY.md §2/§8; /legal).
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
     restart: unless-stopped
