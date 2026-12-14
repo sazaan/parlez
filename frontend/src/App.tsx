@@ -26,12 +26,19 @@ const COPY = {
     en: 'Glad you flew in. A little French each day goes a long way. So, shall we begin?',
     fr: "Content de vous voir. Un peu de français chaque jour porte loin. Alors, on commence ?"
   },
-  pills: [
-    { en: 'Start my first lesson', fr: 'Commencer ma première leçon', href: '/signup' },
-    { en: 'Test my French level', fr: 'Tester mon niveau de français', href: '/signup' },
-    { en: 'Practice with Pip', fr: 'Pratiquer avec Pip', href: '/app' },
-    { en: 'See how it works', fr: 'Voir comment ça marche', href: '#features' }
-  ]
+  actions: [
+    { en: 'Start my first lesson', fr: 'Commencer ma première leçon', href: '/signup', primary: true },
+    { en: 'See how it works', fr: 'Voir comment ça marche', href: '#features', primary: false }
+  ],
+  facts: {
+    en: ['Free to start', 'A1–B2 practice pathways', 'TEF/TCF-style practice', 'English or French'],
+    fr: ['Gratuit pour commencer', 'Parcours d’exercices A1–B2', 'Entraînement type TEF/TCF', 'En anglais ou en français']
+  },
+  tagline: {
+    en: 'From your first bonjour\nto B2, at your own pace.',
+    fr: "De votre premier bonjour\njusqu'au B2, à votre rythme."
+  },
+  scrollCue: { en: 'Scroll', fr: 'Défiler' }
 };
 
 function LanguageToggle({ lang, setLang }: { lang: Lang; setLang: (value: Lang) => void }) {
@@ -76,7 +83,7 @@ function Navbar({ open, setOpen, lang, setLang }: {
   return (
     <>
       <nav className={`hero-nav ${scrolled ? 'nav-solid' : ''}`}>
-        <a href="/" className="hero-brand" style={{ fontFamily: 'var(--font-heading)' }}>
+        <a href="/" className="hero-brand">
           <img src="/static/logo.svg" alt="" width="26" height="26" />
           <span>Allo</span>
         </a>
@@ -154,7 +161,7 @@ function SpeechBubble() {
   );
 }
 
-function ActionPills({ lang }: { lang: Lang }) {
+function HeroActions({ lang }: { lang: Lang }) {
   const [visible, setVisible] = useState(false);
   useEffect(() => {
     if (reduceMotion()) { setVisible(true); return; }
@@ -163,14 +170,81 @@ function ActionPills({ lang }: { lang: Lang }) {
   }, []);
   return (
     <div className={`hero-actions ${visible ? 'hero-actions-in' : ''}`}>
-      {COPY.pills.map((pill) => (
+      {COPY.actions.map((action) => (
         <a
-          key={pill.en}
-          href={pill.href}
-          className={`pill ${pill.en === 'Start my first lesson' ? 'pill-primary' : 'pill-quiet'}`}
-        >{lang === 'fr' ? pill.fr : pill.en}</a>
+          key={action.en}
+          href={action.href}
+          className={`pill ${action.primary ? 'pill-primary' : 'pill-quiet'}`}
+        >{lang === 'fr' ? action.fr : action.en}</a>
       ))}
     </div>
+  );
+}
+
+function HeroFacts({ lang }: { lang: Lang }) {
+  const facts = lang === 'fr' ? COPY.facts.fr : COPY.facts.en;
+  return (
+    <ul className="hero-facts">
+      {facts.map((fact) => <li key={fact}>{fact}</li>)}
+    </ul>
+  );
+}
+
+function ScrollCue({ lang }: { lang: Lang }) {
+  return (
+    <a href="#features" className="scroll-cue" aria-hidden="true" tabIndex={-1}>
+      <span>{lang === 'fr' ? COPY.scrollCue.fr : COPY.scrollCue.en}</span>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M12 5v14" /><path d="m19 12-7 7-7-7" />
+      </svg>
+    </a>
+  );
+}
+
+/* Tagline reveal: words wake one at a time as the section scrolls into view. */
+function TaglineReveal({ lang }: { lang: Lang }) {
+  const ref = useRef<HTMLParagraphElement>(null);
+  const [inView, setInView] = useState(false);
+  const text = lang === 'fr' ? COPY.tagline.fr : COPY.tagline.en;
+  const lines = text.split('\n').map((line) => line.split(' '));
+
+  useEffect(() => {
+    if (reduceMotion()) { setInView(true); return; }
+    const observer = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) {
+        setInView(true);
+        observer.disconnect();
+      }
+    }, { threshold: 0.5 });
+    if (ref.current) observer.observe(ref.current);
+    return () => observer.disconnect();
+  }, []);
+
+  let wordIndex = 0;
+  return (
+    <section className="tagline section" id="why-allo" aria-label="Why Allo">
+      <div className="container">
+        <p ref={ref} className={inView ? 'tagline-in' : ''}>
+          {lines.map((words, lineIndex) => (
+            <span key={lineIndex}>
+              {words.map((word) => {
+                const delay = wordIndex * 60;
+                const accent = word === 'B2,';
+                wordIndex += 1;
+                return (
+                  <span
+                    key={`${lineIndex}-${word}-${delay}`}
+                    className={`tagline-word${accent ? ' tagline-accent' : ''}${inView ? ' on' : ''}`}
+                    style={{ transitionDelay: `${delay}ms` }}
+                  >{word}{' '}</span>
+                );
+              })}
+              {lineIndex < lines.length - 1 && <br />}
+            </span>
+          ))}
+        </p>
+      </div>
+    </section>
   );
 }
 
@@ -200,6 +274,25 @@ export default function App() {
     document.documentElement.classList.toggle('hero-fallback', videoFailed);
     return () => document.documentElement.classList.remove('hero-fallback');
   }, [videoFailed]);
+
+  /* Scroll reveals for the static sections below the hero. */
+  useEffect(() => {
+    const elements = Array.from(document.querySelectorAll('[data-reveal]'));
+    if (reduceMotion()) {
+      elements.forEach((element) => element.classList.add('revealed'));
+      return;
+    }
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('revealed');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { rootMargin: '0px 0px -8% 0px' });
+    elements.forEach((element) => observer.observe(element));
+    return () => observer.disconnect();
+  }, []);
 
   const queueSeek = (video: HTMLVideoElement) => {
     if (Math.abs(video.currentTime - targetTime.current) > 0.01) {
@@ -240,7 +333,7 @@ export default function App() {
     <>
       <Navbar open={menuOpen} setOpen={setMenuOpen} lang={lang} setLang={setLang} />
 
-      <section className="hero relative flex h-screen flex-col justify-center overflow-hidden px-5 pb-12 pt-24 sm:px-8 md:px-10 max-md:justify-end">
+      <section className="hero relative flex min-h-svh flex-col justify-center overflow-hidden px-5 pb-16 pt-24 sm:px-8 md:px-10 max-md:justify-end">
         {!videoFailed ? (
           <video
             ref={videoRef}
@@ -255,32 +348,34 @@ export default function App() {
             aria-hidden="true"
           />
         ) : (
-          <img
-            src="/static/mascot.svg"
-            alt=""
-            aria-hidden="true"
-            className="hero-pip"
-          />
+          <div className="hero-pip-stage" aria-hidden="true">
+            <img src="/static/mascot.svg" alt="" className="hero-pip-img" />
+          </div>
         )}
         {!videoFailed && <div className="pointer-events-none fixed inset-0 z-0 bg-wine-deep/45" aria-hidden="true" />}
 
         <SpeechBubble />
 
-        <div className="hero-copy relative z-10 max-w-xl">
+        <div className="hero-copy relative z-10">
           <p className="hero-kicker" style={{ whiteSpace: 'pre-line' }}>
             {lang === 'fr' ? COPY.kicker.fr : COPY.kicker.en}
           </p>
 
-          <h1 className="hero-h1">{lang === 'fr' ? COPY.headline.fr : COPY.headline.en}</h1>
+          <h1 className="hero-h1 heading-1">{lang === 'fr' ? COPY.headline.fr : COPY.headline.en}</h1>
 
           <p className="hero-type">
             {displayed}
             {!done && <span className="blink" />}
           </p>
 
-          <ActionPills lang={lang} />
+          <HeroActions lang={lang} />
+          <HeroFacts lang={lang} />
         </div>
+
+        <ScrollCue lang={lang} />
       </section>
+
+      <TaglineReveal lang={lang} />
     </>
   );
 }
