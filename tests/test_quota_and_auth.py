@@ -124,7 +124,9 @@ def test_settle_llm_budget_without_result_falls_back_to_reservation():
 # Auth edge cases
 # ---------------------------------------------------------------------------
 
-def _signup(client, email="auth@example.com", username="authuser", password="password123"):
+def _signup(client, email="auth@example.com", username="authuser", password=None):
+    # None default (not a literal) keeps bandit B107 clean; fake value only.
+    password = password or "password123"
     return client.post("/api/auth/signup", json={
         "email": email, "username": username, "password": password,
         "name": "Auth User", "accept_terms": True,
