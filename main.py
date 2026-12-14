@@ -845,6 +845,11 @@ class PasswordConfirm(BaseModel):
     """Re-confirmation of the current password for destructive actions."""
     password: str
 
+class PasswordChangeRequest(BaseModel):
+    """Change-password request; new password must satisfy signup rules."""
+    current_password: str
+    new_password: str
+
 
 class AdminLoginRequest(BaseModel):
     username: str
@@ -890,13 +895,18 @@ class AdminCourseReviewAttestation(BaseModel):
 # SQLite-backed storage. See db.py for the implementation.
 storage = db.Storage()
 
-def create_token(user_id):
-    """Create a JWT token for a user."""
+def create_token(user_id, token_version: int = 1):
+    """Create a JWT token for a user.
+
+    Carries the user's token_version so a password change can revoke every
+    previously issued token (Phase 4 / ALL-10).
+    """
     now = datetime.datetime.now(datetime.timezone.utc)
     payload = {
         'user_id': user_id,
         'exp': now + datetime.timedelta(hours=TOKEN_EXPIRY_HOURS),
-        'iat': now
+        'iat': now,
+        'ver': int(token_version or 1),
     }
     return jwt.encode(payload, JWT_SECRET, algorithm=JWT_ALGORITHM)
 
@@ -908,24 +918,39 @@ def verify_token(token):
     except jwt.PyJWTError:
         return None
 
+def verify_token_payload(token):
+    """Verify a JWT token and return the full payload, or None."""
+    try:
+        return jwt.decode(token, JWT_SECRET, algorithms=[JWT_ALGORITHM])
+    except jwt.PyJWTError:
+        return None
+
 def get_current_user(request: Request):
     """Extract user from Authorization header or cookie."""
+    token = None
     # Try Authorization header first
     auth = request.headers.get('Authorization', '')
     if auth.startswith('Bearer '):
         token = auth[7:]
-        user_id = verify_token(token)
-        if user_id:
-            return storage.get_user_by_id(user_id)
-    
-    # Try cookie
-    token = request.cookies.get('token')
-    if token:
-        user_id = verify_token(token)
-        if user_id:
-            return storage.get_user_by_id(user_id)
-    
-    return None
+
+    # Fall back to cookie
+    if not token:
+        token = request.cookies.get('token')
+    if not token:
+        return None
+
+    payload = verify_token_payload(token)
+    if not payload or not payload.get('user_id'):
+        return None
+    user = storage.get_user_by_id(payload['user_id'])
+    if not user:
+        return None
+    # Password change bumps token_version; tokens minted before it (ver too
+    # old) are revoked. Tokens without a ver claim are legacy pre-change
+    # tokens and stay valid only while the stored version is still 1.
+    if int(payload.get('ver', 1)) != int(user.get('token_version', 1)):
+        return None
+    return user
 
 def require_auth(request: Request):
     """Dependency that requires authentication."""
@@ -2356,7 +2381,7 @@ async def signup(request: Request, req: SignupRequest, response: Response):
     log_event("auth.signup.success", logging.INFO, outcome="success", learner_level=user.get("level", "A1"))
 
     # Generate token
-    token = create_token(user['id'])
+    token = create_token(user['id'], user.get('token_version', 1))
     
     # Set cookie
     response.set_cookie(
@@ -2389,7 +2414,7 @@ async def login(request: Request, req: LoginRequest, response: Response):
 
     user = storage.get_user_by_id(user_id)
     log_event("auth.login.success", logging.INFO, outcome="success", learner_level=user.get("level", "A1"))
-    token = create_token(user_id)
+    token = create_token(user_id, user.get('token_version', 1))
     
     response.set_cookie(
         key='token',
@@ -2416,6 +2441,40 @@ async def logout(request: Request, response: Response):
     """Log out the current user."""
     response.delete_cookie(key='token')
     log_event("auth.logout.success", logging.INFO, outcome="success")
+    return {"ok": True}
+
+
+@app.post("/api/auth/change-password")
+@limiter.limit("5/minute")
+async def change_password(request: Request, req: PasswordChangeRequest, response: Response, user=Depends(require_auth)):
+    """Change the caller's password and revoke all existing sessions.
+
+    Tokens are minted with the user's token_version; bumping it here
+    invalidates every token issued before this call (Phase 4 / ALL-10).
+    """
+    if not storage.verify_user(user['username'], req.current_password):
+        log_event("auth.password_change.rejected", logging.WARNING, outcome="failure", reason_code="password_mismatch")
+        raise HTTPException(403, "Incorrect current password")
+    new_password = req.new_password
+    if len(new_password) < 8:
+        raise HTTPException(400, "Password must be at least 8 characters")
+    if len(new_password.encode('utf-8')) > 72:
+        raise HTTPException(400, "Password must be at most 72 UTF-8 bytes")
+
+    user['password_hash'] = bcrypt.hashpw(new_password.encode('utf-8'), bcrypt.gensalt()).decode('utf-8')
+    user['token_version'] = int(user.get('token_version', 1)) + 1
+    storage.save_user(user)
+
+    token = create_token(user['id'], user['token_version'])
+    response.set_cookie(
+        key='token',
+        value=token,
+        httponly=True,
+        secure=COOKIE_SECURE,
+        samesite=COOKIE_SAMESITE,
+        max_age=TOKEN_EXPIRY_HOURS * 3600
+    )
+    log_event("auth.password_change.success", logging.INFO, outcome="success")
     return {"ok": True}
 
 @app.get("/api/auth/me")
