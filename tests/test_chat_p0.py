@@ -146,21 +146,24 @@ def test_new_learner_is_not_treated_as_failing():
 
 def test_llm_budget_is_durable_and_utc_keyed():
     user = {"id": "budget-user"}
-    assert main.check_daily_llm_budget(user) == 1
-    assert main.check_daily_llm_budget(user) == 2
+    handle = main.reserve_llm_budget(user, [{"role": "user", "content": "Bonjour"}], 128)
+    assert handle["requests"] == 1
+    handle2 = main.reserve_llm_budget(user, [{"role": "user", "content": "Salut"}], 128)
+    assert handle2["requests"] == 2
 
     with main.storage.Session() as session:
         row = session.query(LlmUsage).filter_by(user_id="budget-user").one()
     assert row.count == 2
+    assert row.tokens_held == handle["reserved"] + handle2["reserved"]
     assert row.day == main._utc_day()
 
 
 def test_llm_budget_rejects_over_limit(monkeypatch):
-    monkeypatch.setattr(main, "DAILY_LLM_BUDGET", 1)
+    monkeypatch.setattr(main, "DAILY_LLM_TOKEN_BUDGET", 256)
     user = {"id": "limited-user"}
-    main.check_daily_llm_budget(user)
+    main.reserve_llm_budget(user, [{"role": "user", "content": "Bonjour"}], 128)
     with pytest.raises(HTTPException) as exc:
-        main.check_daily_llm_budget(user)
+        main.reserve_llm_budget(user, [{"role": "user", "content": "Encore " * 50}], 128)
     assert exc.value.status_code == 429
     assert "midnight UTC" in exc.value.detail
 

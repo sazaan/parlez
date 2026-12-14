@@ -1093,7 +1093,7 @@ def require_owner(admin=Depends(require_admin)):
     return admin
 
 
-DAILY_LLM_BUDGET = 100  # per-user LLM request cap, keyed by UTC date
+DAILY_LLM_TOKEN_BUDGET = max(1000, int(os.getenv("DAILY_LLM_TOKEN_BUDGET", "150000")))
 CHAT_MAX_TOKENS = 4096  # reasoning models spend part of this budget on thinking
 
 
@@ -1101,33 +1101,86 @@ def _utc_day() -> str:
     return datetime.datetime.now(datetime.timezone.utc).date().isoformat()
 
 
-def check_daily_llm_budget(user):
-    """Atomically reserve one LLM request for the user's current UTC day.
+def estimate_llm_tokens(messages, max_tokens: int) -> int:
+    """Estimate the tokens a provider call may consume (input + worst-case output).
 
-    The authoritative counter lives in the typed `llm_usage` table so it is
-    durable, concurrency-safe and consumed even when the provider call fails.
-    The legacy `llm_daily` blob is kept in sync for older clients only.
-    Raises 429 when the cap is exceeded.
+    ~4 characters per token is the documented rule of thumb for latin text;
+    max_tokens is the hard generation ceiling, so it is reserved in full.
+    """
+    chars = sum(len(str(m.get("content", ""))) for m in messages if isinstance(m, dict))
+    return int(max_tokens) + max(64, chars // 4)
+
+
+def reserve_llm_budget(user, messages, max_tokens: int) -> dict:
+    """Reserve tokens for one LLM call before any paid capacity is exposed.
+
+    The reservation is persisted transactionally in the `llm_usage` table so
+    parallel requests cannot collectively exceed the daily token budget.
+    Returns a settlement handle; raises 429 when the budget is exhausted.
     """
     day = _utc_day()
-    used = storage.consume_llm_budget(user["id"], day, DAILY_LLM_BUDGET)
-    if used < 0:
+    reserved = estimate_llm_tokens(messages, max_tokens)
+    reservation = storage.reserve_llm_tokens(user["id"], day, reserved, DAILY_LLM_TOKEN_BUDGET)
+    if reservation is None:
         log_event(
             "ai.budget.rejected",
             logging.WARNING,
             outcome="rejected",
             user_id=user["id"],
             day=day,
-            limit=DAILY_LLM_BUDGET,
+            limit=DAILY_LLM_TOKEN_BUDGET,
         )
         raise HTTPException(
             status_code=429,
-            detail=f"Daily AI tutor limit reached ({DAILY_LLM_BUDGET} requests/day). Resets at midnight UTC.",
+            detail=(
+                "Daily AI tutor budget reached "
+                f"({DAILY_LLM_TOKEN_BUDGET:,} tokens/day). Resets at midnight UTC."
+            ),
         )
-    llm_daily = user.setdefault('llm_daily', {'date': day, 'count': 0})
+    # Legacy blob kept in sync for older clients.
+    user.setdefault('llm_daily', {'date': day, 'count': 0, 'tokens': 0})
+    llm_daily = user['llm_daily']
     llm_daily['date'] = day
-    llm_daily['count'] = used
-    return used
+    llm_daily['count'] = reservation["requests"]
+    return {
+        "user": user,
+        "user_id": user["id"],
+        "day": day,
+        "reserved": reserved,
+        "requests": reservation["requests"],
+    }
+
+
+def settle_llm_budget(handle, result=None) -> None:
+    """Settle a reservation against the provider-reported token usage.
+
+    Unknown usage (streaming without metadata, or a failed call) settles at
+    the reserved estimate, so the cost ceiling holds even when the provider
+    does not report usage. The legacy `llm_daily` blob stays in sync.
+    """
+    actual = None
+    if result is not None:
+        usage = result.get("usage") if isinstance(result, dict) else None
+        input_tokens = _safe_token_count(usage, "prompt_tokens", "input_tokens")
+        output_tokens = _safe_token_count(usage, "completion_tokens", "output_tokens")
+        if input_tokens is not None or output_tokens is not None:
+            actual = (input_tokens or 0) + (output_tokens or 0)
+    summary = storage.settle_llm_tokens(handle["user_id"], handle["day"], handle["reserved"], actual)
+    # Legacy blob kept in sync for older clients.
+    user = handle.get("user") or {}
+    llm_daily = user.get('llm_daily')
+    if llm_daily is not None:
+        llm_daily['tokens'] = summary["tokens_used"]
+    log_event(
+        "ai.budget.settled",
+        logging.INFO,
+        user_id=handle["user_id"],
+        day=handle["day"],
+        reserved=handle["reserved"],
+        actual=actual,
+        tokens_used=summary["tokens_used"],
+        tokens_held=summary["tokens_held"],
+    )
 
 
 class ProviderResponseInvalid(Exception):
@@ -2849,8 +2902,7 @@ def _mid_turn_guidance(message: str) -> str:
 
 
 def _prepare_chat(msg, user):
-    """Reserve budget, validate input and build the provider message list."""
-    check_daily_llm_budget(user)
+    """Validate input and build the provider message list + budget handle."""
 
     message = validate_user_text(msg.message, MAX_CHAT_MESSAGE_LENGTH, "message")
     level = (msg.level or user.get('level', 'A1')).upper()
@@ -2906,7 +2958,10 @@ def _prepare_chat(msg, user):
     conv = user.get('conversations', {}).get(msg.conv_id, {})
     messages.extend(_trim_conversation(conv.get("messages", [])[-15:]))
     messages.append({"role": "user", "content": message})
-    return messages, message, mode, level
+    # Token reservation happens after validation, right before the provider
+    # call is exposed — a rejected request costs nothing.
+    budget = reserve_llm_budget(user, messages, CHAT_MAX_TOKENS)
+    return messages, message, mode, level, budget
 
 
 def _finalize_chat(user, msg, message, resp, mode, level):
@@ -2934,19 +2989,23 @@ def _finalize_chat(user, msg, message, resp, mode, level):
 @app.post("/api/chat")
 @limiter.limit("30/minute")
 async def chat(request: Request, msg: ChatMessage, user=Depends(require_auth)):
-    messages, message, mode, level = _prepare_chat(msg, user)
+    messages, message, mode, level, budget = _prepare_chat(msg, user)
     try:
         r = await call_nvidia(messages, max_tokens=CHAT_MAX_TOKENS)
+        settle_llm_budget(budget, r)
         resp = extract_assistant_text(r)
         resp, blocked = sanitize_output(resp)
         if blocked:
             log_event("ai.output.blocked", logging.WARNING, operation="chat", outcome="blocked")
     except ProviderResponseInvalid as exc:
+        settle_llm_budget(budget)
         logger.error("Chat provider returned unusable content: %s", exc.reason)
         raise HTTPException(status_code=502, detail="The tutor produced an empty response. Please try again.")
     except HTTPException:
+        settle_llm_budget(budget)
         raise
     except Exception:
+        settle_llm_budget(budget)
         logger.exception("Chat LLM call failed")
         raise HTTPException(status_code=503, detail="The tutor is temporarily unavailable. Please try again.")
     return _finalize_chat(user, msg, message, resp, mode, level)
@@ -2956,19 +3015,27 @@ async def chat(request: Request, msg: ChatMessage, user=Depends(require_auth)):
 @limiter.limit("30/minute")
 async def chat_stream(request: Request, msg: ChatMessage, user=Depends(require_auth)):
     """SSE variant of /api/chat: emits delta events then a final done event."""
-    messages, message, mode, level = _prepare_chat(msg, user)
+    messages, message, mode, level, budget = _prepare_chat(msg, user)
 
     async def event_stream():
         chunks = []
+        settled = False
         try:
-            async for delta in stream_chat(messages, max_tokens=CHAT_MAX_TOKENS):
-                chunks.append(delta)
-                allowed, reason = check_output("".join(chunks))
-                if not allowed:
-                    log_event("ai.output.blocked", logging.WARNING, operation="chat_stream", reason=reason)
-                    yield "data: " + json.dumps({"error": SAFE_REPLY}) + "\n\n"
-                    return
-                yield "data: " + json.dumps({"delta": delta}) + "\n\n"
+            try:
+                async for delta in stream_chat(messages, max_tokens=CHAT_MAX_TOKENS):
+                    chunks.append(delta)
+                    allowed, reason = check_output("".join(chunks))
+                    if not allowed:
+                        log_event("ai.output.blocked", logging.WARNING, operation="chat_stream", reason=reason)
+                        yield "data: " + json.dumps({"error": SAFE_REPLY}) + "\n\n"
+                        return
+                    yield "data: " + json.dumps({"delta": delta}) + "\n\n"
+            finally:
+                # Usage metadata is not reliably available while streaming, so
+                # settle at the reserved estimate to keep the cost ceiling.
+                if not settled:
+                    settle_llm_budget(budget)
+                    settled = True
             resp = "".join(chunks).strip()
             if not resp:
                 raise ProviderResponseInvalid("empty completion")
@@ -3709,9 +3776,6 @@ class WritingCorrectionRequest(BaseModel):
 @app.post("/api/writing/correct")
 async def correct_writing(req: WritingCorrectionRequest, user=Depends(require_auth)):
     """Correct French writing with inline annotations."""
-    # Task 3.9: per-user daily LLM budget.
-    check_daily_llm_budget(user)
-
     text = validate_user_text(req.text, MAX_WRITING_TEXT_LENGTH, "text")
     level = (req.level or user.get('level', 'A1')).upper()
     if not get_public_course(level):
@@ -3724,22 +3788,27 @@ async def correct_writing(req: WritingCorrectionRequest, user=Depends(require_au
         {"role": "system", "content": system_prompt},
         {"role": "user", "content": f"Please correct this French text:\n\n{text}"}
     ]
+    budget = reserve_llm_budget(user, messages, 2048)
     
     try:
         r = await call_nvidia(messages, operation="writing_correction")
+        settle_llm_budget(budget, r)
         resp = extract_assistant_text(r)
         resp, blocked = sanitize_output(resp)
         if blocked:
             log_event("ai.output.blocked", logging.WARNING, operation="writing_correction", outcome="blocked")
     except ProviderResponseInvalid as exc:
+        settle_llm_budget(budget)
         logger.error("Writing correction provider returned unusable content: %s", exc.reason)
         raise HTTPException(
             status_code=502,
             detail="The writing coach produced an empty response. Please try again.",
         )
     except HTTPException:
+        settle_llm_budget(budget)
         raise
     except Exception:
+        settle_llm_budget(budget)
         logger.exception("Writing correction AI call failed")
         raise HTTPException(status_code=503, detail="AI service is temporarily unavailable. Please try again.")
 

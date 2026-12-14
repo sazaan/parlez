@@ -14,7 +14,7 @@ import time
 import datetime
 import bcrypt
 from typing import Optional
-from sqlalchemy import create_engine, Column, String, Text, JSON, Integer, Float, text, inspect, Index, func
+from sqlalchemy import create_engine, Column, String, Text, JSON, Integer, Float, text, inspect, Index, func, exc as sa_exc
 from sqlalchemy.orm import declarative_base, sessionmaker
 
 Base = declarative_base()
@@ -99,15 +99,19 @@ class AdminAccount(Base):
 
 
 class LlmUsage(Base):
-    """Atomic per-user, per-UTC-day LLM request counter.
+    """Atomic per-user, per-UTC-day LLM usage ledger.
 
     Kept in its own typed table instead of the user JSON blob so concurrent
-    requests cannot lose updates and failed calls still consume budget.
+    requests cannot lose updates. `count` is the request total; `tokens_used`
+    is settled token consumption; `tokens_held` are outstanding reservations
+    made before a provider call (settled to actual usage afterwards).
     """
     __tablename__ = "llm_usage"
     user_id = Column(String, primary_key=True)
     day = Column(String, primary_key=True)
     count = Column(Integer, nullable=False, default=0)
+    tokens_used = Column(Integer, nullable=False, default=0)
+    tokens_held = Column(Integer, nullable=False, default=0)
     updated_at = Column(Float, nullable=False)
 
 
@@ -251,6 +255,7 @@ class Storage:
         self._enable_wal()
         Base.metadata.create_all(self.engine)
         self._migrate_user_email()
+        self._migrate_llm_usage_tokens()
         self.Session = sessionmaker(bind=self.engine)
 
     def _migrate_user_email(self):
@@ -263,6 +268,18 @@ class Storage:
             with self.engine.begin() as conn:
                 conn.execute(text("ALTER TABLE users ADD COLUMN email VARCHAR(254)"))
         USER_EMAIL_INDEX.create(self.engine, checkfirst=True)
+
+    def _migrate_llm_usage_tokens(self):
+        """Add token-metering columns to existing llm_usage tables.
+
+        create_all() alone does not add columns to an existing table, so
+        databases created before token metering need an explicit upgrade.
+        """
+        columns = {column["name"] for column in inspect(self.engine).get_columns("llm_usage")}
+        for name in ("tokens_used", "tokens_held"):
+            if name not in columns:
+                with self.engine.begin() as conn:
+                    conn.execute(text(f"ALTER TABLE llm_usage ADD COLUMN {name} INTEGER NOT NULL DEFAULT 0"))
 
     def _enable_wal(self):
         """Enable WAL mode for SQLite only."""
@@ -436,27 +453,125 @@ class Storage:
                     session.add(User(id=user_id, username=username, email=user.get("email"), password_hash=password_hash, data=data))
 
     # ------------------------------------------------------------------
-    # LLM budget (atomic, UTC-day keyed)
+    # LLM budget (atomic, UTC-day keyed, token-based)
     # ------------------------------------------------------------------
 
-    def consume_llm_budget(self, user_id: str, day: str, limit: int) -> int:
-        """Atomically reserve one LLM request for (user, UTC day).
+    def reserve_llm_tokens(self, user_id: str, day: str, estimate: int, token_limit: int) -> Optional[dict]:
+        """Atomically reserve `estimate` tokens and count one LLM request.
 
-        Returns the new count, or -1 when the daily limit is already reached.
-        The whole check-and-increment runs inside one transaction so parallel
-        requests cannot both read the same count and overrun the budget.
+        Reservations are held before the provider call so parallel requests
+        cannot collectively overrun the daily token budget. Returns the
+        reservation summary, or None when the budget is exhausted.
+
+        Concurrency note: pysqlite defers BEGIN until the first DML, so a
+        plain read-modify-write of the row would race on an unisolated read
+        and lose updates. The conditional single-statement UPDATE below is
+        atomic under SQLite's write lock; the INSERT path only runs when the
+        row does not exist yet, and a unique-key conflict there triggers one
+        clean retry through the UPDATE path.
         """
+        estimate = max(0, int(estimate))
+        if estimate > token_limit:
+            return None
+        for attempt in range(3):
+            try:
+                with self.Session() as session:
+                    with session.begin():
+                        updated = session.execute(
+                            text(
+                                """
+                                UPDATE llm_usage
+                                   SET count = count + 1,
+                                       tokens_held = tokens_held + :estimate,
+                                       updated_at = :now
+                                 WHERE user_id = :user_id
+                                   AND day = :day
+                                   AND tokens_used + tokens_held + :estimate <= :token_limit
+                                """
+                            ),
+                            {
+                                "estimate": estimate, "now": time.time(),
+                                "user_id": user_id, "day": day,
+                                "token_limit": token_limit,
+                            },
+                        )
+                        if updated.rowcount == 1:
+                            row = session.query(LlmUsage).filter_by(user_id=user_id, day=day).one()
+                            return {
+                                "requests": row.count,
+                                "reserved": estimate,
+                                "tokens_outstanding": row.tokens_used + row.tokens_held,
+                            }
+                        row = session.query(LlmUsage).filter_by(user_id=user_id, day=day).first()
+                        if row is not None:
+                            return None  # row exists but the budget is exhausted
+                        session.add(LlmUsage(
+                            user_id=user_id, day=day, count=1,
+                            tokens_used=0, tokens_held=estimate, updated_at=time.time(),
+                        ))
+                        # A concurrent first reservation may have inserted the
+                        # row between our UPDATE and INSERT; flush surfaces the
+                        # conflict so the next attempt takes the UPDATE path.
+                        session.flush()
+                        return {
+                            "requests": 1,
+                            "reserved": estimate,
+                            "tokens_outstanding": estimate,
+                        }
+            except sa_exc.IntegrityError:
+                if attempt == 2:
+                    raise
+                continue
+
+    def settle_llm_tokens(self, user_id: str, day: str, reserved: int, actual: Optional[int]) -> dict:
+        """Convert a reservation into settled usage, atomically.
+
+        `actual` is the provider-reported token count (input + output). When
+        it is unknown (streaming without usage metadata, or a failed call),
+        the reservation itself is consumed pessimistically so a cost ceiling
+        still holds. Returns the post-settlement usage summary.
+        """
+        delta = max(0, int(actual)) if actual is not None else max(0, int(reserved))
         with self.Session() as session:
             with session.begin():
-                row = session.query(LlmUsage).filter_by(user_id=user_id, day=day).first()
-                if row is None:
-                    session.add(LlmUsage(user_id=user_id, day=day, count=1, updated_at=time.time()))
-                    return 1
-                if row.count >= limit:
-                    return -1
-                row.count += 1
-                row.updated_at = time.time()
-                return row.count
+                updated = session.execute(
+                    text(
+                        """
+                        UPDATE llm_usage
+                           SET tokens_used = tokens_used + :delta,
+                               tokens_held = MAX(tokens_held - :reserved, 0),
+                               updated_at = :now
+                         WHERE user_id = :user_id
+                           AND day = :day
+                        """
+                    ),
+                    {
+                        "delta": delta, "reserved": max(0, int(reserved)),
+                        "now": time.time(), "user_id": user_id, "day": day,
+                    },
+                )
+                if updated.rowcount == 1:
+                    row = session.query(LlmUsage).filter_by(user_id=user_id, day=day).one()
+                    return {"tokens_used": row.tokens_used, "tokens_held": row.tokens_held}
+                # Defensive: settling without a reservation (e.g. a handle
+                # replayed across a day rollover). Record the usage directly.
+                session.add(LlmUsage(
+                    user_id=user_id, day=day, count=0,
+                    tokens_used=delta, tokens_held=0, updated_at=time.time(),
+                ))
+                return {"tokens_used": delta, "tokens_held": 0}
+
+    def llm_usage_summary(self, user_id: str, day: str) -> dict:
+        """Read-only usage snapshot for logging and admin surfaces."""
+        with self.Session() as session:
+            row = session.query(LlmUsage).filter_by(user_id=user_id, day=day).first()
+            if row is None:
+                return {"requests": 0, "tokens_used": 0, "tokens_held": 0}
+            return {
+                "requests": row.count,
+                "tokens_used": row.tokens_used,
+                "tokens_held": row.tokens_held,
+            }
 
     # ------------------------------------------------------------------
     # Rewards: idempotent events, append-only XP ledger, streaks, badges
