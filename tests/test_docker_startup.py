@@ -35,6 +35,23 @@ class DockerStartupTests(unittest.TestCase):
         self.assertIn("USER appuser", (ROOT / "Dockerfile").read_text())
         self.assertIn("mkdir -p /app/data", (ROOT / "Dockerfile").read_text())
 
+    def test_prod_compose_does_not_publish_backend_port(self):
+        """Production must expose the backend only through the Caddy proxy."""
+        config = yaml.safe_load((ROOT / "docker-compose.prod.yml").read_text())
+        app = config["services"]["chatbot"]
+        self.assertNotIn("ports", app, "prod compose must not map host ports for the backend")
+        self.assertIn("8000", app["expose"])
+        caddy = config["services"]["caddy"]
+        self.assertIn("80:80", caddy["ports"])
+        self.assertEqual(caddy["depends_on"], ["chatbot"])
+        self.assertIn("reverse_proxy chatbot:8000", (ROOT / "Caddyfile").read_text())
+
+    def test_dev_compose_keeps_local_port_mapping(self):
+        """The non-prod compose file may still map 8000 for local testing."""
+        config = yaml.safe_load((ROOT / "docker-compose.yml").read_text())
+        app = config["services"]["chatbot"]
+        self.assertIn("8000:8000", app["ports"])
+
     def test_run_script_build_failure_prevents_startup(self):
         self._run_script(build_status=17, expected_status=17, expect_up=False)
 
