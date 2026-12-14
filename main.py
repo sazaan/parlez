@@ -1,4 +1,5 @@
 import os
+import math
 import time
 import uuid
 import secrets
@@ -838,6 +839,10 @@ class SignupRequest(BaseModel):
 
 class LoginRequest(BaseModel):
     username: str
+    password: str
+
+class PasswordConfirm(BaseModel):
+    """Re-confirmation of the current password for destructive actions."""
     password: str
 
 
@@ -2424,6 +2429,23 @@ async def get_me(user=Depends(require_auth)):
     }
 
 
+@app.delete("/api/auth/me")
+@limiter.limit("5/minute")
+async def delete_account(request: Request, req: PasswordConfirm, response: Response, user=Depends(require_auth)):
+    """Permanently delete the caller's account (Phase 4 / ALL-10).
+
+    Requires the current password as re-confirmation. Deletion propagates
+    to every table holding the user's data (see storage.delete_user).
+    """
+    if not storage.verify_user(user['username'], req.password):
+        log_event("auth.account.delete_rejected", logging.WARNING, outcome="failure", reason_code="password_mismatch")
+        raise HTTPException(403, "Incorrect password")
+    storage.delete_user(user['id'])
+    response.delete_cookie(key='token')
+    log_event("auth.account.deleted", logging.INFO, outcome="success")
+    return {"ok": True}
+
+
 # --- Plans, payments and entitlements ---
 
 @app.get("/api/plans")
@@ -2518,13 +2540,36 @@ async def payment_return(provider: str, data: dict):
 @app.get("/api/me/entitlements")
 async def get_my_entitlements(user=Depends(require_auth)):
     entitlement = storage.get_entitlement(user["id"])
+    days_remaining = None
+    valid_until = entitlement.get("valid_until")
+    if entitlement.get("status") == "active" and entitlement.get("plan") != "free" and valid_until:
+        days_remaining = max(0, int(math.ceil((valid_until - time.time()) / 86400)))
     return {
         **entitlement,
+        "days_remaining": days_remaining,
         "features": {
             feature: payments.has_entitlement(entitlement, feature)
             for feature in ("lessons", "chat", "flashcards", "exam_style", "extended_speaking")
         },
     }
+
+
+@app.post("/api/admin/entitlements/{user_id}/cancel", include_in_schema=False)
+async def admin_cancel_entitlement(user_id: str, admin=Depends(require_admin)):
+    """Manual cancellation (no gateway supports automated subscription cancels)."""
+    if not storage.set_entitlement_status(user_id, "cancelled"):
+        raise HTTPException(status_code=404, detail="No entitlement for that user.")
+    log_event("payment.entitlement.cancelled", logging.INFO, admin=admin["username"], user_id=user_id)
+    return {"ok": True, "status": "cancelled"}
+
+
+@app.post("/api/admin/entitlements/{user_id}/refund", include_in_schema=False)
+async def admin_refund_entitlement(user_id: str, admin=Depends(require_admin)):
+    """Manual refund record — the money itself is returned in the gateway's dashboard."""
+    if not storage.set_entitlement_status(user_id, "refunded"):
+        raise HTTPException(status_code=404, detail="No entitlement for that user.")
+    log_event("payment.entitlement.refunded", logging.INFO, admin=admin["username"], user_id=user_id)
+    return {"ok": True, "status": "refunded"}
 
 
 @app.post("/api/events")

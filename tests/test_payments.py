@@ -218,3 +218,49 @@ def test_entitlements_endpoint_reports_paid_state(auth_client):
     assert data["features"]["extended_speaking"] is True
     assert data["plan"] == "plus_monthly"
 
+
+def test_entitlements_endpoint_reports_days_remaining(auth_client):
+    _grant_paid("testuser")
+    data = auth_client.get("/api/me/entitlements").json()
+    assert 0 < data["days_remaining"] <= 30
+    storage = main.storage
+    storage.set_entitlement(_user_id("testuser"), "free", "active", None, "", "")
+    data = auth_client.get("/api/me/entitlements").json()
+    assert data["days_remaining"] is None
+
+
+# --- Manual cancel / refund flows (admin) ---
+
+def test_admin_can_cancel_entitlement(auth_client, admin_with_csrf):
+    _grant_paid("testuser")
+    assert auth_client.get("/api/me/entitlements").json()["features"]["chat"] is True
+    client, csrf = admin_with_csrf
+    r = client.post(f"/api/admin/entitlements/{_user_id('testuser')}/cancel", headers={"X-CSRF-Token": csrf})
+    assert r.status_code == 200
+    data = auth_client.get("/api/me/entitlements").json()
+    assert data["status"] == "cancelled"
+    assert payments.has_entitlement(data, "extended_speaking") is False
+
+
+def test_admin_cancel_is_idempotent(auth_client, admin_with_csrf):
+    _grant_paid("testuser")
+    client, csrf = admin_with_csrf
+    first = client.post(f"/api/admin/entitlements/{_user_id('testuser')}/cancel", headers={"X-CSRF-Token": csrf})
+    second = client.post(f"/api/admin/entitlements/{_user_id('testuser')}/cancel", headers={"X-CSRF-Token": csrf})
+    assert first.status_code == 200 and second.status_code == 200
+
+
+def test_admin_can_refund_entitlement(auth_client, admin_with_csrf):
+    _grant_paid("testuser")
+    client, csrf = admin_with_csrf
+    r = client.post(f"/api/admin/entitlements/{_user_id('testuser')}/refund", headers={"X-CSRF-Token": csrf})
+    assert r.status_code == 200
+    data = auth_client.get("/api/me/entitlements").json()
+    assert data["status"] == "refunded"
+    assert payments.has_entitlement(data, "extended_speaking") is False
+
+
+def test_cancel_refund_require_admin(auth_client):
+    r = auth_client.post(f"/api/admin/entitlements/{_user_id('testuser')}/cancel")
+    assert r.status_code in (401, 403, 503)
+

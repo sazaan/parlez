@@ -504,6 +504,55 @@ class Storage:
             return user["id"]
         return None
 
+    def delete_user(self, user_id: str) -> None:
+        """Delete an account and propagate the deletion to every table that
+        holds the user's data (Phase 4 / ALL-10).
+
+        One transaction: the user row, all normalized per-user tables,
+        shared links owned via the JSON blob, and authored comments are
+        removed. Conversation rows and chat messages are normalized tables
+        keyed by user_id. Payment attempts and entitlements are removed too:
+        this product keeps no invoicing obligation that outlives the account
+        (provider-side records remain the financial source of truth).
+        """
+        with self.Session() as session:
+            with session.begin():
+                session.query(User).filter_by(id=user_id).delete()
+                session.query(LlmUsage).filter_by(user_id=user_id).delete()
+                session.query(TokenUsage).filter_by(user_id=user_id).delete()
+                session.query(RewardEvent).filter_by(user_id=user_id).delete()
+                session.query(XpLedger).filter_by(user_id=user_id).delete()
+                session.query(StreakState).filter_by(user_id=user_id).delete()
+                session.query(UserBadge).filter_by(user_id=user_id).delete()
+                session.query(UserFlashcard).filter_by(user_id=user_id).delete()
+                session.query(ExerciseEvent).filter_by(user_id=user_id).delete()
+                session.query(UserTestResult).filter_by(user_id=user_id).delete()
+                session.query(LessonCompletion).filter_by(user_id=user_id).delete()
+                session.query(PaymentAttempt).filter_by(user_id=user_id).delete()
+                session.query(Entitlement).filter_by(user_id=user_id).delete()
+                session.query(LearningEvent).filter_by(user_id=user_id).delete()
+                session.query(ExamTaskAttempt).filter_by(user_id=user_id).delete()
+                session.query(SpeakingAttempt).filter_by(user_id=user_id).delete()
+                session.query(ChatFact).filter_by(user_id=user_id).delete()
+                session.query(ExperimentAssignment).filter_by(user_id=user_id).delete()
+                session.query(Conversation).filter_by(user_id=user_id).delete()
+                session.query(ChatMessage).filter_by(user_id=user_id).delete()
+
+                # Shared links carry their owner inside the JSON blob.
+                for row in session.query(SharedLink).all():
+                    if row.data and row.data.get("user_id") == user_id:
+                        session.delete(row)
+
+                # Comments embed the author inside each group's JSON list.
+                for row in session.query(CommentGroup).all():
+                    comments = list(row.data or [])
+                    kept = [c for c in comments if c.get("user_id") != user_id]
+                    if len(kept) != len(comments):
+                        if kept:
+                            row.data = kept
+                        else:
+                            session.delete(row)
+
     def save_user(self, user: dict) -> None:
         user_id = user["id"]
         username = user["username"]
@@ -749,6 +798,17 @@ class Storage:
                 "plan": row.plan, "status": row.status, "valid_until": row.valid_until,
                 "provider": row.provider, "updated_at": row.updated_at,
             }
+
+    def set_entitlement_status(self, user_id, status):
+        """Manual lifecycle change (cancel/refund). Returns False if no entitlement row."""
+        with self.Session() as session:
+            with session.begin():
+                row = session.query(Entitlement).filter_by(user_id=user_id).first()
+                if not row:
+                    return False
+                row.status = status
+                row.updated_at = time.time()
+                return True
 
     # ------------------------------------------------------------------
     # Privacy-safe learning events and A/B assignment
