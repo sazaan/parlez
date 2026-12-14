@@ -118,7 +118,7 @@ Repository reviewed: `sazaan/parlez`, working tree on `arena/01a10baa-parlez`, 2
 
 | Capability | Observed implementation | Required improvement |
 | --- | --- | --- |
-| Accounts and conversations | Signup/login, JWT authentication, persistent conversation history | Password recovery, verification, account deletion, session management and abuse controls |
+| Accounts and conversations | Signup/login, JWT authentication, persistent conversation history; password change with all-session revocation (token_version) and self-service account deletion with full data propagation implemented in Phase 4 | Password recovery (needs an email-delivery decision — see docs/PRIVACY.md §8); email verification; per-user session listing; abuse controls |
 | Chat tutor | Lesson/scenario context, level-sensitive prompts, recent history, adaptive prompt additions; admin-selectable NVIDIA, Gemini, OpenRouter, and OpenCode Zen endpoints | Streaming, quality evaluation, reliable usage metering, and provider failover |
 | Course modules | A1–B2 are available; A2–B2 version 2026.2 has 8 units and 24 lessons per level, released without a recorded reviewer attestation or reviewer details | Qualified educator review, learner pilot, answer-key audit, and validation against learning outcomes; do not claim CEFR/NCLC certification |
 | Higher levels | A2–B2 mission-led courses are publicly available without a recorded reviewer attestation; some C1 material exists | Keep review status transparent; expand C1 after core validation; C2 requires new curriculum |
@@ -237,6 +237,7 @@ Chat currently sends up to the last 15 conversation messages plus the system pro
 - `main.py`: API routes, middleware, orchestration, auth, progress, AI integration and protected admin control APIs.
 - `static/admin.html`, `admin.js`, `admin.css`: same-origin management console at `/allo-admin`.
 - `db.py`: persistence interface and SQLAlchemy models.
+- `docs/PRIVACY.md`: privacy posture — data inventory, retention, deletion propagation, vendor disclosures, follow-ups.
 - `engine/`: reusable educational logic.
 - `courses/data.py`: active course registry; the key place to verify actual course availability.
 - `mock_tests/data.py`, `expanded_data.py`: practice formats and question banks.
