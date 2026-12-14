@@ -4336,7 +4336,10 @@ if __name__ == "__main__":
     # Caddy sets X-Forwarded-For by default; we honor it here.
     uvicorn.run(
         app,
-        host="0.0.0.0",
+        # Intentional: inside the container the server must bind all
+        # interfaces to be reachable through the Docker network; exposure is
+        # controlled by the network and the reverse proxy, not this bind.
+        host="0.0.0.0",  # nosec B104 — containerized entrypoint, see above
         port=8000,
         proxy_headers=True,
         forwarded_allow_ips="*",  # trust Caddy in front
