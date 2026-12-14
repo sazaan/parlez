@@ -453,12 +453,7 @@ button { -webkit-tap-highlight-color: transparent; }
     box-shadow: 0 4px 14px -12px rgba(29, 24, 21, 0.4);
 }
 .message-actions { margin-top: 0.4rem; }
-.btn-speak {
-    padding: 0.42rem;
-    border: 1px solid transparent;
-    color: var(--muted-foreground);
-    opacity: 0.76;
-}
+.btn-speak { padding: 0.6rem; border: 1px solid transparent; color: var(--muted-foreground); opacity: 0.76; }
 .btn-speak:hover { color: var(--primary); background: rgba(124, 45, 63, 0.06); }
 .btn-speak svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.7; }
 
@@ -495,6 +490,11 @@ button { -webkit-tap-highlight-color: transparent; }
     background: var(--primary);
     border-radius: 13px;
     box-shadow: none;
+}
+/* Composer icon buttons need a comfortable tap target on touch screens. */
+.btn-voice, .btn-send, .btn-attach {
+    min-width: 44px; min-height: 44px;
+    display: inline-flex; align-items: center; justify-content: center;
 }
 .btn-send:not(:disabled):hover { background: var(--primary-dark); box-shadow: none; transform: translateY(-1px); }
 .btn-send:disabled { background: rgba(29, 24, 21, 0.1); color: #8E837A; }

@@ -281,6 +281,35 @@ is separate from the SQLite crash; install Docker's Buildx plugin if needed.
 python -m pytest tests/
 ```
 
+### Rebuild the landing page (React/Vite/Tailwind)
+
+The landing hero is a React 18 + Vite + Tailwind app in [`frontend/`](frontend/).
+FastAPI serves only the committed static output — it never runs Node — so
+regenerating the landing requires a local build:
+
+```bash
+cd frontend
+npm install        # first time only (commits: package-lock.json)
+npm run build      # tsc -b && vite build && node scripts/copy-build.mjs
+cd ..
+```
+
+`npm run build` type-checks, bundles with Vite (output fixed to
+`dist/landing.js` / `dist/landing.css`), then `scripts/copy-build.mjs` copies
+and rewrites the result into the served files:
+
+- `dist/index.html` → `static/landing.html` (asset URLs rewritten to
+  `/static/landing.css?v=9` / `/static/landing.js?v=9`, placeholders filled)
+- `dist/landing.css` → `static/landing.css`
+- `dist/landing.js` → `static/landing.js`
+
+Commit the three regenerated `static/landing.*` files in the same commit as the
+`frontend/` source change; the build is deterministic, so an unchanged source
+tree rebuilds byte-identical output. For live editing, use `npm run dev` in
+`frontend/` and open the Vite dev server URL (the FastAPI app keeps serving the
+last built static files). Landing tests:
+`JWT_SECRET=... NVIDIA_API_KEY=dummy .venv312/bin/python -m pytest tests/test_allo_video_hero.py tests/test_landing.py tests/test_ui_refresh.py -q`.
+
 ## Observability
 
 The admin console’s **Observability** tab shows recent sanitized events, request and AI-provider metrics, trace spans, initial SLO status, and active threshold alerts. Requests include a validated `X-Request-ID` / `X-Correlation-ID` response header and `X-Trace-ID`; JSON stdout logs and trace spans carry the same correlation and trace identifiers. Operational events include request completion/errors, authentication outcomes, rate limits, database probes, AI-provider calls/retries, TTS calls, admin audit actions, and alert transitions. Request bodies, learner prompts, passwords, tokens, email addresses, and account identities are intentionally excluded.
