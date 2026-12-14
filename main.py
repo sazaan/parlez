@@ -4270,7 +4270,10 @@ if __name__ == "__main__":
     # reverse-proxy's address or container network (e.g. 172.16.0.0/12).
     uvicorn.run(
         app,
-        host="0.0.0.0",
+        # Intentional: inside the container the server must bind all
+        # interfaces to be reachable through the Docker network; exposure is
+        # controlled by the network and the reverse proxy, not this bind.
+        host="0.0.0.0",  # nosec B104 — containerized entrypoint, see above
         port=8000,
         proxy_headers=True,
         forwarded_allow_ips=resolve_forwarded_allow_ips(),
