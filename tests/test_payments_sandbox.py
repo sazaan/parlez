@@ -111,12 +111,77 @@ def test_esewa_sandbox_verify_decodes_callback_and_checks_status(sandbox_env):
         "total_amount": "499.00", "status": "COMPLETE", "transaction_code": "esewa-txn",
     }
     encoded = base64.b64encode(json.dumps(payload).encode()).decode()
-    client = _Client(get_response=_Response(200, {"status": "COMPLETE"}))
+    status_body = {
+        "product_code": "EPAYTEST", "transaction_uuid": "pay_abc",
+        "total_amount": "499.0", "status": "COMPLETE",
+    }
+    client = _Client(get_response=_Response(200, status_body))
     result = asyncio.run(payments.verify("esewa", attempt, {"data": encoded}, client=client))
 
     assert result.status == "paid"
     assert result.provider_ref == "esewa-txn"
     assert client.get_calls[0]["url"] == "https://rc-epay.esewa.com.np/api/epay/transaction/status/"
+
+
+def test_esewa_verify_rejects_when_status_api_says_not_complete(sandbox_env):
+    """A forged COMPLETE callback must fail if the status API disagrees."""
+    attempt = {"id": "pay_abc", "amount_npr": 499}
+    payload = {
+        "product_code": "EPAYTEST", "transaction_uuid": "pay_abc",
+        "total_amount": "499.00", "status": "COMPLETE", "transaction_code": "forged",
+    }
+    encoded = base64.b64encode(json.dumps(payload).encode()).decode()
+    client = _Client(get_response=_Response(200, {"status": "PENDING"}))
+    with pytest.raises(payments.PaymentVerificationFailed):
+        asyncio.run(payments.verify("esewa", attempt, {"data": encoded}, client=client))
+
+
+def test_esewa_verify_rejects_status_amount_mismatch(sandbox_env):
+    attempt = {"id": "pay_abc", "amount_npr": 499}
+    payload = {
+        "product_code": "EPAYTEST", "transaction_uuid": "pay_abc",
+        "total_amount": "499.00", "status": "COMPLETE",
+    }
+    encoded = base64.b64encode(json.dumps(payload).encode()).decode()
+    client = _Client(get_response=_Response(200, {
+        "product_code": "EPAYTEST", "transaction_uuid": "pay_abc",
+        "total_amount": "100.0", "status": "COMPLETE",
+    }))
+    with pytest.raises(payments.PaymentVerificationFailed):
+        asyncio.run(payments.verify("esewa", attempt, {"data": encoded}, client=client))
+
+
+def test_esewa_verify_rejects_status_uuid_mismatch(sandbox_env):
+    attempt = {"id": "pay_abc", "amount_npr": 499}
+    payload = {
+        "product_code": "EPAYTEST", "transaction_uuid": "pay_abc",
+        "total_amount": "499.00", "status": "COMPLETE",
+    }
+    encoded = base64.b64encode(json.dumps(payload).encode()).decode()
+    client = _Client(get_response=_Response(200, {
+        "product_code": "EPAYTEST", "transaction_uuid": "other-uuid",
+        "total_amount": "499.0", "status": "COMPLETE",
+    }))
+    with pytest.raises(payments.PaymentVerificationFailed):
+        asyncio.run(payments.verify("esewa", attempt, {"data": encoded}, client=client))
+
+
+def test_esewa_verify_rejects_non_json_status_body(sandbox_env):
+    """A garbled status-check body must fail verification, not crash or pass."""
+    attempt = {"id": "pay_abc", "amount_npr": 499}
+    payload = {
+        "product_code": "EPAYTEST", "transaction_uuid": "pay_abc",
+        "total_amount": "499.00", "status": "COMPLETE",
+    }
+    encoded = base64.b64encode(json.dumps(payload).encode()).decode()
+
+    class _Broken(_Response):
+        def json(self):
+            raise ValueError("not json")
+
+    client = _Client(get_response=_Broken(200))
+    with pytest.raises(payments.PaymentVerificationFailed):
+        asyncio.run(payments.verify("esewa", attempt, {"data": encoded}, client=client))
 
     wrong = dict(payload, transaction_uuid="someone-else")
     with pytest.raises(payments.PaymentVerificationFailed):

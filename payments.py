@@ -238,6 +238,26 @@ async def _esewa_verify(client, attempt, params):
     })
     if response.status_code != 200:
         raise PaymentVerificationFailed("eSewa status check failed")
+    # The callback above is signed by the gateway, but this status response is the
+    # independent source of truth: every field must agree before anything is granted.
+    try:
+        status = response.json()
+    except ValueError as exc:
+        raise PaymentVerificationFailed("eSewa status check returned invalid JSON") from exc
+    if not isinstance(status, dict):
+        raise PaymentVerificationFailed("eSewa status check returned an unexpected body")
+    if str(status.get("status", "")).upper() != "COMPLETE":
+        raise PaymentVerificationFailed("eSewa status check did not confirm completion")
+    if status.get("product_code") != data["product_code"]:
+        raise PaymentVerificationFailed("eSewa status check product code mismatch")
+    if status.get("transaction_uuid") != data["transaction_uuid"]:
+        raise PaymentVerificationFailed("eSewa status check transaction mismatch")
+    try:
+        status_amount = float(status.get("total_amount", 0))
+    except (TypeError, ValueError) as exc:
+        raise PaymentVerificationFailed("eSewa status check amount not numeric") from exc
+    if abs(status_amount - attempt["amount_npr"]) > 0.01:
+        raise PaymentVerificationFailed("eSewa status check amount mismatch")
     return Verification("paid", data.get("transaction_code", attempt["id"]), attempt["amount_npr"])
 
 
