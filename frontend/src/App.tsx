@@ -335,26 +335,28 @@ export default function App() {
 
       <section className="hero relative flex min-h-svh flex-col justify-center overflow-hidden px-5 pb-16 pt-24 sm:px-8 md:px-10 max-md:justify-end">
         {!videoFailed ? (
-          <video
-            ref={videoRef}
-            src={VIDEO_SRC}
-            muted
-            playsInline
-            preload="auto"
-            onSeeked={onSeeked}
-            onError={() => setVideoFailed(true)}
-            className="fixed inset-0 z-0 h-full w-full"
-            style={{ objectFit: 'cover', objectPosition: '70% center' }}
-            aria-hidden="true"
-          />
+          <>
+            <video
+              ref={videoRef}
+              src={VIDEO_SRC}
+              muted
+              playsInline
+              preload="auto"
+              onSeeked={onSeeked}
+              onError={() => setVideoFailed(true)}
+              className="fixed inset-0 z-0 h-full w-full"
+              style={{ objectFit: 'cover', objectPosition: '70% center' }}
+              aria-hidden="true"
+            />
+            <SpeechBubble />
+          </>
         ) : (
           <div className="hero-pip-stage" aria-hidden="true">
             <img src="/static/mascot.svg" alt="" className="hero-pip-img" />
+            <SpeechBubble />
           </div>
         )}
         {!videoFailed && <div className="pointer-events-none fixed inset-0 z-0 bg-wine-deep/45" aria-hidden="true" />}
-
-        <SpeechBubble />
 
         <div className="hero-copy relative z-10">
           <p className="hero-kicker" style={{ whiteSpace: 'pre-line' }}>
