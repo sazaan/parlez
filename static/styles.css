@@ -269,6 +269,24 @@ body {
     background: rgba(220, 38, 38, 0.15);
 }
 
+/* Danger-zone action (e.g. account deletion in Settings). */
+.btn-danger {
+    width: 100%;
+    padding: 0.6rem;
+    background: var(--incorrect);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-weight: 500;
+    transition: filter 0.2s;
+}
+
+.btn-danger:hover {
+    filter: brightness(1.08);
+}
+
 .app-container {
     display: flex;
     height: 100vh;

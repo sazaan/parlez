@@ -25,7 +25,8 @@ repository with tests; "follow-up" means an open work item listed in §8.
 | Learning data | conversations, exercise history, flashcards, XP/ledger, streaks, badges, lesson completions, exam/speaking practice responses, chat facts (stated goals/preferences) | `users` JSON + normalized tables (`chat_messages`, `conversations`, `user_flashcards`, `exercise_events`, `test_results`, `lesson_completions`, `xp_ledger`, `streak_states`, `user_badges`, `exam_task_attempts`, `speaking_attempts`, `chat_facts`, `reward_events`) | Deliver + resume learning | Until account deletion |
 | Funnel / experiments | event name + coarse properties (no learner text or answers), experiment variant | `learning_events`, `experiment_assignments` | Product measurement | Until account deletion |
 | Usage metering | per-day LLM request/token counts | `llm_usage`, `token_usage` | Cost control / quotas | Until account deletion |
-| Billing | payment attempts (provider, amount NPR, status), entitlements, payment events | `payment_attempts`, `entitlements`, `payment_events` | Process purchases | Until account deletion; provider-side transaction records are the financial source of truth |
+| Billing | payment attempts (provider, amount NPR, status), entitlements | `payment_attempts`, `entitlements` | Process purchases | Until account deletion; provider-side transaction records are the financial source of truth |
+| Payment webhook inbox | provider callback payloads (idempotency record; may include provider-submitted contact details) | `payment_events` | Prevent replay/double-grant of provider callbacks | Retained as an operational record (it has no per-user key and is shared across attempts); a purge policy is a follow-up (§8) |
 | Sharing | shared conversation snapshots, comments | `shared_links`, `comments` | User-chosen sharing | Until account deletion (snapshots) / comments removed on author deletion |
 | Technical logs | structured JSON events (auth outcomes, admin audit, reliability) incl. IP address and request metadata; **no learner conversation text** in normal events | stdout (Docker log driver) | Security, reliability, rate limiting | Follow-up: define a log retention period (§8) |
 | Backups | full database copies | backup sidecar volume, last 30 nightly copies | Disaster recovery | Rolling ~30 days; see §5 |
@@ -50,9 +51,11 @@ repository with tests; "follow-up" means an open work item listed in §8.
 
 ## 5. Retention and deletion propagation
 
-Accounts are deleted self-service via `DELETE /api/auth/me` (password
-re-confirmation required). Implementation: `db.Storage.delete_user`,
-regression-tested in `tests/test_account_deletion.py`.
+Accounts are deleted self-service via `DELETE /api/auth/me` (Settings →
+"Danger zone"; password re-confirmation required). Implementation:
+`db.Storage.delete_user`, regression-tested in
+`tests/test_account_deletion.py` with frontend wiring covered by
+`tests/test_account_ui.py` and `tests/test_account_ui.cjs`.
 
 | Where the user's data lives | On deletion |
 | --- | --- |
@@ -62,6 +65,7 @@ regression-tested in `tests/test_account_deletion.py`.
 | Flashcards, exercises, tests, lessons, XP, streaks, badges, exam/speaking attempts, chat facts, rewards | Deleted |
 | Metering (`llm_usage`, `token_usage`), funnel (`learning_events`, `experiment_assignments`) | Deleted |
 | Billing (`payment_attempts`, `entitlements`) | Deleted (privacy-first; provider records remain the financial source of truth) |
+| Payment webhook inbox (`payment_events`) | **Not deleted.** Shared idempotency record with no per-user key; retained as an operational record — see §2 and the §8 follow-up |
 | `shared_links` (owner is inside the JSON blob) | Deleted |
 | `comments` (author inside each group's list) | Author's comments removed; other authors' comments kept |
 | Past backups | **Not rewritten.** A deleted account's data persists in previously taken backup copies until the rolling 30-copy window ages it out (see §8) |
@@ -114,3 +118,7 @@ the "sign out everywhere" control. Logout clears the cookie.
 6. **Legal page finalization.** Operator details, PAN/VAT, and grievance
    contact are placeholders pending Nepal E-Commerce Act 2081 review;
    vendor terms in §6 must be filled in as contracts are signed.
+7. **Payment webhook inbox purge policy.** `payment_events` rows persist
+   after account deletion (idempotency record, no per-user key). Define a
+   retention window and purge job for the inbox and review whether provider
+   payloads contain personal data that needs earlier removal.

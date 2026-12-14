@@ -19,8 +19,10 @@ def test_default_forwarded_allow_ips_is_loopback_only(monkeypatch):
 
 
 def test_forwarded_allow_ips_env_override_is_honoured(monkeypatch):
-    monkeypatch.setenv("FORWARDED_ALLOW_IPS", "172.16.0.0/12")
-    assert main.resolve_forwarded_allow_ips() == "172.16.0.0/12"
+    # Note: uvicorn matches exact IPs only (no CIDR); production compose
+    # injects Caddy's pinned static IP (see docker-compose.prod.yml).
+    monkeypatch.setenv("FORWARDED_ALLOW_IPS", "172.28.0.10")
+    assert main.resolve_forwarded_allow_ips() == "172.28.0.10"
 
 
 def test_server_startup_uses_resolved_trusted_proxies_not_wildcard(monkeypatch):

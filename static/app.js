@@ -477,12 +477,10 @@ let lastToolSnapshot = null;
 // ============================================================
 // TTS
 // ============================================================
-let currentAudio = null;
 let currentUtterance = null; // Keep a reference while native speech is active.
 let currentSpeakingText = '';
 let currentSpeakingLang = '';
 let speechRequestId = 0;
-let speechController = null;
 
 async function loadVoices() {
     if (!window.speechSynthesis) return [];
@@ -508,21 +506,9 @@ function pickVoice(voices, lang) {
     return matches.find(v => /google|microsoft|apple/i.test(v.name)) || matches[0] || null;
 }
 
-function releaseAudio() {
-    if (currentAudio) {
-        currentAudio.onended = null;
-        currentAudio.onerror = null;
-        currentAudio.pause();
-        currentAudio = null;
-    }
-}
-
 function stopSpeaking() {
-    // Invalidate pending fetches/voice loading as well as active playback.
+    // Invalidate pending voice loading as well as active playback.
     speechRequestId += 1;
-    if (speechController) speechController.abort();
-    speechController = null;
-    releaseAudio();
     currentUtterance = null;
     currentSpeakingText = '';
     currentSpeakingLang = '';
@@ -531,11 +517,9 @@ function stopSpeaking() {
 
 function finishSpeaking(requestId) {
     if (requestId !== speechRequestId) return;
-    releaseAudio();
     currentUtterance = null;
     currentSpeakingText = '';
     currentSpeakingLang = '';
-    speechController = null;
 }
 
 async function speakWithBrowserTTS(text, lang, requestId) {
@@ -2261,6 +2245,69 @@ async function storage_user_level(level) {
     } catch(e) { showToast('Could not load user (network error).', { retry: loadUser }); }
 }
 
+async function changePasswordSubmit() {
+    const currentInput = document.getElementById('settingsCurrentPassword');
+    const newInput = document.getElementById('settingsNewPassword');
+    const current = currentInput ? currentInput.value : '';
+    const next = newInput ? newInput.value : '';
+    if (!current || !next) {
+        showToast('Enter your current and new password.', { kind: 'error' });
+        return;
+    }
+    try {
+        // Phase 4 (ALL-10): bumps the server-side token_version, signing
+        // out every other session.
+        const r = await apiFetch('/api/auth/change-password', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ current_password: current, new_password: next })
+        });
+        if (!r.ok) {
+            const err = await r.json().catch(() => ({}));
+            showToast(err.detail || 'Could not change password. Check your current password.', { kind: 'error' });
+            return;
+        }
+        currentInput.value = '';
+        newInput.value = '';
+        showToast('Password changed. Your other sessions were signed out.', { kind: 'success' });
+    } catch(e) {
+        if (e && e.message === 'Session expired') return;
+        showToast('Could not change password (network error).', { kind: 'error' });
+    }
+}
+
+async function deleteAccountSubmit() {
+    const passwordInput = document.getElementById('settingsDeletePassword');
+    const password = passwordInput ? passwordInput.value : '';
+    if (!password) {
+        showToast('Enter your password to confirm deletion.', { kind: 'error' });
+        return;
+    }
+    if (!window.confirm('Permanently delete your account and all your data? This cannot be undone.')) return;
+    try {
+        // Phase 4 (ALL-10): deletes the account and propagates the
+        // deletion to every stored record (see docs/PRIVACY.md).
+        const r = await apiFetch('/api/auth/me', {
+            method: 'DELETE',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ password })
+        });
+        if (!r.ok) {
+            const err = await r.json().catch(() => ({}));
+            showToast(err.detail || 'Could not delete account. Check your password.', { kind: 'error' });
+            return;
+        }
+        if (passwordInput) passwordInput.value = '';
+        currentUser = null;
+        showAuthScreen();
+        setAuthUrl(false);
+        showToast('Your account has been deleted.', { kind: 'success' });
+    } catch(e) {
+        if (e && e.message === 'Session expired') return;
+        showToast('Could not delete account (network error).', { kind: 'error' });
+    }
+}
+
 async function loadProgress() {
     try {
         const [p, s, stats] = await Promise.all([
@@ -2392,6 +2439,8 @@ newChatBtn.addEventListener('click', () => {
 document.getElementById('btnSettings').addEventListener('click', () => settingsModal.style.display = 'flex');
 closeSettings.addEventListener('click', () => settingsModal.style.display = 'none');
 document.getElementById('btnLogout')?.addEventListener('click', () => { settingsModal.style.display = 'none'; logout(); });
+document.getElementById('btnChangePassword')?.addEventListener('click', changePasswordSubmit);
+document.getElementById('btnDeleteAccount')?.addEventListener('click', deleteAccountSubmit);
 settingsModal.addEventListener('click', (e) => { if (e.target === settingsModal) settingsModal.style.display = 'none'; });
 
 levelSelector?.addEventListener('click', async (event) => {

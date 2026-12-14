@@ -462,7 +462,9 @@ class SecurityHeadersMiddleware:
         "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
         "font-src 'self' https://fonts.gstatic.com; "
         "connect-src 'self'; "
-        # TTS is fetched from our API and played through a local object URL.
+        # Server speech synthesis was removed (browser Web Speech API is the
+        # voice path); 'self' blob: remains permitted for first-party blob
+        # content such as export downloads. No third-party media origins.
         "media-src 'self' blob:; "
         "base-uri 'self'; "
         "object-src 'none'; "
@@ -824,6 +826,15 @@ class PasswordChangeRequest(BaseModel):
     new_password: str
 
 
+def validate_password(password: str) -> str:
+    """Shared password rules (signup and change-password); raises HTTPException."""
+    if len(password) < 8:
+        raise HTTPException(400, "Password must be at least 8 characters")
+    if len(password.encode('utf-8')) > 72:
+        raise HTTPException(400, "Password must be at most 72 UTF-8 bytes")
+    return password
+
+
 class AdminLoginRequest(BaseModel):
     username: str
     password: str
@@ -882,14 +893,6 @@ def create_token(user_id, token_version: int = 1):
         'ver': int(token_version or 1),
     }
     return jwt.encode(payload, JWT_SECRET, algorithm=JWT_ALGORITHM)
-
-def verify_token(token):
-    """Verify a JWT token and return user_id."""
-    try:
-        payload = jwt.decode(token, JWT_SECRET, algorithms=[JWT_ALGORITHM])
-        return payload.get('user_id')
-    except jwt.PyJWTError:
-        return None
 
 def verify_token_payload(token):
     """Verify a JWT token and return the full payload, or None."""
@@ -2328,11 +2331,7 @@ async def signup(request: Request, req: SignupRequest, response: Response):
         raise HTTPException(400, "Username already taken")
     
     # Validate password
-    if len(req.password) < 8:
-        raise HTTPException(400, "Password must be at least 8 characters")
-    
-    if len(req.password.encode('utf-8')) > 72:
-        raise HTTPException(400, "Password must be at most 72 UTF-8 bytes")
+    validate_password(req.password)
 
     # Hash password
     password_hash = bcrypt.hashpw(req.password.encode('utf-8'), bcrypt.gensalt()).decode('utf-8')
@@ -2428,11 +2427,7 @@ async def change_password(request: Request, req: PasswordChangeRequest, response
     if not storage.verify_user(user['username'], req.current_password):
         log_event("auth.password_change.rejected", logging.WARNING, outcome="failure", reason_code="password_mismatch")
         raise HTTPException(403, "Incorrect current password")
-    new_password = req.new_password
-    if len(new_password) < 8:
-        raise HTTPException(400, "Password must be at least 8 characters")
-    if len(new_password.encode('utf-8')) > 72:
-        raise HTTPException(400, "Password must be at most 72 UTF-8 bytes")
+    new_password = validate_password(req.new_password)
 
     user['password_hash'] = bcrypt.hashpw(new_password.encode('utf-8'), bcrypt.gensalt()).decode('utf-8')
     user['token_version'] = int(user.get('token_version', 1)) + 1

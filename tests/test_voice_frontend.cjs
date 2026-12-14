@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const source = fs.readFileSync('static/app.js', 'utf8');
-const voiceSource = source.slice(source.indexOf('let currentAudio = null;'), source.indexOf('// Exercise Rendering'));
+const voiceSource = source.slice(source.indexOf('let currentUtterance'), source.indexOf('// Exercise Rendering'));
 
 function harness({ secure = true, voices = [], speechSynthesisMissing = false } = {}) {
     const calls = { audio: [], revoked: [], spoken: [], toasts: [], fetches: [], starts: 0, cancels: 0 };
