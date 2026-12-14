@@ -21,12 +21,12 @@ services:
     volumes:
       - ./data:/app/data
       - ./static:/app/static
-    # Local-testing port mapping: expose the chatbot directly on the host
-    # so it can be hit without going through Caddy (whose 80/443 ports may
-    # already be in use by another container on this host). For production,
-    # remove this mapping and rely on the Caddy reverse proxy.
-    ports:
-      - "8000:8000"
+    # No host port mapping in production: all traffic enters through the
+    # Caddy reverse proxy (80/443), which reaches the app on the internal
+    # "allo" network at chatbot:8000. Publishing 8000 would bypass Caddy's
+    # TLS and expose the app unencrypted on the host. For local testing of
+    # this file, temporarily re-add `ports: ["8000:8000"]` or use
+    # docker-compose.yml, which keeps the mapping.
     restart: unless-stopped
     networks:
       - allo
