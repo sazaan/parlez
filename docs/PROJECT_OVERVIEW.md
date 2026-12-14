@@ -467,6 +467,7 @@ These are operating instructions, not a claim that the full suite was executed w
 - `COOKIE_SAMESITE`: default `lax`; review alongside CSRF protections.
 - `DATABASE_URL`: optional; default SQLite storage.
 - `REDIS_URL`: optional shared rate-limit store; no Redis service is automatically provisioned by this setting.
+- `FORWARDED_ALLOW_IPS`: comma-separated trusted proxy peers (uvicorn `forwarded_allow_ips`; exact IPs only, no CIDR ranges in uvicorn 0.24). Defaults to loopback only; `docker-compose.prod.yml` pins the `allo` network subnet and Caddy's static IP and sets this to that IP so rate limiting keys on real client IPs. Do not set `*`: any peer reaching the backend directly could spoof `X-Forwarded-For`.
 - `ALLO_HOST`: Caddy host setting for the production Compose configuration.
 
 Before production: review secrets, domain/TLS, trusted proxy settings, data ownership, backup restores, rate limits, upstream production rights, privacy notices and payment eligibility. Separate deployment readiness from educational readiness.

@@ -27,6 +27,13 @@ services:
     # TLS and expose the app unencrypted on the host. For local testing of
     # this file, temporarily re-add `ports: ["8000:8000"]` or use
     # docker-compose.yml, which keeps the mapping.
+    environment:
+      # Phase 4 (ALL-10): trust only Caddy's static IP for X-Forwarded-For.
+      # uvicorn matches exact IPs (no CIDR support in uvicorn 0.24), so the
+      # "allo" network pins a subnet below and Caddy gets 172.28.0.10.
+      # Without this, uvicorn's loopback default would ignore Caddy's
+      # forwarded headers and every user would share one rate-limit bucket.
+      - FORWARDED_ALLOW_IPS=${FORWARDED_ALLOW_IPS:-172.28.0.10}
     restart: unless-stopped
     networks:
       - allo
@@ -44,7 +51,8 @@ services:
       - caddy_data:/data
       - caddy_config:/config
     networks:
-      - allo
+      allo:
+        ipv4_address: 172.28.0.10
     restart: unless-stopped
     depends_on:
       - chatbot
@@ -88,3 +96,8 @@ volumes:
 networks:
   allo:
     driver: bridge
+    # Pinned subnet so the chatbot can trust Caddy's static IP
+    # (FORWARDED_ALLOW_IPS) for X-Forwarded-For headers.
+    ipam:
+      config:
+        - subnet: 172.28.0.0/16
