@@ -2,7 +2,6 @@
 Adaptive Difficulty Engine — analyzes student performance and identifies weak areas.
 The AI tutor uses this to proactively target areas where the student struggles.
 """
-import time
 from collections import defaultdict
 
 

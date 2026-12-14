@@ -75,7 +75,7 @@ def parse_correction_response(response_text):
         try:
             data = json.loads(match.group(1).strip())
             return data
-        except:
+        except json.JSONDecodeError:
             pass
     
     return None

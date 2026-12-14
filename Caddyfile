@@ -1,6 +1,18 @@
 # Allo production reverse proxy
 # Set ALLO_HOST to your public domain, e.g. allo.example.com
 # For local HTTPS dev, set ALLO_HOST=localhost
+#
+# Caddy is the ONLY trusted ingress: it terminates TLS, sets X-Forwarded-For
+# for the app's rate limiting (main.py honors it), and forwards to the chatbot
+# on the internal docker network. Nothing else may reach chatbot:8000 — the
+# prod compose file intentionally has no host port mapping for it.
+#
+# /metrics is token-protected at the app layer (METRICS_TOKEN) but is NOT
+# meant for the public internet. If your Prometheus scraper cannot reach the
+# container network directly, keep /metrics routable here and keep the token
+# secret; otherwise block it:
+#   @internal_metrics path /metrics
+#   respond @internal_metrics 403
 {$ALLO_HOST:localhost} {
     encode gzip
 

@@ -3,7 +3,6 @@ SM-2 Spaced Repetition System for flashcards.
 Based on the SuperMemo-2 algorithm with modifications.
 """
 import time
-import math
 
 
 def sm2_next_interval(quality, repetitions, ease_factor, interval):

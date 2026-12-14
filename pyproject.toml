@@ -7,3 +7,12 @@
 # F841: unused local variables are often kept for clarity; enable in the future.
 ignore = ["E402", "E701", "E741", "F541", "F841"]
 line-length = 120
+
+[tool.ruff.per-file-ignores]
+# Legacy curriculum/quiz modules use `from .types import *` deliberately;
+# F403/F405 are informational for star-import re-export facades, not defects.
+"courses/**" = ["F403", "F405"]
+"mock_tests/**" = ["F403", "F405"]
+# Facade modules that re-export the public API on purpose.
+"courses/__init__.py" = ["F401"]
+"mock_tests/__init__.py" = ["F401"]

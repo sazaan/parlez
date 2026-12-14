@@ -405,7 +405,7 @@ a1_units = [
                 description='Make suggestions and respond to them.',
                 objectives=['Make suggestions with "on"', 'Accept or decline invitations', 'Know days of the week'],
                 vocabulary=[
-                    VocabItem(fr='On va...', en='We are going to...', category='suggestions'), VocabItem.fr='Tu veux... ?' if False else VocabItem(fr='Ça te dit ?', en='How about it?', category='suggestions'),
+                    VocabItem(fr='On va...', en='We are going to...', category='suggestions'), VocabItem(fr='Ça te dit ?', en='How about it?', category='suggestions'),
                     VocabItem(fr='D\'accord', en='OK / Agreed', category='responses'), VocabItem(fr='Avec plaisir', en='With pleasure', category='responses'),
                     VocabItem(fr='Désolé(e)', en='Sorry', category='responses'), VocabItem(fr='lundi', en='Monday', category='days'),
                     VocabItem(fr='mardi', en='Tuesday', category='days'), VocabItem(fr='mercredi', en='Wednesday', category='days'),
@@ -566,7 +566,7 @@ a1_units = [
                     VocabItem(fr='le métro', en='subway', category='transport'), VocabItem(fr='le bus', en='bus', category='transport'),
                     VocabItem(fr='le train', en='train', category='transport'), VocabItem(fr='le vélo', en='bicycle', category='transport'),
                     VocabItem(fr='la voiture', en='car', category='transport'), VocabItem(fr="l'avion", en='airplane', category='transport'),
-                    VocabItem(fr='le billet', en='ticket', category='tickets'), VocabItem.fr='un aller simple' if False else VocabItem(fr='un aller simple', en='one-way ticket', category='tickets'),
+                    VocabItem(fr='le billet', en='ticket', category='tickets'), VocabItem(fr='un aller simple', en='one-way ticket', category='tickets'),
                     VocabItem(fr='un aller-retour', en='round-trip ticket', category='tickets'),
                     VocabItem(fr='en métro', en='by subway', category='transport'), VocabItem(fr='à pied', en='on foot', category='transport'),
                     VocabItem(fr='en voiture', en='by car', category='transport'), VocabItem(fr='à vélo', en='by bicycle', category='transport'),
@@ -622,7 +622,6 @@ a1_units = [
                 ],
                 estimatedMinutes=30),
         ]),
-    ],
 ]
 
 a1_course = Course(

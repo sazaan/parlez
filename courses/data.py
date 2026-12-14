@@ -3,8 +3,6 @@ from .a1_course import a1_course
 from .a2_course import a2_course
 from .b1_course import b1_course
 from .b2_course import b2_course
-import json
-import os
 
 # ============================================================
 # C1 Course — Advanced French
