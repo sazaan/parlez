@@ -1,7 +1,19 @@
 """Informal placement and privacy-safe funnel measurement."""
 
+import time
+
 import main
 from courses.assessment import ITEMS, evaluate, public_items
+
+
+def _grant_paid(username):
+    """Speaking practice is an Allo Plus feature; grant it for pipeline tests."""
+    from db import User
+    with main.storage.Session() as session:
+        row = session.query(User).filter_by(username=username).first()
+        user_id = row.id if row else None
+    assert user_id
+    main.storage.set_entitlement(user_id, "plus_monthly", "active", time.time() + 86400, "khalti", "ref")
 
 
 def test_placement_items_hide_answers():
@@ -77,6 +89,7 @@ def test_chat_fact_memory_and_mid_turn_guidance(auth_client, monkeypatch):
 
 
 def test_speaking_attempts_are_saved_without_audio(auth_client):
+    _grant_paid("testuser")
     saved = auth_client.post("/api/speaking/attempts", json={
         "scenario": "Bonjour ! Comment t'appelles-tu ?",
         "transcript": "Je m'appelle Noah et je viens du Népal.",
@@ -90,6 +103,7 @@ def test_speaking_attempts_are_saved_without_audio(auth_client):
 
 
 def test_speaking_attempt_requires_transcript(auth_client):
+    _grant_paid("testuser")
     assert auth_client.post("/api/speaking/attempts", json={
         "scenario": "Bonjour", "transcript": "   ",
     }).status_code == 400

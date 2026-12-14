@@ -159,3 +159,62 @@ def test_reconcile_endpoint_returns_summary(admin_with_csrf, monkeypatch):
     r = client.post("/api/admin/payments/reconcile", headers={"X-CSRF-Token": csrf})
     assert r.status_code == 200
     assert r.json() == {"checked": 2, "settled": 1, "failed": 1}
+
+
+# --- Plan limits enforced in the API ---
+
+def _user_id(username):
+    from db import User
+    with main.storage.Session() as session:
+        row = session.query(User).filter_by(username=username).first()
+        return row.id if row else None
+
+
+def _grant_paid(username):
+    user_id = _user_id(username)
+    assert user_id
+    main.storage.set_entitlement(user_id, "plus_monthly", "active", time.time() + 86400, "khalti", "ref")
+    return user_id
+
+
+def test_free_user_ai_turn_cap_is_tight(monkeypatch):
+    """Free trial is bounded per user: FREE_DAILY_AI_TURNS, not the paid budget."""
+    monkeypatch.setenv("FREE_DAILY_AI_TURNS", "3")
+    user = {"id": "cap-user"}
+    for _ in range(3):
+        main.check_daily_llm_budget(user)
+    with pytest.raises(main.HTTPException) as exc:
+        main.check_daily_llm_budget(user)
+    assert exc.value.status_code == 429
+
+
+def test_paid_user_gets_full_daily_cap(auth_client, monkeypatch):
+    monkeypatch.setenv("FREE_DAILY_AI_TURNS", "3")
+    _grant_paid("testuser")
+    user = {"id": _user_id("testuser")}
+    for _ in range(10):
+        main.check_daily_llm_budget(user)  # well past the free cap, under the paid cap
+
+
+def test_speaking_attempts_require_paid_plan(auth_client):
+    r = auth_client.post("/api/speaking/attempts", json={
+        "scenario": "Bonjour !", "transcript": "Je m'appelle Ana.", "self_rating": 3,
+    })
+    assert r.status_code == 403
+    assert r.json()["detail"]["code"] == "upgrade_required"
+
+
+def test_speaking_attempts_allowed_for_paid_plan(auth_client):
+    _grant_paid("testuser")
+    r = auth_client.post("/api/speaking/attempts", json={
+        "scenario": "Bonjour !", "transcript": "Je m'appelle Ana.", "self_rating": 3,
+    })
+    assert r.status_code == 200
+
+
+def test_entitlements_endpoint_reports_paid_state(auth_client):
+    _grant_paid("testuser")
+    data = auth_client.get("/api/me/entitlements").json()
+    assert data["features"]["extended_speaking"] is True
+    assert data["plan"] == "plus_monthly"
+

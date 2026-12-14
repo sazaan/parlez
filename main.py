@@ -465,7 +465,9 @@ class SecurityHeadersMiddleware:
         "media-src 'self' blob:; "
         "base-uri 'self'; "
         "object-src 'none'; "
-        "form-action 'self'; "
+        # eSewa checkout is a form POST straight to the gateway; Khalti and
+        # Paddle navigate via location/redirect, which form-action ignores.
+        "form-action 'self' https://epay.esewa.com.np https://rc-epay.esewa.com.np; "
         "frame-ancestors 'none'"
     )
 
@@ -1093,7 +1095,36 @@ def require_owner(admin=Depends(require_admin)):
     return admin
 
 
-DAILY_LLM_BUDGET = 100  # per-user LLM request cap, keyed by UTC date
+DAILY_LLM_BUDGET = 100  # paid-plan per-user LLM request cap, keyed by UTC date
+
+
+def _free_daily_ai_turns() -> int:
+    """Free-trial daily AI turn cap (tighter than the paid budget)."""
+    try:
+        return max(1, int(os.getenv("FREE_DAILY_AI_TURNS", "15").strip() or 15))
+    except ValueError:
+        return 15
+
+
+def _daily_ai_turn_limit(user_id: str) -> int:
+    """Plan-aware daily cap: paid plans get DAILY_LLM_BUDGET, free gets the trial cap."""
+    entitlement = storage.get_entitlement(user_id)
+    if payments.has_entitlement(entitlement, "extended_speaking"):
+        return DAILY_LLM_BUDGET
+    return _free_daily_ai_turns()
+
+
+def require_paid_feature(feature: str):
+    """API-level plan gate. The UI may hide upsells, but this is what enforces them."""
+    def dependency(user=Depends(require_auth)):
+        entitlement = storage.get_entitlement(user["id"])
+        if not payments.has_entitlement(entitlement, feature):
+            raise HTTPException(
+                status_code=403,
+                detail={"code": "upgrade_required", "message": f"'{feature}' needs an Allo Plus plan."},
+            )
+        return user
+    return dependency
 CHAT_MAX_TOKENS = 4096  # reasoning models spend part of this budget on thinking
 
 
@@ -1107,10 +1138,12 @@ def check_daily_llm_budget(user):
     The authoritative counter lives in the typed `llm_usage` table so it is
     durable, concurrency-safe and consumed even when the provider call fails.
     The legacy `llm_daily` blob is kept in sync for older clients only.
-    Raises 429 when the cap is exceeded.
+    The cap is plan-aware: free trial users get FREE_DAILY_AI_TURNS/day, paid
+    plans get DAILY_LLM_BUDGET. Raises 429 when the cap is exceeded.
     """
     day = _utc_day()
-    used = storage.consume_llm_budget(user["id"], day, DAILY_LLM_BUDGET)
+    limit = _daily_ai_turn_limit(user["id"])
+    used = storage.consume_llm_budget(user["id"], day, limit)
     if used < 0:
         log_event(
             "ai.budget.rejected",
@@ -1118,11 +1151,11 @@ def check_daily_llm_budget(user):
             outcome="rejected",
             user_id=user["id"],
             day=day,
-            limit=DAILY_LLM_BUDGET,
+            limit=limit,
         )
         raise HTTPException(
             status_code=429,
-            detail=f"Daily AI tutor limit reached ({DAILY_LLM_BUDGET} requests/day). Resets at midnight UTC.",
+            detail=f"Daily AI tutor limit reached ({limit} requests/day). Resets at midnight UTC. Upgrade to Allo Plus for a higher allowance.",
         )
     llm_daily = user.setdefault('llm_daily', {'date': day, 'count': 0})
     llm_daily['date'] = day
@@ -2529,7 +2562,7 @@ async def admin_reconcile_payments(admin=Depends(require_admin)):
 
 
 @app.post("/api/speaking/attempts")
-async def save_speaking_attempt(data: dict, user=Depends(require_auth)):
+async def save_speaking_attempt(data: dict, user=Depends(require_paid_feature("extended_speaking"))):
     """Save a speaking transcript and self-rating. No audio is stored."""
     scenario = str(data.get("scenario") or "")
     transcript = str(data.get("transcript") or "")

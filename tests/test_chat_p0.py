@@ -156,7 +156,7 @@ def test_llm_budget_is_durable_and_utc_keyed():
 
 
 def test_llm_budget_rejects_over_limit(monkeypatch):
-    monkeypatch.setattr(main, "DAILY_LLM_BUDGET", 1)
+    monkeypatch.setenv("FREE_DAILY_AI_TURNS", "1")  # free user is capped by the trial allowance
     user = {"id": "limited-user"}
     main.check_daily_llm_budget(user)
     with pytest.raises(HTTPException) as exc:
