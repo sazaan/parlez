@@ -151,7 +151,16 @@ def test_run_sh_reports_credential_setup_failure_without_starting_app(tmp_path):
         process.kill()
         process.wait()
         os.close(master_fd)
-        pytest.fail("run.sh did not finish within 20 seconds")
+        fake_log = ""
+        try:
+            fake_log = (tmp_path / "docker.log").read_text(encoding="utf-8")
+        except OSError:
+            pass
+        pytest.fail(
+            "run.sh did not finish within 20 seconds\n"
+            f"fake docker log: {fake_log!r}\n"
+            f"output so far: {output.decode('utf-8', errors='replace')!r}"
+        )
     try:
         while True:
             ready, _, _ = select.select([master_fd], [], [], 0)
@@ -259,7 +268,16 @@ def test_run_sh_builds_then_runs_generator_to_populate_new_env(tmp_path):
         process.kill()
         process.wait()
         os.close(master_fd)
-        pytest.fail("run.sh did not finish within 20 seconds")
+        fake_log = ""
+        try:
+            fake_log = (tmp_path / "docker.log").read_text(encoding="utf-8")
+        except OSError:
+            pass
+        pytest.fail(
+            "run.sh did not finish within 20 seconds\n"
+            f"fake docker log: {fake_log!r}\n"
+            f"output so far: {output.decode('utf-8', errors='replace')!r}"
+        )
     try:
         while True:
             ready, _, _ = select.select([master_fd], [], [], 0)
