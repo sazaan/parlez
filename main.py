@@ -2403,6 +2403,17 @@ async def get_plans():
     }
 
 
+@app.get("/api/payments/providers")
+async def get_payment_providers():
+    """Which gateways this deployment can actually use — the checkout UI
+    renders only live options instead of buttons that always fail."""
+    return {
+        "providers": [
+            p for p in ("esewa", "khalti", "paddle") if payments.provider_configured(p)
+        ]
+    }
+
+
 @app.post("/api/payments/checkout")
 async def create_checkout(data: dict, user=Depends(require_auth)):
     plan_id = str(data.get("plan_id") or "")
@@ -2507,6 +2518,14 @@ async def get_experiment(key: str, user=Depends(require_auth)):
 @app.get("/api/admin/metrics/funnel", include_in_schema=False)
 async def admin_funnel(admin=Depends(require_admin)):
     return {"counts": storage.funnel_counts()}
+
+
+@app.post("/api/admin/payments/reconcile", include_in_schema=False)
+async def admin_reconcile_payments(admin=Depends(require_admin)):
+    """Re-check stale pending payments against the gateways (idempotent settlement)."""
+    summary = await payments.reconcile_pending_attempts(storage)
+    log_event("payment.reconcile", logging.INFO, admin=admin["username"], **summary)
+    return summary
 
 
 @app.post("/api/speaking/attempts")
@@ -4133,6 +4152,17 @@ async def text_to_speech(request: Request, req: TTSRequest, user=Depends(require
 
 # --- Clear ---
 
+def resolve_forwarded_allow_ips() -> str:
+    """Trusted-proxy peers allowed to set X-Forwarded-For (Phase 4).
+
+    Defaults to loopback only so a backend reachable without going through
+    the reverse proxy cannot have its rate-limit buckets poisoned by
+    spoofed forwarded headers. Deployments behind a known proxy set
+    FORWARDED_ALLOW_IPS to that proxy's address or container network.
+    """
+    return os.getenv("FORWARDED_ALLOW_IPS", "127.0.0.1,::1").strip() or "127.0.0.1,::1"
+
+
 @app.delete("/api/history")
 async def clear_history(user=Depends(require_auth)):
     user['conversations'] = {}
@@ -4153,14 +4183,17 @@ if __name__ == "__main__":
     # shared backend (e.g. Redis). See docker-compose.prod.yml for the
     # single-replica constraint.
     #
-    # Task 3.7: behind Caddy we must trust the proxy so slowapi's
+    # Task 3.7 / Phase 4: behind Caddy we must trust the proxy so slowapi's
     # key_func=get_remote_address sees the real client IP, not Caddy's
     # container IP (otherwise every user shares one rate-limit bucket).
-    # Caddy sets X-Forwarded-For by default; we honor it here.
+    # Trust is NOT a wildcard: only peers listed in FORWARDED_ALLOW_IPS
+    # may set X-Forwarded-For. Loopback is the safe default for direct
+    # local development; production deployments set the variable to the
+    # reverse-proxy's address or container network (e.g. 172.16.0.0/12).
     uvicorn.run(
         app,
         host="0.0.0.0",
         port=8000,
         proxy_headers=True,
-        forwarded_allow_ips="*",  # trust Caddy in front
+        forwarded_allow_ips=resolve_forwarded_allow_ips(),
     )

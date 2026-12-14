@@ -44,6 +44,16 @@ class User(Base):
     email = Column(String(254), nullable=True)
     password_hash = Column(Text, nullable=False)
     data = Column(JSON, nullable=False, default=dict)
+    # Normalized profile fields (Phase 1). `data` remains only for legacy/unknown keys.
+    name = Column(String(120), nullable=True)
+    level = Column(String(8), nullable=True)
+    created_at = Column(Float, nullable=True)
+    last_active = Column(String(16), nullable=True)
+    referral_code = Column(String(32), nullable=True, index=True)
+    referred_by = Column(String(32), nullable=True)
+    normalized = Column(Integer, nullable=False, default=0)
+    # Optimistic-concurrency version, bumped on profile/progress writes (Phase 1).
+    version = Column(Integer, nullable=False, default=1)
 
 
 # NULL permits pre-email accounts; a unique index also protects concurrent signup.
@@ -237,6 +247,78 @@ class ExperimentAssignment(Base):
     assigned_at = Column(Float, nullable=False)
 
 
+class Conversation(Base):
+    """Normalized conversation metadata; message rows live in chat_messages."""
+    __tablename__ = "conversations"
+    id = Column(String, primary_key=True)
+    user_id = Column(String, nullable=False, index=True)
+    title = Column(String(200), nullable=True)
+    created_at = Column(Float, nullable=False)
+    updated_at = Column(Float, nullable=False)
+
+
+class ChatMessage(Base):
+    """Append-only chat turn row; never rewritten by blob saves."""
+    __tablename__ = "chat_messages"
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    conv_id = Column(String, nullable=False, index=True)
+    user_id = Column(String, nullable=False, index=True)
+    role = Column(String(16), nullable=False)
+    content = Column(Text, nullable=False)
+    created_at = Column(Float, nullable=False)
+
+
+class UserFlashcard(Base):
+    """One SRS flashcard owned by a user, upserted by card id."""
+    __tablename__ = "user_flashcards"
+    card_id = Column(String, primary_key=True)
+    user_id = Column(String, nullable=False, index=True)
+    card = Column(JSON, nullable=False, default=dict)
+    updated_at = Column(Float, nullable=False)
+
+
+class ExerciseEvent(Base):
+    """One exercise-check history entry (append-only)."""
+    __tablename__ = "exercise_events"
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    user_id = Column(String, nullable=False, index=True)
+    entry = Column(JSON, nullable=False, default=dict)
+    created_at = Column(Float, nullable=False)
+
+
+class UserTestResult(Base):
+    """One practice-test result (append-only)."""
+    __tablename__ = "test_results"
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    user_id = Column(String, nullable=False, index=True)
+    result = Column(JSON, nullable=False, default=dict)
+    created_at = Column(Float, nullable=False)
+
+
+class LessonCompletion(Base):
+    """Idempotent per-lesson completion record."""
+    __tablename__ = "lesson_completions"
+    user_id = Column(String, primary_key=True)
+    lesson_id = Column(String, primary_key=True)
+    completed_at = Column(Float, nullable=False)
+
+
+class TokenUsage(Base):
+    """Token-based metering ledger for one user and UTC day.
+
+    `reserved` holds the in-flight reservation estimate; `settled` holds
+    actual provider-reported tokens. Budget check:
+    settled + reserved + new_estimate <= daily limit.
+    """
+    __tablename__ = "token_usage"
+    user_id = Column(String, primary_key=True)
+    day = Column(String, primary_key=True)
+    reserved = Column(Integer, nullable=False, default=0)
+    settled = Column(Integer, nullable=False, default=0)
+    requests = Column(Integer, nullable=False, default=0)
+    updated_at = Column(Float, nullable=False)
+
+
 class Storage:
     """Stateless SQLite-backed storage with the same interface as the old JSON Storage."""
 
@@ -251,6 +333,8 @@ class Storage:
         self._enable_wal()
         Base.metadata.create_all(self.engine)
         self._migrate_user_email()
+        from migrations import run_migrations
+        run_migrations(self.engine)
         self.Session = sessionmaker(bind=self.engine)
 
     def _migrate_user_email(self):
@@ -602,6 +686,35 @@ class Storage:
                 row.status = "paid"
                 row.updated_at = time.time()
                 return True
+
+    def mark_attempt_failed(self, attempt_id):
+        """Atomic transition pending -> failed. Returns False if already settled."""
+        with self.Session() as session:
+            with session.begin():
+                row = session.query(PaymentAttempt).filter_by(id=attempt_id).first()
+                if not row or row.status != "pending":
+                    return False
+                row.status = "failed"
+                row.updated_at = time.time()
+                return True
+
+    def list_payment_attempts(self, status=None, older_than=None):
+        """Attempts in a given status, optionally only those created before older_than."""
+        with self.Session() as session:
+            query = session.query(PaymentAttempt)
+            if status is not None:
+                query = query.filter_by(status=status)
+            if older_than is not None:
+                query = query.filter(PaymentAttempt.created_at < older_than)
+            return [
+                {
+                    "id": row.id, "user_id": row.user_id, "plan_id": row.plan_id,
+                    "provider": row.provider, "amount_npr": row.amount_npr,
+                    "status": row.status, "provider_ref": row.provider_ref,
+                    "checkout_url": row.checkout_url, "created_at": row.created_at,
+                }
+                for row in query.order_by(PaymentAttempt.created_at.asc()).all()
+            ]
 
     def claim_payment_event(self, event_id, provider, event_type, payload):
         with self.Session() as session:

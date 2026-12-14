@@ -45,6 +45,10 @@ class PaymentVerificationFailed(RuntimeError):
     pass
 
 
+class PaymentIndeterminate(RuntimeError):
+    """The provider could not confirm or deny the payment (transient) — retry later."""
+
+
 @dataclass
 class Verification:
     status: str  # paid | pending | failed
@@ -215,6 +219,50 @@ async def _khalti_verify(client, attempt, params):
     return Verification("paid", data.get("transaction_id", pidx), attempt["amount_npr"])
 
 
+def _validate_esewa_status(status, attempt, product_code, transaction_uuid):
+    """Cross-check the independent status API against the expected payment.
+
+    Definitive disagreement raises PaymentVerificationFailed; transient or
+    malformed responses raise PaymentIndeterminate so reconciliation can retry.
+    """
+    if not isinstance(status, dict):
+        raise PaymentIndeterminate("eSewa status check returned an unexpected body")
+    if str(status.get("status", "")).upper() != "COMPLETE":
+        raise PaymentVerificationFailed("eSewa status check did not confirm completion")
+    if status.get("product_code") != product_code:
+        raise PaymentVerificationFailed("eSewa status check product code mismatch")
+    if status.get("transaction_uuid") != transaction_uuid:
+        raise PaymentVerificationFailed("eSewa status check transaction mismatch")
+    try:
+        status_amount = float(status.get("total_amount", 0))
+    except (TypeError, ValueError) as exc:
+        raise PaymentIndeterminate("eSewa status check amount not numeric") from exc
+    if abs(status_amount - attempt["amount_npr"]) > 0.01:
+        raise PaymentVerificationFailed("eSewa status check amount mismatch")
+
+
+async def _esewa_status_check(client, attempt):
+    """Query eSewa's status API directly (no callback blob needed) — reconciliation path."""
+    status_url = _env(
+        "ESEWA_STATUS_URL",
+        "https://rc-epay.esewa.com.np/api/epay/transaction/status/",
+    ).rstrip("/")
+    product_code = _env("ESEWA_PRODUCT_CODE", "EPAYTEST")
+    total_amount = f"{attempt['amount_npr']:.2f}"
+    response = await client.get(status_url, params={
+        "product_code": product_code, "total_amount": total_amount,
+        "transaction_uuid": attempt["id"],
+    })
+    if response.status_code != 200:
+        raise PaymentIndeterminate(f"eSewa status check returned {response.status_code}")
+    try:
+        status = response.json()
+    except ValueError as exc:
+        raise PaymentIndeterminate("eSewa status check returned invalid JSON") from exc
+    _validate_esewa_status(status, attempt, product_code, attempt["id"])
+    return Verification("paid", status.get("ref_id", attempt["id"]), attempt["amount_npr"])
+
+
 async def _esewa_verify(client, attempt, params):
     raw = params.get("data")
     if not raw:
@@ -244,20 +292,7 @@ async def _esewa_verify(client, attempt, params):
         status = response.json()
     except ValueError as exc:
         raise PaymentVerificationFailed("eSewa status check returned invalid JSON") from exc
-    if not isinstance(status, dict):
-        raise PaymentVerificationFailed("eSewa status check returned an unexpected body")
-    if str(status.get("status", "")).upper() != "COMPLETE":
-        raise PaymentVerificationFailed("eSewa status check did not confirm completion")
-    if status.get("product_code") != data["product_code"]:
-        raise PaymentVerificationFailed("eSewa status check product code mismatch")
-    if status.get("transaction_uuid") != data["transaction_uuid"]:
-        raise PaymentVerificationFailed("eSewa status check transaction mismatch")
-    try:
-        status_amount = float(status.get("total_amount", 0))
-    except (TypeError, ValueError) as exc:
-        raise PaymentVerificationFailed("eSewa status check amount not numeric") from exc
-    if abs(status_amount - attempt["amount_npr"]) > 0.01:
-        raise PaymentVerificationFailed("eSewa status check amount mismatch")
+    _validate_esewa_status(status, attempt, data["product_code"], data["transaction_uuid"])
     return Verification("paid", data.get("transaction_code", attempt["id"]), attempt["amount_npr"])
 
 
@@ -289,3 +324,75 @@ def has_entitlement(entitlement: dict, feature: str) -> bool:
     if until is not None and until < time.time():
         return False
     return True
+
+
+async def check_attempt(provider: str, attempt: dict, *, client=None) -> Verification:
+    """Authoritative provider-side status check that needs no callback blob.
+
+    Used by reconciliation: it asks the gateway what happened to a pending
+    payment instead of trusting the (possibly never-arriving) browser callback.
+    """
+    owns_client = client is None
+    client = client or httpx.AsyncClient(timeout=20.0)
+    try:
+        if provider == "khalti":
+            return await _khalti_recheck(client, attempt)
+        if provider == "esewa":
+            return await _esewa_status_check(client, attempt)
+        raise ValueError(f"Unsupported provider: {provider}")
+    finally:
+        if owns_client:
+            await client.aclose()
+
+
+async def _khalti_recheck(client, attempt):
+    pidx = str(attempt.get("provider_ref") or "")
+    if not pidx:
+        raise PaymentVerificationFailed("Missing pidx")
+    base = _env("KHALTI_BASE_URL", "https://dev.khalti.com/api/v2/").rstrip("/")
+    response = await client.get(
+        f"{base}/epayment/lookup/",
+        headers={"Authorization": f"Key {_env('KHALTI_SECRET_KEY')}"},
+        params={"pidx": pidx},
+    )
+    if response.status_code != 200:
+        raise PaymentIndeterminate(f"Khalti lookup returned {response.status_code}")
+    data = response.json()
+    status = str(data.get("status", ""))
+    if status == "Completed":
+        if int(data.get("total_amount", 0)) != attempt["amount_npr"] * 100:
+            raise PaymentVerificationFailed("Khalti amount mismatch on recheck")
+        return Verification("paid", data.get("transaction_id", pidx), attempt["amount_npr"])
+    if status in {"Expired", "Error"}:
+        raise PaymentVerificationFailed(f"Khalti payment {status.lower()} on recheck")
+    # Not Found, Pending, user's browser still in the flow — nothing definitive.
+    raise PaymentIndeterminate(f"Khalti status {status or 'unknown'} on recheck")
+
+
+async def reconcile_pending_attempts(storage, *, max_age_s: float = 900, client=None) -> dict:
+    """Re-check stale pending attempts against the gateways and settle or fail them.
+
+    Settles through the same idempotent grant path as live callbacks. Attempts the
+    gateways cannot confirm (transient errors, still pending) stay pending for the
+    next pass; only definitive negatives are marked failed.
+    """
+    stale = storage.list_payment_attempts(status="pending", older_than=time.time() - max_age_s)
+    summary = {"checked": len(stale), "settled": 0, "failed": 0}
+    owns_client = client is None
+    client = client or httpx.AsyncClient(timeout=20.0)
+    try:
+        for attempt in stale:
+            try:
+                verification = await check_attempt(attempt["provider"], attempt, client=client)
+            except PaymentVerificationFailed:
+                if storage.mark_attempt_failed(attempt["id"]):
+                    summary["failed"] += 1
+                continue
+            except (PaymentIndeterminate, httpx.HTTPError):
+                continue
+            if verification.status == "paid" and grant_from_attempt(storage, attempt, verification)["settled"]:
+                summary["settled"] += 1
+    finally:
+        if owns_client:
+            await client.aclose()
+    return summary
