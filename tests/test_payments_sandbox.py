@@ -95,14 +95,14 @@ def test_khalti_sandbox_verify_checks_status_and_amount(sandbox_env):
 
 
 def test_esewa_sandbox_initiate_signs_required_fields(sandbox_env):
-    result = asyncio.run(payments.initiate("esewa", "pay_abc", "plus_yearly"))
+    result = asyncio.run(payments.initiate("esewa", "pay_abc", "plus_3mo"))
 
     assert result["provider"] == "esewa"
     assert result["method"] == "form_post"
     fields = result["fields"]
     assert fields["product_code"] == "EPAYTEST"
     assert fields["transaction_uuid"] == "pay_abc"
-    assert fields["total_amount"] == f"{payments.PLANS['plus_yearly']['price_npr']:.2f}"
+    assert fields["total_amount"] == f"{payments.PLANS['plus_3mo']['price_npr']:.2f}"
     expected = payments._esewa_signature(fields["total_amount"], "pay_abc", "EPAYTEST")
     assert fields["signature"] == expected
     assert result["checkout_url"].startswith("https://rc-epay.esewa.com.np")

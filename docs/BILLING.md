@@ -16,17 +16,18 @@
   dependency; plan-aware daily AI cap in `check_daily_llm_budget`). The UI may
   hide or show upsells, but hiding is never the enforcement.
 
-## Plans and pricing (PLACEHOLDER — awaiting Sajjan's sign-off)
+## Plans and pricing (signed off by Sajjan, 2026-12-14)
 
 | Plan | Price | Duration | Notes |
 |------|-------|----------|-------|
 | Free trial | NPR 0 | — | Core lessons, AI tutor, flashcards, exam-style practice. **Capped at `FREE_DAILY_AI_TURNS` (default 15) AI tutor turns per user per UTC day.** |
 | Allo Plus (monthly) | NPR 499 | 30 days | Higher AI allowance (`DAILY_LLM_BUDGET`, default 100/day), extended speaking practice. |
-| Allo Plus (yearly) | NPR 3,999 | 365 days | Same as monthly, ~33% cheaper. |
+| Allo Plus (3 months) | NPR 1,299 | 90 days | Same as monthly; ≈ NPR 433/mo, ~13% off. No annual plan. |
 
-Prices are NPR, matching how eSewa and Khalti settle. Sign-off status and any
-change history live on the Paperclip task; `payments.py` is the single source of
-truth for prices in code.
+Prices are NPR, matching how eSewa and Khalti settle. Monthly subscription only —
+no auto-renewal; subscriptions run to expiry with renewal prompts. Change history
+lives on the Paperclip task; `payments.py` is the single source of truth for
+prices in code.
 
 ## Payment flows
 

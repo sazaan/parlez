@@ -4,8 +4,8 @@ Amounts are resolved server-side from PLANS; the browser never supplies a
 price. Every provider requires an authoritative server-side status check after
 the redirect. No gateway secret is ever sent to the client.
 
-Prices below are PLACEHOLDERS for design/development only and must be confirmed
-and disclosed to users before charging anyone.
+Pricing below was signed off by Sajjan (2026-12-14): monthly subscription only,
+no annual plan. Disclose prices clearly at checkout before charging anyone.
 """
 
 from __future__ import annotations
@@ -30,9 +30,9 @@ PLANS = {
         "name": "Allo Plus (monthly)", "price_npr": 499, "duration_days": 30,
         "features": ["More speaking practice", "Higher AI allowance", "Supports the platform"],
     },
-    "plus_yearly": {
-        "name": "Allo Plus (yearly)", "price_npr": 3999, "duration_days": 365,
-        "features": ["Everything in monthly", "Better value", "Supports the platform"],
+    "plus_3mo": {
+        "name": "Allo Plus (3 months)", "price_npr": 1299, "duration_days": 90,
+        "features": ["Everything in monthly", "3 months for NPR 1,299 (≈ NPR 433/mo)", "Supports the platform"],
     },
 }
 
@@ -71,14 +71,14 @@ def provider_configured(provider: str) -> bool:
         return bool(_env("ESEWA_SECRET_KEY") and _env("ESEWA_PRODUCT_CODE"))
     if provider == "paddle":
         return bool(_env("PADDLE_API_KEY") and (
-            _env("PADDLE_PRICE_MONTHLY") or _env("PADDLE_PRICE_YEARLY")
+            _env("PADDLE_PRICE_MONTHLY") or _env("PADDLE_PRICE_3MO")
         ))
     return False
 
 
 _PADDLE_PRICE_ENVS = {
     "plus_monthly": "PADDLE_PRICE_MONTHLY",
-    "plus_yearly": "PADDLE_PRICE_YEARLY",
+    "plus_3mo": "PADDLE_PRICE_3MO",
 }
 
 

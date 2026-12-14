@@ -134,18 +134,22 @@
   }
 
   function planCopy(p) {
-    if (p.duration_days >= 360) {
-      const monthly = Math.round(p.price_npr / 12);
-      return { per: ' / year', equiv: '≈ ' + fmtNpr(monthly) + ' a month — ' + humanSaving(p) };
+    if (!p.duration_days || p.duration_days <= 30) {
+      return { per: ' / month', equiv: '' };
     }
-    return { per: ' / month', equiv: '' };
+    const months = Math.round(p.duration_days / 30);
+    const monthly = Math.round(p.price_npr / months);
+    return {
+      per: ' / ' + months + ' months',
+      equiv: '≈ ' + fmtNpr(monthly) + ' a month — ' + humanSaving(p, months),
+    };
   }
-  function humanSaving(p) {
+  function humanSaving(p, months) {
     const monthlyPlan = fallbackPlans().find(q => q.duration_days === 30);
-    if (!monthlyPlan) return 'our best price';
-    const save = monthlyPlan.price_npr * 12 - p.price_npr;
+    if (!monthlyPlan || !months) return 'our best price';
+    const save = monthlyPlan.price_npr * months - p.price_npr;
     if (save <= 0) return 'our best price';
-    return 'saves ' + fmtNpr(save) + ' a year';
+    return 'saves ' + fmtNpr(save);
   }
 
   function featureList(p) {
@@ -204,7 +208,7 @@
     const grid = $('planCards');
     const paid = plans.filter(p => p.price_npr > 0).sort((a, b) => a.price_npr - b.price_npr);
     const free = plans.find(p => p.price_npr === 0);
-    const yearly = paid.find(p => p.duration_days >= 360);
+    const featured = paid.find(p => p.duration_days > 30);
     const signedIn = !!entitlement;
     const currentPlan = entitlement ? entitlement.plan : null;
     const note = providerNote(providers);
@@ -228,11 +232,11 @@
         (!entitlement.valid_until || entitlement.valid_until * 1000 > Date.now());
       const isCurrent = currentPlan === p.id && active;
       const buttons = methodButtons(p, providers);
-      return '<article class="plan' + (p === yearly ? ' featured' : '') + (isCurrent ? ' current' : '') + '">' +
-        (p === yearly ? '<span class="badge">Best value</span>' : '') +
+      return '<article class="plan' + (p === featured ? ' featured' : '') + (isCurrent ? ' current' : '') + '">' +
+        (p === featured ? '<span class="badge">Best value</span>' : '') +
         (isCurrent ? '<span class="flag">Your current plan</span>' : '') +
         '<h2>' + esc(p.name) + '</h2>' +
-        '<p class="desc">' + esc(p.duration_days >= 360 ? 'One payment, a full year of Plus.' : 'Full Plus, month to month.') + '</p>' +
+        '<p class="desc">' + esc(p.duration_days > 30 ? 'One payment, ' + Math.round(p.duration_days / 30) + ' months of Plus.' : 'Full Plus, month to month.') + '</p>' +
         '<div class="price"><span class="amount">' + esc(fmtNpr(p.price_npr)) + '</span><span class="per">' + esc(copy.per) + '</span>' +
         (copy.equiv ? '<span class="equiv">' + esc(copy.equiv) + '</span>' : '') + '</div>' +
         featureList(p) +

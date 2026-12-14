@@ -2512,7 +2512,7 @@ async def get_plans():
         "plans": [
             {"id": key, **value} for key, value in payments.PLANS.items()
         ],
-        "notice": "Prices are placeholders until confirmed and disclosed before launch.",
+        "notice": "Prices confirmed for launch (Sajjan, 2026-12-14): NPR 499/month · NPR 1,299 for 3 months.",
     }
 
 

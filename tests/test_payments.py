@@ -12,8 +12,8 @@ def test_plans_endpoint(client):
     r = client.get("/api/plans")
     assert r.status_code == 200
     ids = [plan["id"] for plan in r.json()["plans"]]
-    assert ids == ["free", "plus_monthly", "plus_yearly"]
-    assert "placeholders" in r.json()["notice"]
+    assert ids == ["free", "plus_monthly", "plus_3mo"]
+    assert "confirmed" in r.json()["notice"]
 
 
 def test_checkout_fails_closed_without_gateway_keys(auth_client, monkeypatch):
@@ -37,7 +37,7 @@ def test_paid_entitlement_expires():
     expired = storage.get_entitlement("paid-user")
     assert payments.has_entitlement(expired, "extended_speaking") is False
 
-    storage.set_entitlement("paid-user", "plus_yearly", "active", time.time() + 3600, "khalti", "ref")
+    storage.set_entitlement("paid-user", "plus_3mo", "active", time.time() + 3600, "khalti", "ref")
     active = storage.get_entitlement("paid-user")
     assert payments.has_entitlement(active, "extended_speaking") is True
 
@@ -92,14 +92,14 @@ def test_renewal_extends_from_current_expiry():
     five_days_ahead = time.time() + 5 * 86400
     storage.set_entitlement("renew-user", "plus_monthly", "active", five_days_ahead, "khalti", "old-ref")
     attempt_id = payments.new_attempt_id()
-    storage.create_payment_attempt(attempt_id, "renew-user", "plus_yearly", "khalti", 3999)
+    storage.create_payment_attempt(attempt_id, "renew-user", "plus_3mo", "khalti", 1299)
     storage.set_attempt_provider_ref(attempt_id, "pidx-renew")
     attempt = storage.get_payment_attempt(attempt_id)
 
-    result = payments.grant_from_attempt(storage, attempt, payments.Verification("paid", "txn-renew", 3999))
+    result = payments.grant_from_attempt(storage, attempt, payments.Verification("paid", "txn-renew", 1299))
     assert result["settled"] is True
-    # ~365 days on top of the ~5 remaining days, with generous tolerance
-    expected = time.time() + (5 + 365) * 86400
+    # ~90 days on top of the ~5 remaining days, with generous tolerance
+    expected = time.time() + (5 + 90) * 86400
     assert abs(result["valid_until"] - expected) < 3 * 86400
 
 
