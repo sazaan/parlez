@@ -88,6 +88,86 @@ def test_write_admin_values_rejects_partial_or_unknown_value_sets(tmp_path):
         write_admin_values(env_file, {"ADMIN_USERNAME": "allo-admin"})
 
 
+def _run_script_under_pty(script, cwd, env, *, fail_context=None, deadline_s=20.0, eof_grace_s=2.0):
+    """Run a bash script under a pty and return (returncode, output_text).
+
+    Fail with diagnostics if the script neither exits nor reaches pty EOF
+    within ``deadline_s``.
+
+    Why the grace poll: bash closes its pty fds during kernel exit teardown
+    *before* it becomes a zombie, so the master side reports EOF/EIO while
+    ``waitpid()`` (what ``Popen.poll()`` calls) can still transiently report
+    "no exit yet". Under CPU contention that window stretches to ~100ms,
+    which made these tests fail with "run.sh did not finish within 20
+    seconds" even though run.sh had already printed all of its output and
+    reached ``exit``. After pty EOF, keep polling for the real exit for
+    ``eof_grace_s`` before declaring a hang, instead of trusting a single
+    stale ``poll()`` result. A genuinely hung script (no EOF within
+    ``deadline_s``) is still killed after the normal 20s deadline.
+    """
+    master_fd, slave_fd = pty.openpty()
+    process = subprocess.Popen(
+        ["bash", str(script)],
+        cwd=cwd,
+        stdin=slave_fd,
+        stdout=slave_fd,
+        stderr=slave_fd,
+        env=env,
+        close_fds=True,
+    )
+    os.close(slave_fd)
+    output = bytearray()
+    eof_seen = False
+    deadline = time.monotonic() + deadline_s
+    while process.poll() is None and time.monotonic() < deadline:
+        ready, _, _ = select.select([master_fd], [], [], 0.2)
+        if not ready:
+            continue
+        try:
+            chunk = os.read(master_fd, 4096)
+        except OSError:
+            # Every slave fd is closed: the script and its children finished
+            # their work and bash is exiting. waitpid() may still miss the
+            # exit for a short window, so stop reading and grace-poll below.
+            eof_seen = True
+            break
+        if chunk:
+            output.extend(chunk)
+    if eof_seen and process.poll() is None:
+        grace_deadline = time.monotonic() + eof_grace_s
+        while process.poll() is None and time.monotonic() < grace_deadline:
+            time.sleep(0.02)
+    hung = process.poll() is None
+    if hung:
+        process.kill()
+        process.wait()
+    while True:
+        ready, _, _ = select.select([master_fd], [], [], 0)
+        if not ready:
+            break
+        try:
+            chunk = os.read(master_fd, 4096)
+            if not chunk:
+                break
+            output.extend(chunk)
+        except OSError:
+            break
+    os.close(master_fd)
+    if hung:
+        fake_log = ""
+        if fail_context is not None:
+            try:
+                fake_log = Path(fail_context).read_text(encoding="utf-8")
+            except OSError:
+                pass
+        pytest.fail(
+            f"{Path(script).name} did not finish within {int(deadline_s)} seconds\n"
+            f"fake docker log: {fake_log!r}\n"
+            f"output so far: {output.decode('utf-8', errors='replace')!r}"
+        )
+    return process.returncode, output.decode("utf-8", errors="replace")
+
+
 def test_run_sh_reports_credential_setup_failure_without_starting_app(tmp_path):
     repo = tmp_path / "repo"
     repo.mkdir()
@@ -124,56 +204,16 @@ def test_run_sh_reports_credential_setup_failure_without_starting_app(tmp_path):
     )
     fake_docker.chmod(0o755)
 
-    master_fd, slave_fd = pty.openpty()
     env = os.environ.copy()
     env["PATH"] = f"{fake_bin}:{env['PATH']}"
     env["FAKE_DOCKER_LOG"] = str(tmp_path / "docker.log")
-    process = subprocess.Popen(
-        ["bash", str(repo / "run.sh")],
-        cwd=repo,
-        stdin=slave_fd,
-        stdout=slave_fd,
-        stderr=slave_fd,
-        env=env,
-        close_fds=True,
-    )
-    os.close(slave_fd)
-    output = bytearray()
-    deadline = time.monotonic() + 20
-    while process.poll() is None and time.monotonic() < deadline:
-        ready, _, _ = select.select([master_fd], [], [], 0.2)
-        if ready:
-            try:
-                output.extend(os.read(master_fd, 4096))
-            except OSError:
-                break
-    if process.poll() is None:
-        process.kill()
-        process.wait()
-        os.close(master_fd)
-        fake_log = ""
-        try:
-            fake_log = (tmp_path / "docker.log").read_text(encoding="utf-8")
-        except OSError:
-            pass
-        pytest.fail(
-            "run.sh did not finish within 20 seconds\n"
-            f"fake docker log: {fake_log!r}\n"
-            f"output so far: {output.decode('utf-8', errors='replace')!r}"
-        )
-    try:
-        while True:
-            ready, _, _ = select.select([master_fd], [], [], 0)
-            if not ready:
-                break
-            output.extend(os.read(master_fd, 4096))
-    except OSError:
-        pass
-    finally:
-        os.close(master_fd)
 
-    text = output.decode("utf-8", errors="replace")
-    assert process.returncode != 0
+    returncode, output = _run_script_under_pty(
+        repo / "run.sh", repo, env, fail_context=tmp_path / "docker.log"
+    )
+
+    text = output
+    assert returncode != 0
     assert "Admin credential setup did not complete" in text
     assert "Allo was not started" in text
     log = (tmp_path / "docker.log").read_text(encoding="utf-8").splitlines()
@@ -241,55 +281,15 @@ def test_run_sh_builds_then_runs_generator_to_populate_new_env(tmp_path):
     )
     fake_docker.chmod(0o755)
 
-    master_fd, slave_fd = pty.openpty()
     env = os.environ.copy()
     env["PATH"] = f"{fake_bin}:{env['PATH']}"
     env["FAKE_DOCKER_LOG"] = str(tmp_path / "docker.log")
-    process = subprocess.Popen(
-        ["bash", str(repo / "run.sh")],
-        cwd=repo,
-        stdin=slave_fd,
-        stdout=slave_fd,
-        stderr=slave_fd,
-        env=env,
-        close_fds=True,
-    )
-    os.close(slave_fd)
-    output = bytearray()
-    deadline = time.monotonic() + 20
-    while process.poll() is None and time.monotonic() < deadline:
-        ready, _, _ = select.select([master_fd], [], [], 0.2)
-        if ready:
-            try:
-                output.extend(os.read(master_fd, 4096))
-            except OSError:
-                break
-    if process.poll() is None:
-        process.kill()
-        process.wait()
-        os.close(master_fd)
-        fake_log = ""
-        try:
-            fake_log = (tmp_path / "docker.log").read_text(encoding="utf-8")
-        except OSError:
-            pass
-        pytest.fail(
-            "run.sh did not finish within 20 seconds\n"
-            f"fake docker log: {fake_log!r}\n"
-            f"output so far: {output.decode('utf-8', errors='replace')!r}"
-        )
-    try:
-        while True:
-            ready, _, _ = select.select([master_fd], [], [], 0)
-            if not ready:
-                break
-            output.extend(os.read(master_fd, 4096))
-    except OSError:
-        pass
-    finally:
-        os.close(master_fd)
 
-    assert process.returncode == 0, output.decode("utf-8", errors="replace")
+    returncode, output = _run_script_under_pty(
+        repo / "run.sh", repo, env, fail_context=tmp_path / "docker.log"
+    )
+
+    assert returncode == 0, output
     log = (tmp_path / "docker.log").read_text(encoding="utf-8").splitlines()
     assert log[0] == "build chatbot"
     assert log[1].startswith("run --rm --no-deps --user ")
@@ -299,3 +299,38 @@ def test_run_sh_builds_then_runs_generator_to_populate_new_env(tmp_path):
     assert env_values["ADMIN_USERNAME"] == "allo-admin"
     assert env_values["ADMIN_PASSWORD_HASH"] == "$2b$12$generated-hash"
     assert stat.S_IMODE((repo / ".env").stat().st_mode) == 0o600
+
+
+def test_pty_runner_grace_polls_for_exit_after_pty_eof(tmp_path):
+    """The pty runner must not declare a hang from a single stale poll().
+
+    Regression for the intermittent "run.sh did not finish within 20 seconds"
+    failures under full-suite load: bash closes its pty fds during kernel exit
+    teardown before it becomes a zombie, so the master side reports EOF/EIO
+    while ``Popen.poll()`` can still transiently report "no exit yet". The old
+    harness broke on EIO, called ``poll()`` once, saw ``None``, and killed a
+    run.sh that had already printed all of its output. This test stretches
+    that EOF-to-exit window deterministically: the script closes stdio,
+    lingers, and only then exits.
+    """
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    script = repo / "slow-teardown.sh"
+    script.write_text(
+        textwrap.dedent(
+            """\
+            #!/usr/bin/env bash
+            set -euo pipefail
+            echo "work complete"
+            exec 0<&- 1>&- 2>&-
+            sleep 0.4
+            exit 0
+            """
+        ),
+        encoding="utf-8",
+    )
+
+    returncode, output = _run_script_under_pty(script, repo, os.environ.copy())
+
+    assert returncode == 0, output
+    assert "work complete" in output
