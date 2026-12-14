@@ -67,14 +67,15 @@
     <li>Account data: username, email (optional), hashed password, chosen level.</li>
     <li>Learning data: conversations, exercise results, flashcards, progress and exam practice history.</li>
     <li>Technical data: IP address, request metadata and structured logs used for security and reliability.</li>
-    <li>Voice input, if you use speaking practice: audio processed for transcription and not stored by default.</li>
+    <li>Voice input, if you use speaking practice: audio processed by your browser's speech-recognition service and not stored by default.</li>
+    <li>Voice output ("Listen") uses your browser's built-in speech synthesis. On some browsers the text may be processed by the browser vendor's online speech service. Allo's servers do not send speech data to any speech provider.</li>
   </ul>
   <h3>2.2 Why</h3>
   <p>To provide and improve the service, protect accounts, measure reliability, and — only with your choice — send service messages. We do not sell personal data.</p>
   <h3>2.3 Processors</h3>
-  <p>We use hosting, an AI provider for tutor responses, and (if payments are enabled) payment providers to process transactions. Each receives only the data needed for its role. Browser speech recognition may send audio to your browser vendor; an alternative typed input is always available.</p>
+  <p>We use hosting, an AI provider for tutor responses, and (if payments are enabled) payment providers to process transactions. Each receives only the data needed for its role. Browser speech features may involve your browser vendor; an alternative typed input is always available. Details of every vendor that receives learner data are documented in our engineering privacy posture (docs/PRIVACY.md).</p>
   <h3>2.4 Retention and your rights</h3>
-  <p>We keep data while your account is active and delete it on request, subject to legal retention duties. You may request access, correction, export or deletion by contacting the operator. Where data-protection law applies, you may complain to your local regulator.</p>
+  <p>You can delete your own account — together with your conversations, learning history, flashcards, practice records and payment records — directly from the app, after re-entering your password. You can change your password at any time; this signs out all your other sessions. Beyond these self-service actions, you may request access, correction, export or deletion by contacting the operator. We keep data while your account is active and delete it on request, subject to legal retention duties; note that previously taken backup copies are retained for disaster recovery and age out on a rolling window. Where data-protection law applies, you may complain to your local regulator.</p>
   <h3>2.5 Security</h3>
   <p>Passwords are hashed; sessions use HTTP-only cookies; traffic should use HTTPS. No system is perfectly secure — please use a unique password.</p>
 </section>
