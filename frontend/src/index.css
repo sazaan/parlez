@@ -312,8 +312,15 @@ section.hero { background: var(--wine-deep); color: #fff; }
 }
 
 @media (max-width: 767px) {
-  .hero-pip-stage { right: 4vw; top: 21%; transform: none; }
-  .hero-pip-img { height: clamp(160px, min(26vh, 44vw), 230px); }
+  /* Mobile: Pip joins the layout flow directly above the copy, so hero and
+     mascot compose as one bottom-anchored scene with no dead gap. position:
+     relative keeps him in flow while still anchoring his bubble and shadow. */
+  .hero-pip-stage {
+    position: relative; right: auto; top: auto; transform: none;
+    align-self: flex-end; width: fit-content;
+    margin: 4px 4vw 2px 0;
+  }
+  .hero-pip-img { height: clamp(140px, min(24vh, 42vw), 220px); }
   .hero-bubble { padding: 6px 14px; }
   .hero-bubble-text { font-size: 16px; line-height: 20px; }
   .scroll-cue { display: none; }
