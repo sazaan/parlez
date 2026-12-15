@@ -1,0 +1,30 @@
+# Allo Prometheus scrape configuration.
+#
+# Scrapes the token-protected /metrics endpoint on the app container over the
+# internal "allo" Docker network (see docker-compose.monitoring.yml). Set
+# METRICS_TOKEN on the Prometheus container to the same strong (>=32 char)
+# token configured on the app; it is sent as a Bearer header.
+#
+# Alert rules are loaded from prometheus-alerts.yml in this directory.
+#
+# ${METRICS_TOKEN} is expanded by Prometheus itself via the env-var-config
+# feature (enabled by the flag in docker-compose.monitoring.yml).
+global:
+  scrape_interval: 30s
+  evaluation_interval: 30s
+
+scrape_configs:
+  - job_name: allo
+    metrics_path: /metrics
+    scheme: http
+    authorization:
+      type: Bearer
+      credentials: ${METRICS_TOKEN}
+    static_configs:
+      - targets: ["chatbot:8000"]
+        labels:
+          service: allo
+          deployment: parlez.vyorix.qzz.io
+
+rule_files:
+  - /etc/prometheus/prometheus-alerts.yml

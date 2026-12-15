@@ -1,0 +1,56 @@
+# Monitoring overlay for docker-compose.prod.yml.
+#
+#   METRICS_ENABLED=true METRICS_TOKEN=<32+ chars> \
+#     docker compose -f docker-compose.prod.yml -f monitoring/docker-compose.monitoring.yml up -d prometheus alertmanager
+#
+# Before the first start, edit monitoring/alertmanager.yml and replace
+# WEBHOOK-URL-PLACEHOLDER with your notification endpoint.
+# Adds a Prometheus instance that scrapes the app's token-protected /metrics
+# endpoint over the internal "allo" network, loads the alert rules in
+# prometheus-alerts.yml, and forwards firing alerts to Alertmanager.
+# Alertmanager delivers notifications to the endpoint configured in
+# monitoring/alertmanager.yml (edit WEBHOOK-URL-PLACEHOLDER there once).
+# Prometheus data lives in the prometheus_data volume; the UI is NOT
+# published to the internet by default (no ports) — query it from the host
+# via `docker compose exec`, or add a Caddy route with authentication if you
+# need browser access.
+services:
+  prometheus:
+    image: prom/prometheus:v2.54.1
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./monitoring/prometheus-alerts.yml:/etc/prometheus/prometheus-alerts.yml:ro
+      - prometheus_data:/prometheus
+    environment:
+      # prometheus.yml interpolates this into the Bearer credentials.
+      - METRICS_TOKEN=${METRICS_TOKEN:?set METRICS_TOKEN to the same value as the app}
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --enable-feature=env-var-config
+      - --storage.tsdb.retention.time=30d
+    networks:
+      - allo
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+  alertmanager:
+    image: prom/alertmanager:v0.27.0
+    volumes:
+      - ./monitoring/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+    environment:
+      - ALERTMANAGER_WEBHOOK_URL=${ALERTMANAGER_WEBHOOK_URL:-}
+    networks:
+      - allo
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+volumes:
+  prometheus_data:

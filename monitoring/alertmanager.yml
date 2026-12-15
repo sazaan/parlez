@@ -1,0 +1,26 @@
+# Allo Alertmanager configuration (TEMPLATE — edit before first use).
+#
+# Alertmanager does not expand environment variables in config files. Replace
+# WEBHOOK-URL-PLACEHOLDER below with your real notification endpoint
+# (Slack Incoming Webhook via a bridge, email relay, PagerDuty events API,
+# or any HTTP receiver that accepts Alertmanager's JSON), then (re)start the
+# alertmanager service. Severity routing is already encoded below.
+global:
+  resolve_timeout: 5m
+
+route:
+  receiver: ops-webhook
+  group_by: ["alertname", "severity"]
+  group_wait: 30s
+  group_interval: 5m
+  repeat_interval: 4h
+  routes:
+    - matchers: [severity="critical"]
+      receiver: ops-webhook
+      repeat_interval: 30m
+
+receivers:
+  - name: ops-webhook
+    webhook_configs:
+      - url: "WEBHOOK-URL-PLACEHOLDER"
+        send_resolved: true
