@@ -48,9 +48,17 @@ nano .env
 ./docker-run.sh
 ```
 
-### Deploy to Vercel + Supabase + Redis (production)
+### Production deployment (self-hosted Docker + Caddy)
 
-See [VERCEL_DEPLOYMENT.md](VERCEL_DEPLOYMENT.md) for a complete, step-by-step guide.
+Allo's production target is a single self-hosted server running
+`docker-compose.prod.yml`: the FastAPI app (no public port), a Caddy reverse
+proxy on 80/443 with automatic TLS for `parlez.vyorix.qzz.io`, and a nightly
+SQLite backup sidecar. There is **no** Vercel/Supabase/Redis deployment; the
+older hosted guide was removed because it no longer matched this stack.
+
+For day-to-day operations — deploy/rollback steps, health checks, monitoring
+and alert response, backup restore drills, and the launch checklist — see
+[docs/OPERATIONS_RUNBOOK.md](docs/OPERATIONS_RUNBOOK.md).
 
 ## Setup
 
